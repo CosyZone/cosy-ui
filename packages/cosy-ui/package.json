@@ -1,6 +1,6 @@
 {
 	"name": "@coffic/cosy-ui",
-	"version": "1.0.14",
+	"version": "2.0.0",
 	"description": "An astro component library",
 	"author": {
 		"name": "nookery",
@@ -24,18 +24,32 @@
 	"sideEffects": [
 		"*.css"
 	],
-	"main": "./dist/index.ts",
-	"module": "./dist/index.ts",
-	"types": "./dist/index.ts",
+	"main": "./index.ts",
+	"module": "./index.ts",
+	"types": "./index.ts",
 	"exports": {
 		".": {
-			"import": "./dist/index.ts",
-			"types": "./dist/index.ts"
+			"import": "./index.ts",
+			"types": "./index.ts"
 		},
-		"./app.css": "./dist/app.css"
+		"./app.css": "./app.css",
+		"./embed.css": "./embed.css",
+		"./main-factory": {
+			"import": "./MainFactory.ts",
+			"types": "./MainFactory.ts"
+		}
 	},
 	"files": [
-		"dist"
+		"dist",
+		"index.ts",
+		"icons.ts",
+		"MainFactory.ts",
+		"env.d.ts",
+		"src",
+		"internal",
+		"app.css",
+		"README.md",
+		"embed.css"
 	],
 	"scripts": {
 		"build": "tsx builder/build.ts",

@@ -1,0 +1,25 @@
+/*
+ * 可嵌入样式入口：与 app.css 同一套设计系统，
+ * 但重置、主题变量与 --tw-* 默认值都限定在 .cosy-scope 内，
+ * 不会重置宿主页面，也不会改写宿主的 :root 主题变量。
+ *
+ * 用法：
+ *   import '@coffic/cosy-ui/embed.css';
+ *   <div class="cosy-scope">…cosy-ui 组件…</div>
+ *
+ * 与 app.css 的差异：
+ *   - 不含全局 preflight、页面背景/滚动锁定等页面级规则；
+ *   - 不含 animations / extras / background 层：它们定义全局 @keyframes
+ *     与未加 cosy 前缀的类名，可能与宿主冲突；嵌入模式下相关动画退化为无动画。
+ *
+ * 主题：默认亮色；宿主可在作用域上写 data-theme="<主题名>" 指定主题，
+ * 未指定时跟随系统的 prefers-color-scheme。
+ */
+@import './internal/styles/native/tokens.css';
+@import './internal/styles/native/properties.scoped.css';
+@import './internal/styles/native/base.scoped.css';
+@import './internal/styles/native/utilities.css';
+
+.cosy-scope {
+	color: var(--color-base-content);
+}

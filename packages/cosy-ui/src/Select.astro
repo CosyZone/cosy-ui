@@ -1,0 +1,120 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+/**
+ * @component Select
+ *
+ * @description
+ * 下拉选择框，原生 CSS 实现，样式随组件内联。
+ *
+ * @props
+ * @prop {('xs'|'sm'|'md'|'lg')} [size='md'] - 尺寸
+ * @prop {('ghost'|'primary'|'secondary'|'accent'|'info'|'success'|'warning'|'error')} [variant] - 语义色
+ * @prop {string} [class] - 自定义类名
+ *
+ * @slots
+ * @slot default - option 列表
+ */
+export interface ISelectProps
+	extends Omit<HTMLAttributes<"select">, "size" | "class"> {
+	size?: "xs" | "sm" | "md" | "lg";
+	variant?:
+		| "ghost"
+		| "primary"
+		| "secondary"
+		| "accent"
+		| "info"
+		| "success"
+		| "warning"
+		| "error";
+	class?: string;
+}
+
+const {
+	size = "md",
+	variant,
+	class: className = "",
+	...rest
+} = Astro.props as ISelectProps;
+
+const classes = [
+	"cosy-select",
+	`cosy-select--${size}`,
+	variant ? `cosy-select--${variant}` : "",
+	className,
+]
+	.filter(Boolean)
+	.join(" ");
+---
+
+<select class={classes} {...rest}><slot /></select>
+
+<style is:global>
+	.cosy-select {
+		--cosy-select-border: var(--color-base-300, #d7d7d7);
+		--cosy-select-bg: var(--color-base-100, #ffffff);
+		--cosy-select-color: var(--color-base-content, #1d1d1d);
+		--cosy-select-focus: var(--color-primary, #4b6bfb);
+
+		display: block;
+		width: 100%;
+		border: 1px solid var(--cosy-select-border);
+		border-radius: 0.5rem;
+		background-color: var(--cosy-select-bg);
+		color: var(--cosy-select-color);
+		font-size: 0.875rem;
+		line-height: 1.5;
+		padding: 0.5rem 0.75rem;
+		transition: border-color 0.15s ease, box-shadow 0.15s ease;
+	}
+
+	.cosy-select:focus {
+		outline: none;
+		border-color: var(--cosy-select-focus);
+		box-shadow: 0 0 0 3px color-mix(in oklab, var(--cosy-select-focus) 25%, transparent);
+	}
+
+	.cosy-select:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+	}
+
+	.cosy-select--xs {
+		font-size: 0.75rem;
+		padding: 0.25rem 0.5rem;
+	}
+	.cosy-select--sm {
+		font-size: 0.8125rem;
+		padding: 0.375rem 0.625rem;
+	}
+	.cosy-select--lg {
+		font-size: 1rem;
+		padding: 0.625rem 0.875rem;
+	}
+
+	.cosy-select--ghost {
+		border-color: transparent;
+		background-color: transparent;
+	}
+	.cosy-select--primary {
+		border-color: var(--color-primary, #4b6bfb);
+	}
+	.cosy-select--secondary {
+		border-color: var(--color-secondary, #7b92b2);
+	}
+	.cosy-select--accent {
+		border-color: var(--color-accent, #67baa3);
+	}
+	.cosy-select--info {
+		border-color: var(--color-info, #2563eb);
+	}
+	.cosy-select--success {
+		border-color: var(--color-success, #16a34a);
+	}
+	.cosy-select--warning {
+		border-color: var(--color-warning, #d97706);
+	}
+	.cosy-select--error {
+		border-color: var(--color-error, #dc2626);
+	}
+</style>
