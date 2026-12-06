@@ -130,7 +130,6 @@ export { default as MacWindow } from "./src/MacWindow.astro";
 export type { IMacWindowProps, MacWindowWidth } from "./src/MacWindow.astro";
 export { default as Main } from "./src/Main.astro";
 export type { IMainContentProps } from "./src/Main.astro";
-export { MainFactory } from "./MainFactory";
 export { default as MathFormula } from "./src/MathFormula.astro";
 export type { IMathFormulaProps, IMathFormulaPropsBase, MathFormulaVariant } from "./src/MathFormula.astro";
 export { default as Modal } from "./src/Modal.astro";
