@@ -199,3 +199,15 @@ export { default as Toast } from "./src/Toast.astro";
 export type { ToastType, ToastConfig, ToastItem } from "./src/Toast.astro";
 export { default as ToastContainer } from "./src/ToastContainer.astro";
 export { default as TableOfContents } from "./src/TableOfContents.astro";
+
+// 表单原语
+export { default as Field } from "./src/Field.astro";
+export type { IFieldProps } from "./src/Field.astro";
+export { default as Input } from "./src/Input.astro";
+export type { IInputProps } from "./src/Input.astro";
+export { default as Select } from "./src/Select.astro";
+export type { ISelectProps } from "./src/Select.astro";
+export { default as Textarea } from "./src/Textarea.astro";
+export type { ITextareaProps } from "./src/Textarea.astro";
+export { default as Toggle } from "./src/Toggle.astro";
+export type { IToggleProps } from "./src/Toggle.astro";

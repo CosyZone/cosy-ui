@@ -1,0 +1,153 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+/**
+ * @component Toggle
+ *
+ * @description
+ * 开关（checkbox 的开关样式），原生 CSS 实现，样式随组件内联。
+ *
+ * @props
+ * @prop {('xs'|'sm'|'md'|'lg')} [size='md'] - 尺寸
+ * @prop {('primary'|'secondary'|'accent'|'info'|'success'|'warning'|'error')} [variant='primary'] - 语义色
+ * @prop {boolean} [checked] - 是否选中
+ * @prop {string} [class] - 自定义类名
+ */
+export interface IToggleProps
+	extends Omit<HTMLAttributes<"input">, "size" | "class" | "type"> {
+	size?: "xs" | "sm" | "md" | "lg";
+	variant?:
+		| "primary"
+		| "secondary"
+		| "accent"
+		| "info"
+		| "success"
+		| "warning"
+		| "error";
+	class?: string;
+}
+
+const {
+	size = "md",
+	variant = "primary",
+	class: className = "",
+	...rest
+} = Astro.props as IToggleProps;
+
+const classes = [
+	"cosy-toggle",
+	`cosy-toggle--${size}`,
+	`cosy-toggle--${variant}`,
+	className,
+]
+	.filter(Boolean)
+	.join(" ");
+---
+
+<input type="checkbox" class={classes} {...rest} />
+
+<style is:global>
+	.cosy-toggle {
+		--cosy-toggle-on: var(--color-primary, #4b6bfb);
+		--cosy-toggle-off: var(--color-base-300, #d7d7d7);
+
+		appearance: none;
+		position: relative;
+		width: 2.75rem;
+		height: 1.5rem;
+		border-radius: 999px;
+		background-color: var(--cosy-toggle-off);
+		cursor: pointer;
+		transition: background-color 0.15s ease;
+		flex: none;
+	}
+
+	.cosy-toggle::after {
+		content: "";
+		position: absolute;
+		top: 0.1875rem;
+		left: 0.1875rem;
+		width: 1.125rem;
+		height: 1.125rem;
+		border-radius: 999px;
+		background-color: #ffffff;
+		transition: translate 0.15s ease;
+	}
+
+	.cosy-toggle:checked {
+		background-color: var(--cosy-toggle-on);
+	}
+
+	.cosy-toggle:checked::after {
+		translate: 1.25rem 0;
+	}
+
+	.cosy-toggle:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+	}
+
+	.cosy-toggle--xs {
+		width: 1.75rem;
+		height: 1rem;
+	}
+	.cosy-toggle--xs::after {
+		width: 0.75rem;
+		height: 0.75rem;
+		top: 0.125rem;
+		left: 0.125rem;
+	}
+	.cosy-toggle--xs:checked::after {
+		translate: 0.75rem 0;
+	}
+
+	.cosy-toggle--sm {
+		width: 2.25rem;
+		height: 1.25rem;
+	}
+	.cosy-toggle--sm::after {
+		width: 0.9375rem;
+		height: 0.9375rem;
+		top: 0.15625rem;
+		left: 0.15625rem;
+	}
+	.cosy-toggle--sm:checked::after {
+		translate: 1rem 0;
+	}
+
+	.cosy-toggle--lg {
+		width: 3.25rem;
+		height: 1.75rem;
+	}
+	.cosy-toggle--lg::after {
+		width: 1.375rem;
+		height: 1.375rem;
+		top: 0.1875rem;
+		left: 0.1875rem;
+	}
+	.cosy-toggle--lg:checked::after {
+		translate: 1.5rem 0;
+	}
+
+	.cosy-toggle--primary {
+		--cosy-toggle-on: var(--color-primary, #4b6bfb);
+	}
+	.cosy-toggle--secondary {
+		--cosy-toggle-on: var(--color-secondary, #7b92b2);
+	}
+	.cosy-toggle--accent {
+		--cosy-toggle-on: var(--color-accent, #67baa3);
+	}
+	.cosy-toggle--info {
+		--cosy-toggle-on: var(--color-info, #2563eb);
+	}
+	.cosy-toggle--success {
+		--cosy-toggle-on: var(--color-success, #16a34a);
+	}
+	.cosy-toggle--warning {
+		--cosy-toggle-on: var(--color-warning, #d97706);
+	}
+	.cosy-toggle--error {
+		--cosy-toggle-on: var(--color-error, #dc2626);
+	}
+</style>

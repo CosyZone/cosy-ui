@@ -1,0 +1,117 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+/**
+ * @component Input
+ *
+ * @description
+ * 单行文本输入框，原生 CSS 实现，样式随组件内联，宿主无需 Tailwind。
+ *
+ * @props
+ * @prop {('xs'|'sm'|'md'|'lg')} [size='md'] - 尺寸
+ * @prop {('ghost'|'primary'|'secondary'|'accent'|'info'|'success'|'warning'|'error')} [variant] - 语义色
+ * @prop {string} [class] - 自定义类名
+ */
+export interface IInputProps
+	extends Omit<HTMLAttributes<"input">, "size" | "class"> {
+	size?: "xs" | "sm" | "md" | "lg";
+	variant?:
+		| "ghost"
+		| "primary"
+		| "secondary"
+		| "accent"
+		| "info"
+		| "success"
+		| "warning"
+		| "error";
+	class?: string;
+}
+
+const {
+	size = "md",
+	variant,
+	class: className = "",
+	...rest
+} = Astro.props as IInputProps;
+
+const classes = [
+	"cosy-input",
+	`cosy-input--${size}`,
+	variant ? `cosy-input--${variant}` : "",
+	className,
+]
+	.filter(Boolean)
+	.join(" ");
+---
+
+<input class={classes} {...rest} />
+
+<style is:global>
+	.cosy-input {
+		--cosy-input-border: var(--color-base-300, #d7d7d7);
+		--cosy-input-bg: var(--color-base-100, #ffffff);
+		--cosy-input-color: var(--color-base-content, #1d1d1d);
+		--cosy-input-focus: var(--color-primary, #4b6bfb);
+
+		display: block;
+		width: 100%;
+		border: 1px solid var(--cosy-input-border);
+		border-radius: 0.5rem;
+		background-color: var(--cosy-input-bg);
+		color: var(--cosy-input-color);
+		font-size: 0.875rem;
+		line-height: 1.5;
+		padding: 0.5rem 0.75rem;
+		transition: border-color 0.15s ease, box-shadow 0.15s ease;
+	}
+
+	.cosy-input:focus {
+		outline: none;
+		border-color: var(--cosy-input-focus);
+		box-shadow: 0 0 0 3px color-mix(in oklab, var(--cosy-input-focus) 25%, transparent);
+	}
+
+	.cosy-input:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+	}
+
+	.cosy-input--xs {
+		font-size: 0.75rem;
+		padding: 0.25rem 0.5rem;
+	}
+	.cosy-input--sm {
+		font-size: 0.8125rem;
+		padding: 0.375rem 0.625rem;
+	}
+	.cosy-input--lg {
+		font-size: 1rem;
+		padding: 0.625rem 0.875rem;
+	}
+
+	.cosy-input--ghost {
+		border-color: transparent;
+		background-color: transparent;
+	}
+	.cosy-input--primary {
+		border-color: var(--color-primary, #4b6bfb);
+	}
+	.cosy-input--secondary {
+		border-color: var(--color-secondary, #7b92b2);
+	}
+	.cosy-input--accent {
+		border-color: var(--color-accent, #67baa3);
+	}
+	.cosy-input--info {
+		border-color: var(--color-info, #2563eb);
+	}
+	.cosy-input--success {
+		border-color: var(--color-success, #16a34a);
+	}
+	.cosy-input--warning {
+		border-color: var(--color-warning, #d97706);
+	}
+	.cosy-input--error {
+		border-color: var(--color-error, #dc2626);
+	}
+</style>

@@ -1,0 +1,83 @@
+---
+/**
+ * @component Field
+ *
+ * @description
+ * 表单字段容器：标签 + 控件插槽 + 提示 / 错误文案。
+ *
+ * @props
+ * @prop {string} [label] - 标签文本
+ * @prop {string} [hint] - 提示文案（有错误时不显示）
+ * @prop {string} [error] - 错误文案
+ * @prop {string} [for] - 关联控件的 id
+ * @prop {boolean} [required=false] - 是否必填（标签后加星号）
+ * @prop {string} [class] - 自定义类名
+ *
+ * @slots
+ * @slot default - 控件
+ */
+export interface IFieldProps {
+	label?: string;
+	hint?: string;
+	error?: string;
+	for?: string;
+	required?: boolean;
+	class?: string;
+}
+
+const {
+	label,
+	hint,
+	error,
+	for: htmlFor,
+	required = false,
+	class: className = "",
+} = Astro.props as IFieldProps;
+
+const wrapperClass = ["cosy-field", className].filter(Boolean).join(" ");
+---
+
+<div class={wrapperClass}>
+	{
+		label && (
+			<label class="cosy-field__label" for={htmlFor}>
+				{label}
+				{required && <span class="cosy-field__required"> *</span>}
+			</label>
+		)
+	}
+	<slot />
+	{hint && !error && <p class="cosy-field__hint">{hint}</p>}
+	{error && <p class="cosy-field__error">{error}</p>}
+</div>
+
+<style is:global>
+	.cosy-field {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		min-width: 0;
+	}
+
+	.cosy-field__label {
+		font-size: 0.8125rem;
+		font-weight: 600;
+		color: var(--color-base-content, #1d1d1d);
+	}
+
+	.cosy-field__required {
+		color: var(--color-error, #dc2626);
+	}
+
+	.cosy-field__hint {
+		margin: 0;
+		font-size: 0.75rem;
+		opacity: 0.7;
+	}
+
+	.cosy-field__error {
+		margin: 0;
+		font-size: 0.75rem;
+		color: var(--color-error, #dc2626);
+	}
+</style>
