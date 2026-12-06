@@ -63,6 +63,16 @@ async function copyComponents() {
 	});
 
 	console.log("  ✅ 静态资源复制完成");
+
+	// dist 入口内联构建后的样式，保持既有消费方（docs / npm）的行为不变
+	const distEntry = path.resolve(rootDir, "dist/index-astro.ts");
+	if (await fs.pathExists(distEntry)) {
+		const content = await fs.readFile(distEntry, "utf-8");
+		if (!content.includes('import "./app.css"')) {
+			await fs.writeFile(distEntry, `import "./app.css";\n${content}`, "utf-8");
+		}
+	}
+
 	console.log("✅ 组件源码复制完成");
 }
 

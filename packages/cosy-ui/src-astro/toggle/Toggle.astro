@@ -1,0 +1,32 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Size = 'xs' | 'sm' | 'md' | 'lg';
+type Variant =
+    | 'primary'
+    | 'secondary'
+    | 'accent'
+    | 'info'
+    | 'success'
+    | 'warning'
+    | 'error';
+
+interface Props extends HTMLAttributes<'input'> {
+    size?: Size;
+    variant?: Variant;
+    class?: string;
+}
+
+const { size, variant, class: className = '', ...rest } = Astro.props;
+
+const classes = [
+    'cosy:toggle',
+    size ? `cosy:toggle-${size}` : '',
+    variant ? `cosy:toggle-${variant}` : '',
+    className,
+]
+    .filter(Boolean)
+    .join(' ');
+---
+
+<input type="checkbox" class={classes} {...rest} />

@@ -1,4 +1,5 @@
-import "./app.css";
+// 样式不在此处引入：消费方需显式 `import "@coffic/cosy-ui/style.css"`（预构建 CSS），
+// 这样无 Tailwind 的宿主也能直接使用本包组件。
 
 // 通用工具和配置 (按字母顺序)
 export * from "./src/common";
@@ -41,6 +42,7 @@ export * from "./src-astro/container";
 export * from "./src-astro/empty-state";
 export * from "./src-astro/errors";
 export * from "./src-astro/features";
+export * from "./src-astro/field";
 export * from "./src-astro/flex";
 export * from "./src-astro/footer";
 export * from "./src-astro/grid";
@@ -55,6 +57,7 @@ export * from "./src-astro/image";
 export * from "./src-astro/image3";
 export * from "./src-astro/imagerow";
 export * from "./src-astro/images-circle";
+export * from "./src-astro/input";
 export * from "./src-astro/install-tabs";
 export * from "./src-astro/language-switcher";
 export * from "./src-astro/layout-app";
@@ -80,6 +83,7 @@ export * from "./src-astro/prose";
 export * from "./src-astro/register";
 export * from "./src-astro/review";
 export * from "./src-astro/scroll-row";
+export * from "./src-astro/select";
 export * from "./src-astro/sidebar";
 export * from "./src-astro/skeleton";
 export * from "./src-astro/smart-bg";
@@ -90,8 +94,10 @@ export * from "./src-astro/stack";
 export * from "./src-astro/stats-display";
 export * from "./src-astro/team-member";
 export * from "./src-astro/text";
+export * from "./src-astro/textarea";
 export * from "./src-astro/toast";
 export * from "./src-astro/toc";
+export * from "./src-astro/toggle";
 // 类型定义 (按字母顺序)
 export * from "./src-astro/types/api-test";
 export * from "./src-astro/types/article";

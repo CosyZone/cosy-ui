@@ -1,0 +1,35 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Size = 'xs' | 'sm' | 'md' | 'lg';
+type Variant =
+    | 'ghost'
+    | 'primary'
+    | 'secondary'
+    | 'accent'
+    | 'info'
+    | 'success'
+    | 'warning'
+    | 'error';
+
+interface Props extends HTMLAttributes<'textarea'> {
+    size?: Size;
+    variant?: Variant;
+    value?: string;
+    class?: string;
+}
+
+const { size, variant, value, class: className = '', ...rest } = Astro.props;
+
+const classes = [
+    'cosy:textarea',
+    'cosy:w-full',
+    size ? `cosy:textarea-${size}` : '',
+    variant ? `cosy:textarea-${variant}` : '',
+    className,
+]
+    .filter(Boolean)
+    .join(' ');
+---
+
+<textarea class={classes} {...rest}>{value}</textarea>

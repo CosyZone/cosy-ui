@@ -1,0 +1,37 @@
+---
+interface Props {
+    label?: string;
+    hint?: string;
+    error?: string;
+    for?: string;
+    required?: boolean;
+    class?: string;
+}
+
+const {
+    label,
+    hint,
+    error,
+    for: htmlFor,
+    required = false,
+    class: className = '',
+} = Astro.props;
+
+const wrapperClass = ['cosy:flex', 'cosy:flex-col', 'cosy:gap-1', className]
+    .filter(Boolean)
+    .join(' ');
+---
+
+<div class={wrapperClass}>
+    {
+        label && (
+            <label class="cosy:text-sm cosy:font-medium" for={htmlFor}>
+                {label}
+                {required && <span class="cosy:text-error"> *</span>}
+            </label>
+        )
+    }
+    <slot />
+    {hint && !error && <p class="cosy:text-sm cosy:opacity-70">{hint}</p>}
+    {error && <p class="cosy:text-sm cosy:text-error">{error}</p>}
+</div>

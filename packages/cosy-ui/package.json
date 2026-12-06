@@ -1,6 +1,6 @@
 {
 	"name": "@coffic/cosy-ui",
-	"version": "1.0.16",
+	"version": "1.1.0",
 	"description": "An astro component library",
 	"author": {
 		"name": "nookery",
@@ -26,22 +26,28 @@
 		"style.ts",
 		"dist/style.ts"
 	],
-	"main": "./dist/index-astro.ts",
-	"module": "./dist/index-astro.ts",
-	"types": "./dist/index-astro.ts",
+	"main": "./index-astro.ts",
+	"module": "./index-astro.ts",
+	"types": "./index-astro.ts",
 	"exports": {
 		".": {
-			"import": "./dist/index-astro.ts",
-			"types": "./dist/index-astro.ts"
+			"import": "./index-astro.ts",
+			"types": "./index-astro.ts"
 		},
 		"./vue": {
-			"import": "./dist/index-vue.ts",
-			"types": "./dist/index-vue.ts"
-		}
+			"import": "./index-vue.ts",
+			"types": "./index-vue.ts"
+		},
+		"./style.css": "./dist/app.css"
 	},
 	"files": [
-		"dist",
-		"index.ts"
+		"dist/app.css",
+		"index-astro.ts",
+		"index-vue.ts",
+		"src",
+		"src-astro",
+		"src-vue",
+		"README.md"
 	],
 	"scripts": {
 		"build": "tsx builder/build.ts",
