@@ -219,6 +219,8 @@ const {
 	target,
 	type = "button",
 	variant = "primary",
+	class: className,
+	"aria-label": ariaLabel,
 	...rest
 } = props;
 
@@ -235,6 +237,7 @@ const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined
 			target={target}
 			onclick={onClickAttr}
 			data-variant={variant}
+			aria-label={ariaLabel}
 			{...rest}>
 			<span class="cosy-btn__content">
 				<slot name="icon-left" />
@@ -250,7 +253,7 @@ const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined
 			onclick={onClickAttr}
 			formmethod={formmethod}
 			data-variant={variant}
-			aria-label={rest["aria-label"] || "按钮"}
+			aria-label={ariaLabel || "按钮"}
 			{...rest}>
 			<span class="cosy-btn__content">
 				<slot name="icon-left" />

@@ -49,7 +49,7 @@ export interface EmptyStateProps extends HTMLAttributes<"div"> {
 	icon?: IconName;
 }
 
-const { title, description, icon, ...rest } = Astro.props;
+const { title, description, icon, class: className = "", ...rest } = Astro.props;
 
 const iconMap: Record<string, any> = {
 	TwitterIcon: Icons.TwitterIcon,
@@ -106,7 +106,7 @@ const IconComponent =
 	icon && iconMap[icon] ? iconMap[icon] : null;
 ---
 
-<div class="cosy-empty-state" {...rest}>
+<div class={["cosy-empty-state", className].filter(Boolean).join(" ")} {...rest}>
 	{
 		IconComponent && (
 			<IconComponent class="cosy-empty-state__icon" />
