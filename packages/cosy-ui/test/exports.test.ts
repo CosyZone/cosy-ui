@@ -24,6 +24,8 @@ describe("cosy-ui public exports", () => {
 			"AlertDialog",
 			"AppHeader",
 			"AppLayout",
+			"ApplePad",
+			"ApplePhone",
 			"Avatar",
 			"Badge",
 			"Banner",

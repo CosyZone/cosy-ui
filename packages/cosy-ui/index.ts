@@ -18,6 +18,8 @@ export type { AlertMarginSize, IAlertProps } from "./src/Alert.astro";
 export { default as AlertDialog } from "./src/AlertDialog.astro";
 export { default as ApiTester } from "./src/ApiTester.astro";
 export type { IApiEndpoint, IApiParam, IApiTesterProps, IQuickTest } from "./src/ApiTester.astro";
+export { default as ApplePad } from "./src/ApplePad.astro";
+export type { IApplePadProps, ApplePadHeight } from "./src/ApplePad.astro";
 export { default as ApplePhone } from "./src/ApplePhone.astro";
 export type { IApplePhoneProps, ApplePhoneHeight } from "./src/ApplePhone.astro";
 export { default as Article } from "./src/Article.astro";

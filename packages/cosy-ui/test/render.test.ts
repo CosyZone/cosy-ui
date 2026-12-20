@@ -1,5 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
+import ApplePad from "../src/ApplePad.astro";
 import Badge from "../src/Badge.astro";
 import Button from "../src/Button.astro";
 import Card from "../src/Card.astro";
@@ -10,6 +11,17 @@ import TableOfContents from "../src/TableOfContents.astro";
 import Text from "../src/Text.astro";
 
 describe("cosy-ui server rendering", () => {
+	it("renders ApplePad with its frame and slot content", async () => {
+		const container = await AstroContainer.create();
+		const html = await container.renderToString(ApplePad, {
+			props: { height: "2xl" },
+			slots: { default: "Pad content" },
+		});
+		expect(html).toContain("cosy-apple-pad");
+		expect(html).toContain("height: 800px");
+		expect(html).toContain("Pad content");
+	});
+
 	it("renders Button with its BEM root class", async () => {
 		const container = await AstroContainer.create();
 		const html = await container.renderToString(Button, {
