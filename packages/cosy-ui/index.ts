@@ -132,6 +132,8 @@ export { default as ReferenceAnswer } from "./src/ReferenceAnswer.astro";
 export { default as ReflectiveQuestion } from "./src/ReflectiveQuestion.astro";
 export { default as ResponsiveImage } from "./src/ResponsiveImage.astro";
 export { default as Shell } from "./src/Shell.astro";
+export { default as SlideGradeNav } from "./src/SlideGradeNav.astro";
+export { default as SlideSubjectNav } from "./src/SlideSubjectNav.astro";
 export { default as Table } from "./src/Table.astro";
 export { default as TerminalWindow } from "./src/TerminalWindow.astro";
 export { default as TiltIllustration } from "./src/TiltIllustration.astro";
