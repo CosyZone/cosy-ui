@@ -1,0 +1,81 @@
+---
+/**
+ * @component SymbolsTable
+ * @description 符号表：符号与含义对照，可切换显示/隐藏。
+ */
+import AstroIcon from "./AstroIcon.astro";
+import { LanguageUtil } from '../internal/utils/language.ts';
+import { siteText } from "../internal/utils/siteText.ts";
+
+interface Props {
+  title?: string;
+  collapsed?: boolean;
+  lang?: string;
+}
+
+const { title, collapsed = false, lang: langProp } = Astro.props as Props;
+/** 语言：显式 lang 优先，否则按当前页面 URL 的语言段判定（与 Theorem / Definition 一致）。 */
+const lang = langProp ?? LanguageUtil.getCurrentLanguage(Astro);
+const heading = title ?? siteText(lang, 'site.math.symbolNotationLabel');
+---
+
+<div class="cosy-symbols-table">
+  <details class="cosy-symbols-table__details" open={!collapsed}>
+    <summary
+      class="cosy-symbols-table__summary cosy-text--sm cosy-text--medium cosy-text--primary">
+      <AstroIcon name="eye" class="cosy-symbols-table__icon cosy-symbols-table__icon--closed" />
+      <AstroIcon name="eyeOff" class="cosy-symbols-table__icon cosy-symbols-table__icon--open" />
+      {heading}
+    </summary>
+    <div class="cosy-symbols-table__body cosy-text--sm">
+      <slot />
+    </div>
+  </details>
+</div>
+
+<style is:global>
+  .cosy-symbols-table {
+    position: relative;
+    z-index: 1;
+    margin-top: var(--cosy-space-3);
+    padding-top: var(--cosy-space-3);
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: color-mix(in oklab, var(--color-primary) 20%, transparent);
+  }
+
+  .cosy-symbols-table__summary {
+    display: flex;
+    align-items: center;
+    gap: var(--cosy-space-1);
+    cursor: pointer;
+    transition-property: color, background-color, border-color, outline-color,
+      text-decoration-color, fill, stroke;
+    transition-timing-function: var(--cosy-ease-in-out);
+    transition-duration: var(--cosy-duration-fast);
+  }
+
+  .cosy-symbols-table__icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* 迁移前的 group-open:hidden / hidden + group-open:inline */
+  .cosy-symbols-table__icon--open {
+    display: none;
+  }
+
+  .cosy-symbols-table__details[open] .cosy-symbols-table__icon--closed {
+    display: none;
+  }
+
+  .cosy-symbols-table__details[open] .cosy-symbols-table__icon--open {
+    display: block;
+  }
+
+  .cosy-symbols-table__body {
+    margin-top: var(--cosy-space-2);
+    /* 迁移前的 text-base-content/70：70% 混色比例不在共享色调刻度内。 */
+    color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+  }
+</style>

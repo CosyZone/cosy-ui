@@ -1,0 +1,125 @@
+---
+/**
+ * @component PlaybackControls
+ * @description 播放控制条：上一镜头 / 播放暂停 / 下一镜头 / 进度条 / 从头重播。
+ */
+import { siteText } from "../internal/utils/siteText.ts";
+
+interface Props {
+  lang?: string;
+  /** 控件条的 aria-label */
+  sectionLabel?: string;
+  prevLabel?: string;
+  prevTitle?: string;
+  playLabel?: string;
+  playTitle?: string;
+  playText?: string;
+  nextLabel?: string;
+  nextTitle?: string;
+  progressLabel?: string;
+  restartLabel?: string;
+  restartTitle?: string;
+  restartText?: string;
+}
+
+const {
+  lang = 'zh-cn',
+  sectionLabel,
+  prevLabel,
+  prevTitle,
+  playLabel,
+  playTitle,
+  playText,
+  nextLabel,
+  nextTitle,
+  progressLabel,
+  restartLabel,
+  restartTitle,
+  restartText,
+} = Astro.props as Props;
+
+const text = {
+  section: sectionLabel ?? siteText(lang, 'site.playback.controlsLabel'),
+  prevLabel: prevLabel ?? siteText(lang, 'site.playback.prevLabel'),
+  prevTitle: prevTitle ?? siteText(lang, 'site.playback.prevTitle'),
+  playLabel: playLabel ?? siteText(lang, 'site.playback.playLabel'),
+  playTitle: playTitle ?? siteText(lang, 'site.playback.playTitle'),
+  playText: playText ?? siteText(lang, 'site.playback.playText'),
+  nextLabel: nextLabel ?? siteText(lang, 'site.playback.nextLabel'),
+  nextTitle: nextTitle ?? siteText(lang, 'site.playback.nextTitle'),
+  progressLabel: progressLabel ?? siteText(lang, 'site.playback.progressLabel'),
+  restartLabel: restartLabel ?? siteText(lang, 'site.playback.restartLabel'),
+  restartTitle: restartTitle ?? siteText(lang, 'site.playback.restartTitle'),
+  restartText: restartText ?? siteText(lang, 'site.playback.restartText'),
+};
+---
+
+<section class="cosy-playback" aria-label={text.section}>
+	<div class="playback-buttons">
+		<button class="playback-icon-button" type="button" data-player-prev aria-label={text.prevLabel} title={text.prevTitle}>
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-9 6 9 6Z" /></svg>
+		</button>
+		<button class="playback-main-button" type="button" data-player-play aria-label={text.playLabel} aria-pressed="true" title={text.playTitle}>
+			<svg data-player-icon="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+			<svg data-player-icon="play" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="m8 5 11 7-11 7Z" /></svg>
+			<span data-player-play-label>{text.playText}</span>
+		</button>
+		<button class="playback-icon-button" type="button" data-player-next aria-label={text.nextLabel} title={text.nextTitle}>
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l9 6-9 6Z" /></svg>
+		</button>
+	</div>
+
+	<div class="playback-timeline">
+		<div class="playback-meta"><span data-player-scene>01 / 01</span><time data-player-time>0:00 / 0:00</time></div>
+		<div class="playback-track" data-player-track role="progressbar" aria-label={text.progressLabel} aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-player-progress></i></div>
+	</div>
+
+	<button class="playback-restart" type="button" data-player-restart aria-label={text.restartLabel} title={text.restartTitle}>
+		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M5.5 15a7 7 0 1 0 .5-7L4 10" /></svg><span>{text.restartText}</span>
+	</button>
+</section>
+
+<style is:global>
+	.cosy-playback {
+		--player-ink: var(--ink, #e8eee9);
+		--player-muted: var(--muted, #829089);
+		--player-accent: var(--mint, #78f0cc);
+		--player-line: var(--line, rgba(153, 190, 173, .16));
+		position: relative;
+		z-index: 50;
+		display: grid;
+		grid-template-columns: auto minmax(140px, 1fr) auto;
+		align-items: center;
+		gap: 22px;
+		height: 78px;
+		padding: 12px 26px;
+		border-top: 1px solid var(--player-line);
+		color: var(--player-ink);
+		background: var(--player-surface, rgba(7, 13, 16, .97));
+		font-family: "Avenir Next", "PingFang SC", sans-serif;
+	}
+	.cosy-playback [hidden] { display: none !important; }
+	.playback-buttons { display: flex; align-items: center; gap: 7px; }
+	.playback-buttons button, .playback-restart { border: 1px solid var(--player-line); color: var(--player-muted); background: transparent; font: inherit; cursor: pointer; }
+	.playback-buttons button:hover, .playback-restart:hover { color: var(--player-accent); border-color: var(--player-accent); }
+	.playback-buttons button:disabled { opacity: .3; cursor: default; }
+	.playback-icon-button { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; }
+	.playback-icon-button svg, .playback-restart svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+	.playback-main-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 78px; height: 36px; padding: 0 13px; border-radius: 999px; color: var(--player-accent) !important; font-size: 11px; }
+	.playback-main-button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+	.playback-timeline { display: flex; min-width: 0; flex-direction: column; gap: 9px; }
+	.playback-meta { display: flex; justify-content: space-between; gap: 12px; color: var(--player-muted); font: 500 8px/1 "SFMono-Regular", Consolas, monospace; letter-spacing: .08em; }
+	.playback-track { height: 3px; overflow: hidden; border-radius: 999px; background: var(--player-line); }
+	.playback-track i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--player-accent); box-shadow: 0 0 10px var(--player-accent); }
+	.playback-restart { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 4px; font-size: 10px; }
+	@media (max-width: 700px) {
+		.cosy-playback { grid-template-columns: auto minmax(80px, 1fr) auto; gap: 10px; height: 70px; padding: 10px 12px; }
+		.playback-buttons { gap: 4px; }
+		.playback-icon-button { width: 30px; height: 30px; }
+		.playback-main-button { min-width: 36px; width: 36px; height: 36px; padding: 0; }
+		.playback-main-button span { display: none; }
+		.playback-meta { font-size: 7px; }
+		.playback-restart { width: 32px; padding: 0; justify-content: center; }
+		.playback-restart span { display: none; }
+	}
+</style>

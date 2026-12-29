@@ -1,0 +1,409 @@
+---
+/**
+ * @component Definition
+ * @description 定义内容块：可折叠定义 + 数学含义 + 提示。
+ */
+import AstroIcon from "./AstroIcon.astro";
+/*
+  Definition 定义展示组件
+
+  组件描述：用于在文档或页面中美观、统一地展示定义（数学、数据结构等各类概念定义），支持标题、编号和说明。
+
+  组件功能：
+  - 支持文本和 LaTeX 公式混合内容
+  - 可选标题和编号
+  - 右上角 info 图标，点击弹出"什么是定义"说明
+  - 多种视觉风格选择（渐变、玻璃态、霓虹、卡片等）
+  - 主题系统适配
+  - 响应式设计
+
+  使用示例：
+  <Definition title="角度的定义" number="1" variant="gradient">
+    角度（degree）是将圆周分为 360 等份，每份为 1 度，记作 1°。
+  </Definition>
+
+  Props:
+  - title: String - 定义标题，可选
+  - number: [String, Number] - 定义编号，可选
+  - variant: String - 视觉风格，可选值：
+    * 'default' - 默认样式（原来的样式）
+    * 'gradient' - 渐变背景 + 玻璃态效果
+    * 'glass' - 磨砂玻璃效果
+    * 'neon' - 霓虹发光效果
+    * 'card' - 卡片式设计 + 彩色边框
+    * 'spotlight' - 聚光灯效果
+  - symbolsCollapsed: Boolean - 符号说明是否默认折叠，默认为 false
+
+  Slots:
+  - default - 定义内容（支持 LaTeX 和普通文本）
+  - mathematical - 数学语言说明（可选，特殊的数学语言格式）
+  - symbols - 符号说明（可折叠，默认展开）
+  - geometric - 几何解释（可折叠，默认展开）
+  - desc - 说明文字（可选）
+  - details - 详细说明（可折叠，默认折叠）
+*/
+
+// Lucide Astro 图标导入
+import { LanguageUtil } from '../internal/utils/language.ts';
+import { siteText } from "../internal/utils/siteText.ts";
+
+interface Props {
+  title?: string;
+  number?: string | number;
+  variant?: 'default' | 'gradient' | 'glass' | 'neon' | 'card' | 'spotlight';
+  symbolsCollapsed?: boolean;
+  lang?: string;
+}
+
+const {
+  title = '',
+  number = '',
+  variant = 'gradient',
+  symbolsCollapsed = false,
+  lang: langProp,
+} = Astro.props;
+
+/** 语言：显式 lang 优先，否则按当前页面 URL 的语言段判定（与 app 的 404/500 页一致）。 */
+const lang = langProp ?? LanguageUtil.getCurrentLanguage(Astro);
+
+const hasHeader = title || number;
+const hasSlotContent = async (name: string) => {
+  const content = await Astro.slots.render(name);
+  return (
+    String(content ?? '')
+      .replace(/<!--(?:.|\n)*?-->/g, '')
+      .trim().length > 0
+  );
+};
+const showMathematical = await hasSlotContent('mathematical');
+const showSymbols = await hasSlotContent('symbols');
+const showGeometric = await hasSlotContent('geometric');
+const showDesc = await hasSlotContent('desc');
+const showDetails = await hasSlotContent('details');
+
+// 生成唯一 ID 用于多个实例
+const componentId = `definition-${Math.random().toString(36).substring(2, 9)}`;
+---
+
+<div
+  class="cosy-block cosy-block--primary cosy-definition"
+  data-definition-id={componentId}
+  data-variant={variant}>
+  <!-- Spotlight 效果的光斑（仅在 spotlight variant 时显示） -->
+  {
+    variant === 'spotlight' && (
+      <div class="cosy-block__spotlight" />
+    )
+  }
+
+  <!-- 右上角 info 图标 -->
+  <div class="cosy-block__action">
+    <button
+      class="cosy-block__action-btn"
+      title={siteText(lang, 'site.math.definitionTitle')}
+      type="button"
+      data-definition-id={componentId}>
+      <AstroIcon name="info" class="cosy-block__action-icon" />
+    </button>
+    <!-- 提示框 -->
+    <div
+      class="cosy-block__tooltip cosy-definition__tooltip"
+      data-definition-id={componentId}
+      hidden>
+      <div class="cosy-block__tooltip-row">
+        <AstroIcon name="info" class="cosy-block__tooltip-icon" />
+        <div>
+          <p class="cosy-block__tooltip-title cosy-prose-exclude">{siteText(lang, 'site.math.definitionTooltipTitle')}</p>
+          <p class="cosy-block__tooltip-text cosy-prose-exclude">
+            {siteText(lang, 'site.math.definitionTooltipText')}
+          </p>
+        </div>
+      </div>
+      <!-- 小三角 -->
+      <div class="cosy-block__tooltip-arrow"></div>
+    </div>
+  </div>
+
+  {
+    hasHeader && (
+      <div class="cosy-block__header">
+        <AstroIcon name="bookOpen" class="cosy-block__header-icon" />
+        {title && <span class="cosy-block__title">{title}</span>}
+        {number && <span class="cosy-block__number">定义{number}</span>}
+      </div>
+    )
+  }
+
+  <div class="cosy-block__body cosy-definition__body">
+    <slot />
+  </div>
+
+  <!-- 数学语言说明 -->
+  {
+    showMathematical && (
+      <div class="cosy-block__section cosy-block__section--tone">
+        <details class="cosy-definition__details" open>
+          <summary class="cosy-block__summary">
+            <AstroIcon name="sigma" class="cosy-block__summary-icon cosy-block__summary-icon--closed" />
+            <AstroIcon name="sigma" class="cosy-block__summary-icon cosy-block__summary-icon--open" />
+            {siteText(lang, 'site.math.mathematicalLanguageLabel')}
+          </summary>
+          <div class="cosy-block__section-body">
+            <slot name="mathematical" />
+          </div>
+        </details>
+      </div>
+    )
+  }
+
+  <!-- 可折叠的几何解释 -->
+  {
+    showGeometric && (
+      <div class="cosy-block__section cosy-block__section--tone">
+        <details class="cosy-definition__details" open>
+          <summary class="cosy-block__summary">
+            <AstroIcon name="eye" class="cosy-block__summary-icon cosy-block__summary-icon--closed" />
+            <AstroIcon name="eyeOff" class="cosy-block__summary-icon cosy-block__summary-icon--open" />
+            {siteText(lang, 'site.math.geometricLabel')}
+          </summary>
+          <div class="cosy-block__section-body">
+            <slot name="geometric" />
+          </div>
+        </details>
+      </div>
+    )
+  }
+
+  {
+    showDesc && (
+      <div class="cosy-block__desc">
+        <slot name="desc" />
+      </div>
+    )
+  }
+
+  <!-- 可折叠的详细说明 -->
+  {
+    showDetails && (
+      <div class="cosy-block__details">
+        <div class="cosy-block__details-action">
+          <button
+            class="cosy-block__details-btn"
+            type="button"
+            data-definition-id={componentId}>
+            <AstroIcon name="chevronDown" class="cosy-block__details-icon cosy-definition__icon-down" />
+            <span hidden><AstroIcon name="chevronUp" class="cosy-block__details-icon cosy-definition__icon-up" /></span>
+          </button>
+        </div>
+        <div
+          class="cosy-block__details-content cosy-definition__details-content"
+          data-definition-id={componentId}
+          hidden>
+          <slot name="details" />
+        </div>
+      </div>
+    )
+  }
+
+  <!-- 可折叠的符号说明 -->
+  {
+    showSymbols && (
+      <div class="cosy-block__section cosy-block__section--tone">
+        <details class="cosy-definition__details" open={!symbolsCollapsed}>
+          <summary class="cosy-block__summary">
+            <AstroIcon name="eye" class="cosy-block__summary-icon cosy-block__summary-icon--closed" />
+            <AstroIcon name="eyeOff" class="cosy-block__summary-icon cosy-block__summary-icon--open" />
+            符号说明
+          </summary>
+          <div class="cosy-block__section-body">
+            <slot name="symbols" />
+          </div>
+        </details>
+      </div>
+    )
+  }
+</div>
+
+<style is:global>
+  .cosy-definition__body {
+    word-break: break-word;
+  }
+  .cosy-definition__tooltip {
+    animation: cosy-definition-fade-in 0.2s ease-out;
+  }
+  .cosy-definition__details-content {
+    animation: cosy-definition-fade-in 0.2s ease-out;
+  }
+  .cosy-definition__icon-down,
+  .cosy-definition__icon-up {
+    flex-shrink: 0;
+  }
+
+  /* 淡入动画 */
+  @keyframes cosy-definition-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+
+<script>
+  // 全局点击外部处理函数（使用事件委托，避免重复绑定）
+  let globalClickHandler: ((event: MouseEvent) => void) | null = null;
+
+  function setupGlobalClickHandler() {
+    if (globalClickHandler) return; // 已经设置过
+
+    globalClickHandler = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      // 检查是否点击在 tooltip 或按钮外部
+      const allTooltips = document.querySelectorAll<HTMLElement>(
+        '.cosy-definition__tooltip:not([hidden])',
+      );
+      allTooltips.forEach((tooltip) => {
+        const definitionId = tooltip.getAttribute('data-definition-id');
+        if (!definitionId) return;
+
+        const button = document.querySelector(
+          `.cosy-block__action-btn[data-definition-id="${definitionId}"]`,
+        );
+
+        if (button && !button.contains(target) && !tooltip.contains(target)) {
+          tooltip.hidden = true;
+        }
+      });
+    };
+
+    document.addEventListener('click', globalClickHandler);
+  }
+
+  // 处理 tooltip 显示/隐藏
+  function initTooltip(definitionId: string) {
+    const button = document.querySelector(
+      `.cosy-block__action-btn[data-definition-id="${definitionId}"]`,
+    ) as HTMLButtonElement | null;
+    const tooltip = document.querySelector(
+      `.cosy-definition__tooltip[data-definition-id="${definitionId}"]`,
+    ) as HTMLDivElement | null;
+
+    if (!button || !tooltip) return;
+
+    // 检查是否已经初始化过
+    if (button.hasAttribute('data-tooltip-initialized')) return;
+
+    const toggleTooltip = () => {
+      const isVisible = !tooltip.hidden;
+      // 关闭所有其他 tooltip
+      document
+        .querySelectorAll<HTMLElement>('.cosy-definition__tooltip')
+        .forEach((t) => {
+          t.hidden = true;
+        });
+
+      if (!isVisible) {
+        tooltip.hidden = false;
+      }
+    };
+
+    button.addEventListener('click', toggleTooltip);
+    button.setAttribute('data-tooltip-initialized', 'true');
+  }
+
+  // 处理 details 折叠/展开
+  function initDetails(definitionId: string) {
+    const toggle = document.querySelector(
+      `.cosy-block__details-btn[data-definition-id="${definitionId}"]`,
+    ) as HTMLButtonElement | null;
+    const content = document.querySelector(
+      `.cosy-definition__details-content[data-definition-id="${definitionId}"]`,
+    ) as HTMLDivElement | null;
+    const iconDown = toggle?.querySelector(
+      '.cosy-definition__icon-down',
+    ) as HTMLElement | null;
+    const iconUp = toggle?.querySelector(
+      '.cosy-definition__icon-up',
+    ) as HTMLElement | null;
+
+    if (!toggle || !content || !iconDown || !iconUp) return;
+
+    // 检查是否已经初始化过
+    if (toggle.hasAttribute('data-details-initialized')) return;
+
+    toggle.addEventListener('click', () => {
+      const isExpanded = !content.hidden;
+      if (isExpanded) {
+        content.hidden = true;
+        // 切换图标：显示 down，隐藏 up
+        iconDown.hidden = false;
+        iconUp.hidden = true;
+      } else {
+        content.hidden = false;
+        // 切换图标：隐藏 down，显示 up
+        iconDown.hidden = true;
+        iconUp.hidden = false;
+      }
+    });
+    toggle.setAttribute('data-details-initialized', 'true');
+  }
+
+  // 处理 spotlight 鼠标跟踪效果
+  function initSpotlight(definitionId: string) {
+    const container = document.querySelector(
+      `.cosy-definition[data-definition-id="${definitionId}"][data-variant="spotlight"]`,
+    ) as HTMLElement | null;
+
+    if (!container) return;
+
+    // 检查是否已经初始化过
+    if (container.hasAttribute('data-spotlight-initialized')) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = container.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      container.style.setProperty('--cosy-block-mouse-x', `${x}%`);
+      container.style.setProperty('--cosy-block-mouse-y', `${y}%`);
+    };
+
+    container.addEventListener('mousemove', handleMouseMove);
+    // 初始化位置
+    container.style.setProperty('--cosy-block-mouse-x', '50%');
+    container.style.setProperty('--cosy-block-mouse-y', '50%');
+    container.setAttribute('data-spotlight-initialized', 'true');
+  }
+
+  // 初始化所有 Definition 组件
+  function initAllDefinitions() {
+    // 设置全局点击处理（只需要设置一次）
+    setupGlobalClickHandler();
+
+    const containers = document.querySelectorAll(
+      '.cosy-definition[data-definition-id]',
+    );
+    containers.forEach((container) => {
+      const definitionId = container.getAttribute('data-definition-id');
+      if (!definitionId) return;
+
+      initTooltip(definitionId);
+      initDetails(definitionId);
+      initSpotlight(definitionId);
+    });
+  }
+
+  // 首次加载时初始化
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAllDefinitions);
+  } else {
+    // 如果 DOM 已经加载完成，立即初始化
+    initAllDefinitions();
+  }
+
+  // 客户端路由切换时重新初始化
+  document.addEventListener('astro:page-load', initAllDefinitions);
+</script>

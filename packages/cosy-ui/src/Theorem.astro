@@ -1,0 +1,371 @@
+---
+/**
+ * @component Theorem
+ * @description 定理内容块：定理 + 证明 + 提示。
+ */
+import AstroIcon from "./AstroIcon.astro";
+/*
+  数学定理组件 (Astro 版本)
+
+  用于在数学文档中突出显示定理内容，提供统一的视觉样式和布局。
+
+  组件功能：
+  - 支持定理编号显示
+  - 可选的证明部分（可折叠）
+  - 多种视觉风格选择（渐变、玻璃态、霓虹、卡片等）
+  - 适配暗黑模式
+  - 数学公式样式优化
+
+  使用示例：
+  <Theorem title="极限的四则运算法则" number="1" variant="gradient">
+    设 $\lim f(x) = A$，$\lim g(x) = B$，则...
+  </Theorem>
+
+  <Theorem title="加法法则" variant="neon">
+    $\lim [f(x) + g(x)] = A + B$
+    <div slot="proof">
+    证明内容...
+    </div>
+  </Theorem>
+
+  Props:
+  - title: String - 定理标题，可选
+  - number: string - 定理编号，可选
+  - proof: boolean - 是否显示证明部分，默认为 false
+  - variant: String - 视觉风格，可选值：
+    * 'default' - 默认样式（原来的样式）
+    * 'gradient' - 渐变背景 + 玻璃态效果
+    * 'glass' - 磨砂玻璃效果
+    * 'neon' - 霓虹发光效果
+    * 'card' - 卡片式设计 + 彩色边框
+    * 'spotlight' - 聚光灯效果
+  - symbolsCollapsed: Boolean - 符号说明是否默认折叠，默认为 true
+
+  Slots:
+  - default - 定理内容
+  - desc - 说明文字（可选）
+  - symbols - 符号说明（可折叠，默认展开）
+  - geometric - 几何解释（可折叠，默认展开）
+  - corollary - 推论内容（可折叠，默认展开）
+  - proof - 证明内容（可折叠，默认展开）
+*/
+
+// Lucide Astro 图标导入
+import { LanguageUtil } from '../internal/utils/language.ts';
+import { siteText } from "../internal/utils/siteText.ts";
+
+interface Props {
+  title?: string;
+  number?: string;
+  proof?: boolean;
+  variant?: 'default' | 'gradient' | 'glass' | 'neon' | 'card' | 'spotlight';
+  symbolsCollapsed?: boolean;
+  lang?: string;
+}
+
+const {
+  title = '',
+  number = '',
+  proof = false,
+  variant = 'gradient',
+  symbolsCollapsed = true,
+  lang: langProp,
+} = Astro.props;
+
+/** 语言：显式 lang 优先，否则按当前页面 URL 的语言段判定（与 app 的 404/500 页一致）。 */
+const lang = langProp ?? LanguageUtil.getCurrentLanguage(Astro);
+
+const showProof = proof || Astro.slots.has('proof');
+const showGeometric = Astro.slots.has('geometric');
+const showSymbols = Astro.slots.has('symbols');
+const showCorollary = Astro.slots.has('corollary');
+const showDesc = Astro.slots.has('desc');
+
+// 生成唯一 ID 用于多个实例
+const componentId = `theorem-${Math.random().toString(36).substring(2, 9)}`;
+---
+
+<div
+  class="cosy-block cosy-block--secondary cosy-theorem"
+  data-theorem-id={componentId}
+  data-variant={variant}>
+  <!-- Spotlight 效果的光斑（仅在 spotlight variant 时显示） -->
+  {
+    variant === 'spotlight' && (
+      <div class="cosy-block__spotlight" />
+    )
+  }
+
+  <!-- 信息图标 -->
+  <div class="cosy-block__action">
+    <button
+      class="cosy-block__action-btn"
+      title={siteText(lang, 'site.math.theoremTitle')}
+      type="button"
+      data-theorem-id={componentId}>
+      <AstroIcon name="info" class="cosy-block__action-icon" />
+    </button>
+
+    <!-- 提示框 -->
+    <div
+      class="cosy-block__tooltip cosy-theorem__tooltip"
+      data-theorem-id={componentId}
+      hidden>
+      <div class="cosy-block__tooltip-row">
+        <AstroIcon name="info" class="cosy-block__tooltip-icon" />
+        <div>
+          <p class="cosy-block__tooltip-title cosy-prose-exclude">{siteText(lang, 'site.math.theoremTooltipTitle')}</p>
+          <p class="cosy-block__tooltip-text cosy-prose-exclude">
+            {siteText(lang, 'site.math.theoremTooltipText')}
+          </p>
+        </div>
+      </div>
+      <!-- 小三角 -->
+      <div class="cosy-block__tooltip-arrow"></div>
+    </div>
+  </div>
+
+  <div class="cosy-block__row">
+    <div class="cosy-block__badge-column">
+      <div class="cosy-block__badge">
+        <AstroIcon name="sigma" class="cosy-block__badge-icon" />
+      </div>
+    </div>
+
+    <div class="cosy-block__column">
+      <div class="cosy-block__column-header">
+        <span class="cosy-block__title cosy-block__title--emphasis cosy-prose-exclude">
+          {title || siteText(lang, 'site.math.theoremLabel')}
+        </span>
+        {
+          number && (
+            <span class="cosy-block__number cosy-block__number--tone">
+              {number}
+            </span>
+          )
+        }
+      </div>
+
+      <div class="cosy-block__body cosy-theorem__body">
+        <slot />
+      </div>
+
+      {
+        showDesc && (
+          <div class="cosy-block__desc">
+            <slot name="desc" />
+          </div>
+        )
+      }
+
+      {
+        showGeometric && (
+          <div class="cosy-block__section cosy-block__section--tone">
+            <details class="cosy-theorem__details" open>
+              <summary class="cosy-block__summary">
+                <AstroIcon name="eye" class="cosy-block__summary-icon cosy-block__summary-icon--closed" />
+                <AstroIcon name="eyeOff" class="cosy-block__summary-icon cosy-block__summary-icon--open" />
+                {siteText(lang, 'site.math.geometricLabel')}
+              </summary>
+              <div class="cosy-block__section-body">
+                <slot name="geometric" />
+              </div>
+            </details>
+          </div>
+        )
+      }
+
+      <!-- 可折叠的推论 -->
+      {
+        showCorollary && (
+          <div class="cosy-block__section cosy-block__section--tone">
+            <details class="cosy-theorem__details" open>
+              <summary class="cosy-block__summary">
+                <AstroIcon name="lightbulb" class="cosy-block__summary-icon cosy-block__summary-icon--closed" />
+                <AstroIcon name="lightbulb" class="cosy-block__summary-icon cosy-block__summary-icon--open" />
+                {siteText(lang, 'site.math.corollaryLabel')}
+              </summary>
+              <div class="cosy-block__section-body">
+                <slot name="corollary" />
+              </div>
+            </details>
+          </div>
+        )
+      }
+
+      {
+        showProof && (
+          <div class="cosy-block__section cosy-block__section--tone">
+            <details class="cosy-theorem__details" open>
+              <summary class="cosy-block__summary">
+                <AstroIcon name="eye" class="cosy-block__summary-icon cosy-block__summary-icon--closed" />
+                <AstroIcon name="eyeOff" class="cosy-block__summary-icon cosy-block__summary-icon--open" />
+                {siteText(lang, 'site.math.proofLabel')}
+              </summary>
+              <div class="cosy-block__section-body">
+                <slot name="proof" />
+              </div>
+            </details>
+          </div>
+        )
+      }
+
+      <!-- 可折叠的符号说明 -->
+      {
+        showSymbols && (
+          <div class="cosy-block__section cosy-block__section--tone">
+            <details class="cosy-theorem__details" open={!symbolsCollapsed}>
+              <summary class="cosy-block__summary">
+                <AstroIcon name="info" class="cosy-block__summary-icon cosy-block__summary-icon--closed" />
+                <AstroIcon name="info" class="cosy-block__summary-icon cosy-block__summary-icon--open" />
+                符号说明
+              </summary>
+              <div class="cosy-block__section-body">
+                <slot name="symbols" />
+              </div>
+            </details>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .cosy-theorem__body {
+    word-break: break-word;
+  }
+  .cosy-theorem__tooltip {
+    animation: cosy-theorem-fade-in 0.2s ease-out;
+  }
+
+  /* 淡入动画 */
+  @keyframes cosy-theorem-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+
+<script>
+  // 全局点击外部处理函数（使用事件委托，避免重复绑定）
+  let globalClickHandler: ((event: MouseEvent) => void) | null = null;
+
+  function setupGlobalClickHandler() {
+    if (globalClickHandler) return; // 已经设置过
+
+    globalClickHandler = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      // 检查是否点击在 tooltip 或按钮外部
+      const allTooltips = document.querySelectorAll<HTMLElement>(
+        '.cosy-theorem__tooltip:not([hidden])',
+      );
+      allTooltips.forEach((tooltip) => {
+        const theoremId = tooltip.getAttribute('data-theorem-id');
+        if (!theoremId) return;
+
+        const button = document.querySelector(
+          `.cosy-block__action-btn[data-theorem-id="${theoremId}"]`,
+        );
+
+        if (button && !button.contains(target) && !tooltip.contains(target)) {
+          tooltip.hidden = true;
+        }
+      });
+    };
+
+    document.addEventListener('click', globalClickHandler);
+  }
+
+  // 处理 tooltip 显示/隐藏
+  function initTooltip(theoremId: string) {
+    const button = document.querySelector(
+      `.cosy-block__action-btn[data-theorem-id="${theoremId}"]`,
+    ) as HTMLButtonElement | null;
+    const tooltip = document.querySelector(
+      `.cosy-theorem__tooltip[data-theorem-id="${theoremId}"]`,
+    ) as HTMLDivElement | null;
+
+    if (!button || !tooltip) return;
+
+    // 检查是否已经初始化过
+    if (button.hasAttribute('data-tooltip-initialized')) return;
+
+    const toggleTooltip = () => {
+      const isVisible = !tooltip.hidden;
+      // 关闭所有其他 tooltip
+      document
+        .querySelectorAll<HTMLElement>('.cosy-theorem__tooltip')
+        .forEach((t) => {
+          t.hidden = true;
+        });
+
+      if (!isVisible) {
+        tooltip.hidden = false;
+      }
+    };
+
+    button.addEventListener('click', toggleTooltip);
+    button.setAttribute('data-tooltip-initialized', 'true');
+  }
+
+  // 处理 spotlight 鼠标跟踪效果
+  function initSpotlight(theoremId: string) {
+    const container = document.querySelector(
+      `.cosy-theorem[data-theorem-id="${theoremId}"][data-variant="spotlight"]`,
+    ) as HTMLElement | null;
+
+    if (!container) return;
+
+    // 检查是否已经初始化过
+    if (container.hasAttribute('data-spotlight-initialized')) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = container.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      container.style.setProperty('--cosy-block-mouse-x', `${x}%`);
+      container.style.setProperty('--cosy-block-mouse-y', `${y}%`);
+    };
+
+    container.addEventListener('mousemove', handleMouseMove);
+    // 初始化位置
+    container.style.setProperty('--cosy-block-mouse-x', '50%');
+    container.style.setProperty('--cosy-block-mouse-y', '50%');
+    container.setAttribute('data-spotlight-initialized', 'true');
+  }
+
+  // 初始化所有 Theorem 组件
+  function initAllTheorems() {
+    // 设置全局点击处理（只需要设置一次）
+    setupGlobalClickHandler();
+
+    const containers = document.querySelectorAll(
+      '.cosy-theorem[data-theorem-id]',
+    );
+    containers.forEach((container) => {
+      const theoremId = container.getAttribute('data-theorem-id');
+      if (!theoremId) return;
+
+      initTooltip(theoremId);
+      initSpotlight(theoremId);
+    });
+  }
+
+  // 首次加载时初始化
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAllTheorems);
+  } else {
+    // 如果 DOM 已经加载完成，立即初始化
+    initAllTheorems();
+  }
+
+  // 客户端路由切换时重新初始化
+  document.addEventListener('astro:page-load', initAllTheorems);
+</script>

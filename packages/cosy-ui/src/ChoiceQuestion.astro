@@ -1,0 +1,375 @@
+---
+/**
+ * @component ChoiceQuestion
+ * @description 选择题内容块：选项 + 提交判定 + 反馈。
+ */
+import AstroIcon from "./AstroIcon.astro";
+/*
+  ChoiceQuestion 选择题展示组件
+
+  用于在课程和文档中统一呈现选择题：题型标签 + 题干 + 选项卡片。
+  支持单选 / 多选标识和可选答案标记，适配明暗主题与移动端。
+
+  使用示例：
+  <ChoiceQuestion multiple>
+    下列函数中，哪些属于幂函数？
+
+    <div slot="A">$y = x^{1/2}$</div>
+    <div slot="B">$y = 2^x$</div>
+    <div slot="C">$y = x^{-3}$</div>
+    <div slot="D">$y = \ln x$</div>
+  </ChoiceQuestion>
+
+  Props:
+  - multiple: Boolean - 是否为多选题，默认为 false
+  - label: String - 题型标签，默认按当前页面语言取「选择题 / Choice Question」
+  - answer: [Array, String] - 正确选项（如 ['A', 'C'] 或 'AC'），提供后会标记并汇总答案
+  - lang: String - 语言代码，可选
+
+  Slots:
+  - default - 题干（支持 Markdown 与 LaTeX）
+  - A ~ H - 各选项内容（支持 Markdown 与 LaTeX），未提供的选项不会渲染
+*/
+
+import { LanguageUtil } from '../internal/utils/language.ts';
+import { siteText } from "../internal/utils/siteText.ts";
+
+type ChoiceAnswer = string[] | string;
+
+interface Props {
+  multiple?: boolean;
+  label?: string;
+  answer?: ChoiceAnswer;
+  lang?: string;
+  class?: string;
+}
+
+const {
+  multiple = false,
+  label,
+  answer,
+  lang: langProp,
+  class: className = '',
+} = Astro.props;
+
+const OPTION_KEYS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as const;
+
+function normalizeAnswers(input: ChoiceAnswer | undefined): string[] {
+  if (!input) return [];
+  const raw = Array.isArray(input) ? input : input.split(/[\s,，、;；/]+/);
+  const normalized: string[] = [];
+  for (const item of raw) {
+    const value = String(item).trim().toUpperCase();
+    if (!value) continue;
+    if (value.length > 1 && /^[A-Z]+$/.test(value)) {
+      normalized.push(...value);
+    } else {
+      normalized.push(value);
+    }
+  }
+  return normalized;
+}
+
+const lang = langProp ?? LanguageUtil.getCurrentLanguage(Astro);
+const isChinese = lang.toLowerCase().startsWith('zh');
+const answerKeys = normalizeAnswers(answer);
+const answerSet = new Set(answerKeys);
+
+const headingLabel = label ?? siteText(lang, 'site.math.choiceQuestionLabel');
+const kindLabel = siteText(
+  lang,
+  multiple
+    ? 'site.math.choiceQuestionMultiple'
+    : 'site.math.choiceQuestionSingle',
+);
+
+const options: { key: string; html: string; correct: boolean }[] = [];
+for (const key of OPTION_KEYS) {
+  const slotName = Astro.slots.has(key)
+    ? key
+    : Astro.slots.has(key.toLowerCase())
+      ? key.toLowerCase()
+      : null;
+  if (!slotName) continue;
+  const html = await Astro.slots.render(slotName);
+  const isEmpty =
+    String(html ?? '')
+      .replace(/<!--(?:.|\n)*?-->/g, '')
+      .trim().length === 0;
+  if (isEmpty) continue;
+  options.push({ key, html, correct: answerSet.has(key) });
+}
+
+const correctKeys = options
+  .filter((option) => option.correct)
+  .map((option) => option.key);
+const showAnswer = correctKeys.length > 0;
+const answerText = correctKeys.join(isChinese ? '、' : ', ');
+const answerLabel = siteText(lang, 'site.math.choiceQuestionAnswerLabel');
+---
+
+<div
+  class:list={['cosy-prose-exclude', 'cosy-choice-question', className]}
+  data-multiple={multiple ? 'true' : 'false'}
+  data-has-answer={showAnswer ? 'true' : 'false'}
+>
+  <div class="cosy-choice-question__header">
+    <span class="cosy-choice-question__icon">
+      <AstroIcon name="listChecks" />
+    </span>
+    <span class="cosy-choice-question__label">{headingLabel}</span>
+    <span class="cosy-choice-question__kind">{kindLabel}</span>
+  </div>
+
+  <div class="cosy-choice-question__stem">
+    <slot />
+  </div>
+
+  {
+    options.length > 0 && (
+      <ul class="cosy-choice-question__options">
+        {options.map((option) => (
+          <li
+            class="cosy-choice-question__option"
+            data-option={option.key}
+            data-correct={option.correct ? 'true' : 'false'}
+          >
+            <span class="cosy-choice-question__key">{option.key}</span>
+            <div class="cosy-choice-question__option-body">
+              <Fragment set:html={option.html} />
+            </div>
+            {option.correct && (
+              <AstroIcon name="checkCircle" class="cosy-choice-question__check" />
+            )}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  {
+    showAnswer && (
+      <div class="cosy-choice-question__answer">
+        <span>{answerLabel}</span>
+        <strong>{answerText}</strong>
+      </div>
+    )
+  }
+</div>
+
+<style is:global>
+  .cosy-choice-question {
+    position: relative;
+    margin-block: var(--cosy-space-5);
+    padding: var(--cosy-space-5);
+    border-radius: var(--cosy-radius-xl);
+    border: 1px solid color-mix(in oklab, var(--color-primary) 22%, transparent);
+    background-image: linear-gradient(
+      to bottom right in oklab,
+      color-mix(in oklab, var(--color-primary) 7%, var(--color-base-100)) 0%,
+      var(--color-base-100) 55%
+    );
+    box-shadow: 0 1px 2px 0 #0000000d;
+  }
+
+  .cosy-choice-question__header {
+    display: flex;
+    align-items: center;
+    gap: var(--cosy-space-2);
+    margin-bottom: var(--cosy-space-3);
+  }
+
+  .cosy-choice-question__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex-shrink: 0;
+    border-radius: var(--cosy-radius-md);
+    background-color: color-mix(in oklab, var(--color-primary) 12%, transparent);
+    color: var(--color-primary-ink);
+  }
+
+  .cosy-choice-question__icon svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .cosy-choice-question__label {
+    font-size: var(--cosy-text-sm);
+    font-weight: var(--cosy-weight-semibold);
+    letter-spacing: 0.02em;
+    color: var(--color-primary-ink);
+  }
+
+  .cosy-choice-question__kind {
+    margin-left: auto;
+    padding: 0.125rem var(--cosy-space-2);
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--color-primary) 18%, transparent);
+    background-color: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    font-size: var(--cosy-text-xs);
+    font-weight: var(--cosy-weight-medium);
+    line-height: var(--cosy-text-xs--line-height);
+    color: var(--color-primary-ink);
+  }
+
+  .cosy-choice-question__stem {
+    font-size: 1.0625rem;
+    line-height: var(--cosy-leading-relaxed);
+    font-weight: var(--cosy-weight-medium);
+    color: var(--color-base-content);
+  }
+
+  .cosy-choice-question__stem p {
+    margin: 0;
+  }
+
+  .cosy-choice-question__stem p + p {
+    margin-top: var(--cosy-space-2);
+  }
+
+  .cosy-choice-question__stem ul,
+  .cosy-choice-question__stem ol {
+    margin: var(--cosy-space-2) 0 0;
+    padding-inline-start: 1.25rem;
+  }
+
+  .cosy-choice-question__stem .katex-display {
+    margin-block: var(--cosy-space-3);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .cosy-choice-question__options {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--cosy-space-3);
+    margin: var(--cosy-space-4) 0 0;
+    padding: 0;
+  }
+
+  .cosy-choice-question__option {
+    display: flex;
+    align-items: center;
+    gap: var(--cosy-space-3);
+    min-width: 0;
+    padding: var(--cosy-space-3) var(--cosy-space-4);
+    border-radius: var(--cosy-radius-lg);
+    border: 1px solid var(--color-base-300);
+    background-color: color-mix(in oklab, var(--color-base-100) 82%, transparent);
+    transition:
+      border-color var(--cosy-duration-normal) var(--cosy-ease-in-out),
+      background-color var(--cosy-duration-normal) var(--cosy-ease-in-out),
+      box-shadow var(--cosy-duration-normal) var(--cosy-ease-in-out);
+  }
+
+  @media (hover: hover) {
+    .cosy-choice-question__option:hover {
+      border-color: color-mix(in oklab, var(--color-primary) 45%, transparent);
+      background-color: var(--color-base-100);
+      box-shadow: 0 1px 3px 0 #00000014;
+    }
+  }
+
+  .cosy-choice-question__key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: 0 0 auto;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--color-primary) 20%, transparent);
+    background-color: color-mix(in oklab, var(--color-primary) 9%, transparent);
+    font-size: var(--cosy-text-sm);
+    font-weight: var(--cosy-weight-semibold);
+    line-height: 1;
+    color: var(--color-primary-ink);
+  }
+
+  .cosy-choice-question__option-body {
+    flex: 1;
+    min-width: 0;
+    line-height: var(--cosy-leading-relaxed);
+    color: var(--color-base-content);
+    overflow-wrap: anywhere;
+  }
+
+  .cosy-choice-question__option-body p {
+    margin: 0;
+  }
+
+  .cosy-choice-question__option-body p + p {
+    margin-top: var(--cosy-space-1);
+  }
+
+  .cosy-choice-question__option-body .katex-display {
+    margin-block: var(--cosy-space-2);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .cosy-choice-question__option[data-correct="true"] {
+    border-color: color-mix(in oklab, var(--color-success) 45%, transparent);
+    background-color: color-mix(
+      in oklab,
+      var(--color-success) 7%,
+      var(--color-base-100)
+    );
+  }
+
+  .cosy-choice-question__option[data-correct="true"] .cosy-choice-question__key {
+    border-color: var(--color-success);
+    background-color: var(--color-success);
+    color: var(--color-success-content);
+  }
+
+  .cosy-choice-question__check {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+    color: var(--color-success);
+  }
+
+  .cosy-choice-question__answer {
+    display: flex;
+    align-items: center;
+    gap: var(--cosy-space-2);
+    margin-top: var(--cosy-space-4);
+    padding-top: var(--cosy-space-3);
+    border-top: 1px dashed
+      color-mix(in oklab, var(--color-base-content) 12%, transparent);
+    font-size: var(--cosy-text-sm);
+    color: color-mix(in oklab, var(--color-base-content) 72%, transparent);
+  }
+
+  .cosy-choice-question__answer strong {
+    font-weight: var(--cosy-weight-semibold);
+    letter-spacing: 0.04em;
+    color: color-mix(
+      in oklab,
+      var(--color-success) 75%,
+      var(--color-base-content)
+    );
+  }
+
+  @media (max-width: 640px) {
+    .cosy-choice-question {
+      padding: var(--cosy-space-4);
+      border-radius: var(--cosy-radius-lg);
+    }
+
+    .cosy-choice-question__options {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cosy-choice-question__option {
+      transition: none;
+    }
+  }
+</style>
