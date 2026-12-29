@@ -1,0 +1,233 @@
+---
+/**
+ * @component DeckCard
+ * @description 课件/课程卡片：图标 + 标题 + 描述，可带课次角标、年级角标与分类主题色。
+ *
+ * @usage
+ * ```astro
+ * <DeckCard href="/zh-cn/slides/pinyin-bpmf/" title="拼音 b p m f" badge="一年级-1" />
+ * ```
+ *
+ * @props
+ * - `href`: string - 卡片链接
+ * - `title`: string - 标题
+ * - `description?`: string - 描述（两行截断）
+ * - `badge?`: string - 角标文案，例如「一年级-1」
+ * - `category?`: string - 分类 ID（输出 `data-category`）
+ * - `grades?`: readonly number[] - 适用年级（输出 `data-grades`）
+ * - `volume?`: 'up' | 'down' | '' - 教材分册（输出 `data-volume`）
+ * - `gradeLabel?`: string - 年级角标文案
+ * - `icon?`: AstroComponentFactory - 卡片图标（默认 DocumentIcon）
+ * - `accent?`: string - 主题色（CSS 颜色值，写入 `--cosy-deck-accent`）
+ */
+import type { AstroComponentFactory } from "astro/runtime/server/index.js";
+import { DocumentIcon } from "../icons";
+
+export interface IDeckCardProps {
+  href: string;
+  title: string;
+  description?: string;
+  /** 教材课次角标，例如「一年级-1」 */
+  badge?: string;
+  /** 与课程分类共用的分类 ID，决定卡片主题色 */
+  category?: string;
+  /** 适用年级，用于年级筛选；空数组表示所有年级通用 */
+  grades?: readonly number[];
+  /** 教材分册，用于分册筛选 */
+  volume?: "up" | "down" | "";
+  /** 卡片年级角标文案，空字符串表示不展示 */
+  gradeLabel?: string;
+  icon?: AstroComponentFactory;
+  /** 卡片主题色（CSS 颜色值），不传时用主题默认色 */
+  accent?: string;
+}
+
+const {
+  href,
+  title,
+  description,
+  badge,
+  category,
+  grades = [],
+  volume,
+  gradeLabel,
+  icon: Icon = DocumentIcon,
+  accent,
+} = Astro.props as IDeckCardProps;
+---
+
+
+<a
+  class="cosy-deck-card"
+  href={href}
+  style={accent ? `--cosy-deck-accent: ${accent}` : undefined}
+  data-category={category || undefined}
+  data-grades={grades.length > 0 ? grades.join(" ") : undefined}
+  data-volume={volume || undefined}>
+  <span class="cosy-deck-card__icon" aria-hidden="true">
+    <Icon />
+  </span>
+  <span class="cosy-deck-card__body">
+    {(badge || gradeLabel) && (
+      <span class="cosy-deck-card__meta">
+        {badge && <span class="cosy-deck-card__badge">{badge}</span>}
+        {gradeLabel && (
+          <span class="cosy-deck-card__grade" data-grade-pill>{gradeLabel}</span>
+        )}
+      </span>
+    )}
+    <span class="cosy-deck-card__title">{title}</span>
+    {description && <span class="cosy-deck-card__description">{description}</span>}
+  </span>
+</a>
+
+<style is:global>
+  .cosy-deck-card {
+    --cosy-deck-accent: var(--color-primary);
+    --cosy-deck-tint: color-mix(in oklab, var(--cosy-deck-accent) 10%, var(--color-base-100));
+    --cosy-deck-tint-strong: color-mix(in oklab, var(--cosy-deck-accent) 17%, var(--color-base-100));
+    --cosy-deck-ink: color-mix(in oklab, var(--cosy-deck-accent) 62%, var(--color-base-content));
+    --cosy-deck-line: color-mix(in oklab, var(--cosy-deck-accent) 26%, transparent);
+
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    height: 100%;
+    padding: 1.125rem 1.25rem;
+    border: 1px solid color-mix(in oklab, var(--color-base-300) 78%, transparent);
+    border-radius: 0.875rem;
+    background-image: linear-gradient(
+      140deg,
+      color-mix(in oklab, var(--cosy-deck-accent) 4%, var(--color-base-100)) 0%,
+      var(--color-base-100) 58%
+    );
+    box-shadow: inset 0 1px 0 color-mix(in oklab, #fff 45%, transparent);
+    color: inherit;
+    text-decoration: none;
+    transition-property: transform, box-shadow, border-color;
+    transition-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition-duration: 180ms;
+  }
+
+  .cosy-deck-card__icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 1px solid color-mix(in oklab, var(--cosy-deck-accent) 18%, transparent);
+    border-radius: 0.85rem;
+    background-image: linear-gradient(145deg, var(--cosy-deck-tint-strong), var(--cosy-deck-tint));
+    color: var(--cosy-deck-ink);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, #fff 50%, transparent),
+      0 6px 14px -10px color-mix(in oklab, var(--cosy-deck-accent) 55%, transparent);
+  }
+
+  .cosy-deck-card__icon :global(svg) {
+    width: 1.55rem;
+    height: 1.55rem;
+    stroke-width: 1.9;
+  }
+
+  .cosy-deck-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    padding-top: 0.1rem;
+  }
+
+  .cosy-deck-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    align-self: flex-start;
+  }
+
+  .cosy-deck-card__badge {
+    align-self: flex-start;
+    padding: 0.0625rem 0.5rem;
+    border: 1px solid var(--cosy-deck-line);
+    border-radius: 999px;
+    background-color: var(--cosy-deck-tint);
+    color: var(--cosy-deck-ink);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.6;
+  }
+
+  .cosy-deck-card__grade {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.0625rem 0.5rem;
+    border: 1px dashed color-mix(in oklab, var(--color-base-content) 28%, transparent);
+    border-radius: 999px;
+    color: color-mix(in oklab, var(--color-base-content) 62%, transparent);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
+  .cosy-deck-card__grade[hidden] {
+    display: none;
+  }
+
+  .cosy-deck-card__title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--color-base-content);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.45;
+    line-break: strict;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .cosy-deck-card__description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: color-mix(in oklab, var(--color-base-content) 66%, transparent);
+    font-size: 0.8125rem;
+    line-height: 1.65;
+  }
+
+  .cosy-deck-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--cosy-deck-accent) 42%, transparent);
+    box-shadow:
+      0 16px 30px -20px color-mix(in oklab, var(--cosy-deck-accent) 45%, transparent),
+      0 4px 12px -8px rgb(0 0 0 / 0.16),
+      inset 0 1px 0 color-mix(in oklab, #fff 45%, transparent);
+  }
+
+  .cosy-deck-card:active {
+    transform: translateY(0);
+  }
+
+  .cosy-deck-card:focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--cosy-deck-accent) 65%, transparent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cosy-deck-card {
+      transition: none;
+    }
+    .cosy-deck-card:hover,
+    .cosy-deck-card:active {
+      transform: none;
+    }
+  }
+</style>

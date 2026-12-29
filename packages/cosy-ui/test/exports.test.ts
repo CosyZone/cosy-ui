@@ -33,6 +33,7 @@ describe("cosy-ui public exports", () => {
 			"Card",
 			"Container",
 			"DashboardLayout",
+			"DeckCard",
 			"Footer",
 			"Grid",
 			"Header",

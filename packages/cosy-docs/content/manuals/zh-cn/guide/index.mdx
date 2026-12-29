@@ -25,6 +25,21 @@ import { Alert, InstallTabs } from '@coffic/cosy-ui';
   当前版本为 Beta 版本，可能存在不稳定的情况，请谨慎使用。
 </Alert>
 
+## 样式入口
+
+Cosy UI 的样式是手写 CSS，不依赖 Tailwind / daisyUI。在根布局引入一次样式入口即可：
+
+```astro
+---
+import '@coffic/cosy-ui/app.css';
+---
+```
+
+- `@coffic/cosy-ui/app.css` —— 完整样式（设计令牌、基础重置、工具类与动画）。
+- `@coffic/cosy-ui/embed.css` —— 嵌入版：重置与主题变量限定在 `.cosy-scope` 内，不会影响宿主页面；把组件包在 `<div class="cosy-scope">…</div>` 里即可。
+
+> 需要 Astro 7（peer 依赖 `astro ^7.0.0`）。
+
 ## 使用示例
 
 在你的 Astro 组件中使用：

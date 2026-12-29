@@ -23,9 +23,19 @@ npm install @coffic/cosy-ui
 
 Usage in Astro components:
 
-```js
+```astro
 ---
+import "@coffic/cosy-ui/app.css";
 import { Button } from "@coffic/cosy-ui";
 ---
 <Button>Hi</Button>
 ```
+
+### Styles
+
+Cosy UI ships its own hand-written CSS — the host project needs no Tailwind or daisyUI.
+
+- `@coffic/cosy-ui/app.css` — the full stylesheet (design tokens, base reset, utilities). Import it once, e.g. in your root layout.
+- `@coffic/cosy-ui/embed.css` — scoped variant for sites that already have their own reset and theme variables: styles stay inside `.cosy-scope`, so the host page is untouched. Wrap the UI in `<div class="cosy-scope">…</div>`.
+
+Requires Astro 7 (`astro ^7.0.0`).

@@ -53,6 +53,8 @@ export { default as Contact } from "./src/Contact.astro";
 export type { ContactProps } from "./src/Contact.astro";
 export { default as Container } from "./src/Container.astro";
 export type { IContainerProps } from "./src/Container.astro";
+export { default as DeckCard } from "./src/DeckCard.astro";
+export type { IDeckCardProps } from "./src/DeckCard.astro";
 export { default as EmptyState } from "./src/EmptyState.astro";
 export type { IconName, EmptyStateProps } from "./src/EmptyState.astro";
 export { default as Error403 } from "./src/Error403.astro";

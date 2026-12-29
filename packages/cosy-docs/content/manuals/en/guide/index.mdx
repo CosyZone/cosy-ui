@@ -25,6 +25,21 @@ A beautiful and practical component library for Astro projects, providing a unif
   The current version is Beta, which may be unstable. Please use with caution.
 </Alert>
 
+## Styles
+
+Cosy UI ships hand-written CSS and does not depend on Tailwind or daisyUI. Import the style entry once, e.g. in your root layout:
+
+```astro
+---
+import '@coffic/cosy-ui/app.css';
+---
+```
+
+- `@coffic/cosy-ui/app.css` — the full stylesheet (design tokens, base reset, utilities and animations).
+- `@coffic/cosy-ui/embed.css` — scoped variant: reset and theme variables are limited to `.cosy-scope`, so the host page is untouched. Wrap components in `<div class="cosy-scope">…</div>`.
+
+> Requires Astro 7 (peer dependency `astro ^7.0.0`).
+
 ## Usage Example
 
 Use in your Astro component:

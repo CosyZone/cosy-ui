@@ -5,6 +5,7 @@ import Badge from "../src/Badge.astro";
 import Button from "../src/Button.astro";
 import Card from "../src/Card.astro";
 import Container from "../src/Container.astro";
+import DeckCard from "../src/DeckCard.astro";
 import Heading from "../src/Heading.astro";
 import MathFormula from "../src/MathFormula.astro";
 import TableOfContents from "../src/TableOfContents.astro";
@@ -97,5 +98,19 @@ describe("cosy-ui server rendering", () => {
 			"cosy:hidden cosy:xl:block cosy:w-64 cosy:pr-3 cosy:shrink-0",
 		);
 		expect(html).toContain("cosy:w-full cosy:max-w-xs");
+	});
+	it("renders DeckCard with badge and accent", async () => {
+		const container = await AstroContainer.create();
+		const html = await container.renderToString(DeckCard, {
+			props: {
+				href: "/zh-cn/slides/pinyin-bpmf/",
+				title: "拼音 b p m f",
+				badge: "一年级-1",
+				accent: "#33689e",
+			},
+		});
+		expect(html).toContain("cosy-deck-card");
+		expect(html).toContain("拼音 b p m f");
+		expect(html).toContain("--cosy-deck-accent: #33689e");
 	});
 });

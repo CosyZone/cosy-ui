@@ -24,8 +24,18 @@ npm install @coffic/cosy-ui
 
 ```astro
 ---
+import '@coffic/cosy-ui/app.css';
 import { Button } from '@coffic/cosy-ui';
 ---
 
 <Button>Hi</Button>
 ```
+
+### 样式入口
+
+Cosy UI 自带手写 CSS，宿主项目不需要 Tailwind 或 daisyUI。
+
+- `@coffic/cosy-ui/app.css` —— 完整样式（设计令牌、基础重置、工具类），在根布局里引入一次即可。
+- `@coffic/cosy-ui/embed.css` —— 嵌入版：重置与主题变量都限制在 `.cosy-scope` 内，不会影响宿主页面；适合已有自己主题变量的站点，把组件包在 `<div class="cosy-scope">…</div>` 里即可。
+
+需要 Astro 7（`astro ^7.0.0`）。
