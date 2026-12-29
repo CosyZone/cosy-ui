@@ -1,0 +1,52 @@
+---
+/**
+ * @component Icon
+ * @description 图标渲染器：把传入的图标组件按尺寸与语义色渲染。
+ */
+interface Props {
+  icon: any;
+  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
+  tone?:
+    | 'current'
+    | 'muted'
+    | 'primary'
+    | 'secondary'
+    | 'accent'
+    | 'info'
+    | 'success'
+    | 'warning'
+    | 'error'
+    | 'inverse-muted';
+  class?: string;
+}
+
+const {
+  icon,
+  size = 'md',
+  tone = 'current',
+  class: className = '',
+} = Astro.props as Props;
+const IconComponent = icon;
+const sizeClass = {
+  sm: 'cosy-icon--sm',
+  md: 'cosy-icon--md',
+  lg: 'cosy-icon--lg',
+  xl: 'cosy-icon--xl',
+  '2xl': 'cosy-icon--2xl',
+  '3xl': 'cosy-icon--3xl',
+} as const;
+const toneClass = {
+  current: '',
+  muted: 'cosy-icon--muted',
+  primary: 'cosy-icon--primary',
+  secondary: 'cosy-icon--secondary',
+  accent: 'cosy-icon--accent',
+  info: 'cosy-icon--info',
+  success: 'cosy-icon--success',
+  warning: 'cosy-icon--warning',
+  error: 'cosy-icon--error',
+  'inverse-muted': 'cosy-icon--inverse-muted',
+} as const;
+---
+
+<IconComponent aria-hidden="true" class:list={[sizeClass[size], toneClass[tone], className]} />

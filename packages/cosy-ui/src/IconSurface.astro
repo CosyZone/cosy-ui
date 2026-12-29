@@ -1,0 +1,97 @@
+---
+/**
+ * @component IconSurface
+ * @description 带底色的图标容器。
+ */
+interface Props {
+  tone?:
+    | 'primary'
+    | 'secondary'
+    | 'accent'
+    | 'info'
+    | 'success'
+    | 'warning'
+    | 'error';
+  variant?: 'solid' | 'soft';
+  shape?: 'circle' | 'rounded';
+  size?: 'sm' | 'md' | 'lg';
+  iconSize?: 'sm' | 'md' | 'lg' | '2xl';
+  elevated?: boolean;
+}
+
+const {
+  tone = 'primary',
+  variant = 'solid',
+  shape = 'rounded',
+  size = 'md',
+  iconSize = 'md',
+  elevated = false,
+} = Astro.props as Props;
+const toneClass = {
+  primary: 'cosy-icon-surface--primary',
+  secondary: 'cosy-icon-surface--secondary',
+  accent: 'cosy-icon-surface--accent',
+  info: 'cosy-icon-surface--info',
+  success: 'cosy-icon-surface--success',
+  warning: 'cosy-icon-surface--warning',
+  error: 'cosy-icon-surface--error',
+} as const;
+const variantClass = { solid: '', soft: 'cosy-icon-surface--soft' } as const;
+const shapeClass = {
+  circle: 'cosy-icon-surface--circle',
+  rounded: 'cosy-icon-surface--rounded',
+} as const;
+const sizeClass = {
+  sm: 'cosy-icon-surface--sm',
+  md: 'cosy-icon-surface--md',
+  lg: 'cosy-icon-surface--lg',
+} as const;
+const iconSizeClass = {
+  sm: 'cosy-icon-surface--icon-sm',
+  md: 'cosy-icon-surface--icon-md',
+  lg: 'cosy-icon-surface--icon-lg',
+  '2xl': 'cosy-icon-surface--icon-2xl',
+} as const;
+---
+
+<span class:list={[
+  'cosy-icon-surface',
+  toneClass[tone],
+  variantClass[variant],
+  shapeClass[shape],
+  sizeClass[size],
+  iconSizeClass[iconSize],
+  elevated && 'cosy-icon-surface--elevated',
+]}>
+  <slot />
+</span>
+
+<style is:global>
+  .cosy-icon-surface {
+    --cosy-icon-surface-bg: var(--color-primary);
+    --cosy-icon-surface-fg: var(--color-primary-content);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--cosy-icon-surface-bg);
+    color: var(--cosy-icon-surface-fg);
+  }
+  .cosy-icon-surface :global(svg) { flex-shrink: 0; }
+  .cosy-icon-surface--secondary { --cosy-icon-surface-bg: var(--color-secondary); --cosy-icon-surface-fg: var(--color-secondary-content); }
+  .cosy-icon-surface--accent { --cosy-icon-surface-bg: var(--color-accent); --cosy-icon-surface-fg: var(--color-accent-content); }
+  .cosy-icon-surface--info { --cosy-icon-surface-bg: var(--color-info); --cosy-icon-surface-fg: var(--color-info-content); }
+  .cosy-icon-surface--success { --cosy-icon-surface-bg: var(--color-success); --cosy-icon-surface-fg: var(--color-success-content); }
+  .cosy-icon-surface--warning { --cosy-icon-surface-bg: var(--color-warning); --cosy-icon-surface-fg: var(--color-warning-content); }
+  .cosy-icon-surface--error { --cosy-icon-surface-bg: var(--color-error); --cosy-icon-surface-fg: var(--color-error-content); }
+  .cosy-icon-surface--soft { background-color: color-mix(in oklab, var(--cosy-icon-surface-bg) 18%, transparent); color: var(--cosy-icon-surface-bg); }
+  .cosy-icon-surface--circle { border-radius: 9999px; }
+  .cosy-icon-surface--rounded { border-radius: 0.75rem; }
+  .cosy-icon-surface--sm { padding: 0.5rem; }
+  .cosy-icon-surface--md { padding: 0.75rem; }
+  .cosy-icon-surface--lg { padding: 1rem; }
+  .cosy-icon-surface--elevated { box-shadow: 0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a; }
+  .cosy-icon-surface--icon-sm :global(svg) { width: 1rem; height: 1rem; }
+  .cosy-icon-surface--icon-md :global(svg) { width: 1.5rem; height: 1.5rem; }
+  .cosy-icon-surface--icon-lg :global(svg) { width: 2rem; height: 2rem; }
+  .cosy-icon-surface--icon-2xl :global(svg) { width: 2.5rem; height: 2.5rem; }
+</style>

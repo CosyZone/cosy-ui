@@ -1,0 +1,85 @@
+---
+/**
+ * @component TiltIllustration
+ * @description 带 3D 倾斜效果的插图。
+ */
+interface Props {
+  src: string;
+  alt: string;
+  maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
+  height?: 'sm' | 'md' | 'lg' | 'xl' | 'auto';
+  shadow?: boolean;
+  /** 图片加载策略（首屏主视觉建议 eager） */
+  loading?: 'lazy' | 'eager';
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  maxWidth = 'md',
+  height = 'lg',
+  shadow = true,
+  loading = 'lazy',
+  class: className = '',
+} = Astro.props as Props;
+---
+
+<div class:list={['cosy-tilt-illustration', className]}>
+  <img
+    src={src}
+    alt={alt}
+    loading={loading}
+    data-cosy-tilt-image
+    class:list={[
+      'cosy-tilt-illustration__image',
+      `cosy-tilt-illustration__image--width-${maxWidth}`,
+      `cosy-tilt-illustration__image--height-${height}`,
+      shadow && 'cosy-tilt-illustration__image--shadow',
+    ]}
+  />
+</div>
+
+<script>
+  const bindTiltImages = () => {
+    document
+      .querySelectorAll<HTMLImageElement>(
+        '[data-cosy-tilt-image]:not([data-cosy-tilt-bound])',
+      )
+      .forEach((image) => {
+        image.dataset.cosyTiltBound = 'true';
+        image.addEventListener('pointermove', (event) => {
+          if (event.pointerType === 'touch') return;
+          const rect = image.getBoundingClientRect();
+          const offsetX = (event.clientX - rect.left) / rect.width - 0.5;
+          const offsetY = (event.clientY - rect.top) / rect.height - 0.5;
+          const rotateX = -(offsetY * 6);
+          const rotateY = offsetX * 6;
+          image.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+        });
+        image.addEventListener('pointerleave', () => {
+          image.style.transform = '';
+        });
+      });
+  };
+
+  bindTiltImages();
+  document.addEventListener('astro:page-load', bindTiltImages);
+</script>
+
+<style is:global>
+  .cosy-tilt-illustration { display: flex; justify-content: center; perspective: 75rem; }
+  .cosy-tilt-illustration__image { width: 100%; object-fit: contain; transition: transform 300ms ease-out; will-change: transform; }
+  .cosy-tilt-illustration__image--width-sm { max-width: 24rem; }
+  .cosy-tilt-illustration__image--width-md { max-width: 28rem; }
+  .cosy-tilt-illustration__image--width-lg { max-width: 32rem; }
+  .cosy-tilt-illustration__image--width-xl { max-width: 36rem; }
+  .cosy-tilt-illustration__image--width-2xl { max-width: 42rem; }
+  .cosy-tilt-illustration__image--width-full { max-width: 100%; }
+  .cosy-tilt-illustration__image--height-md { height: 18rem; }
+  .cosy-tilt-illustration__image--height-sm { height: 16rem; }
+  .cosy-tilt-illustration__image--height-lg { height: 24rem; }
+  .cosy-tilt-illustration__image--height-xl { height: 28rem; }
+  .cosy-tilt-illustration__image--height-auto { height: auto; }
+  .cosy-tilt-illustration__image--shadow { filter: drop-shadow(0 1.25rem 1.25rem rgb(0 0 0 / .15)); }
+</style>

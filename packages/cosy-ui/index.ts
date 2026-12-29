@@ -24,6 +24,7 @@ export type { IApplePadProps, ApplePadHeight } from "./src/ApplePad.astro";
 export { default as ApplePhone } from "./src/ApplePhone.astro";
 export type { IApplePhoneProps, ApplePhoneHeight } from "./src/ApplePhone.astro";
 export { default as Article } from "./src/Article.astro";
+export { default as ArtListCard } from "./src/ArtListCard.astro";
 export type { ArticleWidth, IArticleProps } from "./src/Article.astro";
 export { default as Avatar } from "./src/Avatar.astro";
 export type { AvatarSize, AvatarProps } from "./src/Avatar.astro";
@@ -41,6 +42,8 @@ export { default as CardCourse } from "./src/CardCourse.astro";
 export type { CardCourseProps, IconSize, PaddingSize } from "./src/CardCourse.astro";
 export * from "./internal/config/card-course";
 export { default as Carousel } from "./src/Carousel.astro";
+export { default as ChartContainer } from "./src/ChartContainer.astro";
+export { default as ChatBubble } from "./src/ChatBubble.astro";
 export type { ICarouselItem, ICarouselProps } from "./src/Carousel.astro";
 export { default as CodeBlock } from "./src/CodeBlock.astro";
 export { default as CodeContainer } from "./src/CodeContainer.astro";
@@ -91,6 +94,10 @@ export type { IHeaderProps, INavItem } from "./src/Header.astro";
 export { default as Heading } from "./src/Heading.astro";
 export type { HeadingLevel, HeadingWeight, IHeadingProps } from "./src/Heading.astro";
 export { default as Hero } from "./src/Hero.astro";
+export { default as HeroBanner } from "./src/HeroBanner.astro";
+export { default as Icon } from "./src/Icon.astro";
+export { default as IconIllustration } from "./src/IconIllustration.astro";
+export { default as IconSurface } from "./src/IconSurface.astro";
 export type {
 	HeroAlign,
 	HeroBackgroundOverlay,
@@ -111,6 +118,8 @@ export type { IImageItem, ImageRowProps } from "./src/ImageRow.astro";
 export { default as ImagesCircle } from "./src/ImagesCircle.astro";
 export type { IImagesCircleProps } from "./src/ImagesCircle.astro";
 export { default as InstallTabs } from "./src/InstallTabs.astro";
+export { default as ResponsiveImage } from "./src/ResponsiveImage.astro";
+export { default as TiltIllustration } from "./src/TiltIllustration.astro";
 export { default as LanguageSwitcher } from "./src/LanguageSwitcher.astro";
 export { default as List } from "./src/List.astro";
 export { default as PageHeader } from "./src/PageHeader.astro";

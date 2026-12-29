@@ -1,0 +1,168 @@
+---
+/**
+ * @component IconIllustration
+ * @description 带色块背景的图标插画块。
+ */
+interface Props {
+  tone?:
+    | 'primary'
+    | 'amber'
+    | 'blue'
+    | 'cyan'
+    | 'emerald'
+    | 'gray'
+    | 'green'
+    | 'indigo'
+    | 'lime'
+    | 'orange'
+    | 'pink'
+    | 'purple'
+    | 'red'
+    | 'rose'
+    | 'sky'
+    | 'slate'
+    | 'stone'
+    | 'teal'
+    | 'violet'
+    | 'yellow';
+  emphasis?: 'soft' | 'medium' | 'strong' | 'deep';
+  size?: 'md' | 'xl';
+  entrance?: boolean;
+}
+
+const {
+  tone = 'blue',
+  emphasis = 'medium',
+  size = 'xl',
+  entrance = true,
+} = Astro.props as Props;
+const palette: Record<
+  Exclude<NonNullable<Props['tone']>, 'primary'>,
+  Record<NonNullable<Props['emphasis']>, string>
+> = {
+  amber: {
+    soft: '#fbbf24',
+    medium: '#f59e0b',
+    strong: '#d97706',
+    deep: '#b45309',
+  },
+  blue: {
+    soft: '#60a5fa',
+    medium: '#3b82f6',
+    strong: '#2563eb',
+    deep: '#1d4ed8',
+  },
+  cyan: {
+    soft: '#22d3ee',
+    medium: '#06b6d4',
+    strong: '#0891b2',
+    deep: '#0e7490',
+  },
+  emerald: {
+    soft: '#34d399',
+    medium: '#10b981',
+    strong: '#059669',
+    deep: '#047857',
+  },
+  gray: {
+    soft: '#9ca3af',
+    medium: '#6b7280',
+    strong: '#4b5563',
+    deep: '#374151',
+  },
+  green: {
+    soft: '#4ade80',
+    medium: '#22c55e',
+    strong: '#16a34a',
+    deep: '#15803d',
+  },
+  indigo: {
+    soft: '#818cf8',
+    medium: '#6366f1',
+    strong: '#4f46e5',
+    deep: '#4338ca',
+  },
+  lime: {
+    soft: '#a3e635',
+    medium: '#84cc16',
+    strong: '#65a30d',
+    deep: '#4d7c0f',
+  },
+  orange: {
+    soft: '#fb923c',
+    medium: '#f97316',
+    strong: '#ea580c',
+    deep: '#c2410c',
+  },
+  pink: {
+    soft: '#f472b6',
+    medium: '#ec4899',
+    strong: '#db2777',
+    deep: '#be185d',
+  },
+  purple: {
+    soft: '#a78bfa',
+    medium: '#8b5cf6',
+    strong: '#7c3aed',
+    deep: '#6d28d9',
+  },
+  red: {
+    soft: '#f87171',
+    medium: '#ef4444',
+    strong: '#dc2626',
+    deep: '#b91c1c',
+  },
+  rose: {
+    soft: '#fb7185',
+    medium: '#f43f5e',
+    strong: '#e11d48',
+    deep: '#be123c',
+  },
+  sky: {
+    soft: '#38bdf8',
+    medium: '#0ea5e9',
+    strong: '#0284c7',
+    deep: '#0369a1',
+  },
+  slate: {
+    soft: '#94a3b8',
+    medium: '#64748b',
+    strong: '#475569',
+    deep: '#334155',
+  },
+  stone: {
+    soft: '#a8a29e',
+    medium: '#78716c',
+    strong: '#57534e',
+    deep: '#44403c',
+  },
+  teal: {
+    soft: '#2dd4bf',
+    medium: '#14b8a6',
+    strong: '#0d9488',
+    deep: '#0f766e',
+  },
+  violet: {
+    soft: '#a78bfa',
+    medium: '#8b5cf6',
+    strong: '#7c3aed',
+    deep: '#6d28d9',
+  },
+  yellow: {
+    soft: '#facc15',
+    medium: '#eab308',
+    strong: '#ca8a04',
+    deep: '#a16207',
+  },
+};
+const color =
+  tone === 'primary' ? 'var(--color-primary)' : palette[tone][emphasis];
+---
+
+<span class:list={[
+	'cosy-icon-illustration',
+	`cosy-icon-illustration--${size}`,
+	entrance && 'cosy-icon-illustration--entrance',
+]} style={`--cosy-icon-illustration-color: ${color}`}>
+	<slot />
+</span>

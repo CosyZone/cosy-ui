@@ -57,6 +57,15 @@ describe("cosy-ui public exports", () => {
 			"StatusIndicator",
 			"TabItem",
 			"Tabs",
+			"Icon",
+			"IconSurface",
+			"IconIllustration",
+			"TiltIllustration",
+			"ResponsiveImage",
+			"ChatBubble",
+			"ArtListCard",
+			"ChartContainer",
+			"HeroBanner",
 		];
 		for (const name of components) {
 			expect(Cosy, `missing export: ${name}`).toHaveProperty(name);

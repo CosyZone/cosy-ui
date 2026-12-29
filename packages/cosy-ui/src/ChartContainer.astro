@@ -1,0 +1,278 @@
+---
+/**
+ * @component ChartContainer
+ * @description 图表容器。
+ */
+/**
+ * ChartContainer —— 图表可视区容器（Astro 版）
+ *
+ * 与旧版 kit-ui-vue ChartContainer 视觉一致：外框 + 语义化高度/宽度，
+ * 内部由图表组件放入 [data-echarts-plot] 挂载点。
+ */
+interface Props {
+  square?: boolean;
+  height?: 'compact' | 'standard' | 'large' | 'fill';
+  width?: 'narrow' | 'standard' | 'full';
+  customHeight?: string;
+  customWidth?: string;
+  proseSafe?: boolean;
+  marginBlock?: 'none' | 'compact' | 'normal' | 'comfortable' | 'spacious';
+  class?: string;
+}
+
+const {
+  square = true,
+  height,
+  width = 'full',
+  customHeight,
+  customWidth,
+  proseSafe = false,
+  marginBlock = 'none',
+  class: className = '',
+} = Astro.props as Props;
+---
+
+<div
+  class:list={[
+    'cosy-chart-container',
+    square ? 'cosy-chart-container--square' : 'cosy-chart-container--padded',
+    proseSafe && 'cosy-prose-exclude',
+    className,
+  ]}
+  data-height={height}
+  data-width={width}
+  data-margin-block={marginBlock}
+  style={[customHeight && `height: ${customHeight}`, customWidth && `width: ${customWidth}`].filter(Boolean).join('; ') || undefined}>
+  {square ? (
+    <div class="cosy-chart-container__viewport">
+      <div class="cosy-chart-container__slot"><slot /></div>
+    </div>
+  ) : (
+    <div class="cosy-chart-container__slot cosy-chart-container__slot--center"><slot /></div>
+  )}
+  <div class="cosy-chart-container__status" data-chart-status aria-live="polite" hidden>
+    <span data-chart-status-text></span>
+  </div>
+</div>
+
+<style is:global>
+  .cosy-chart-container {
+    position: relative;
+    width: 100%;
+    border-radius: 0.375rem;
+    border: 1px solid var(--color-base-300);
+    background: var(--color-base-100);
+    box-shadow: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);
+  }
+
+  .cosy-chart-container--square {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cosy-chart-container--padded {
+    padding: 1rem;
+  }
+
+  .cosy-chart-container__viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    /* 容器有显式高度（data-height）时受其约束，避免正方形溢出拦截交互 */
+    max-height: 100%;
+    overflow: hidden;
+  }
+
+  .cosy-chart-container__slot {
+    width: 100%;
+    height: 100%;
+  }
+
+  /*
+   * WebKit 会把 slot 的 height:100% 解析成 aspect-ratio 推导出的正方形高度，
+   * 而不是被 max-height 夹住后的实际高度，导致 ECharts 画布撑到正方形并溢出。
+   * 绝对定位铺满实际可视区，绕开百分比高度解析。
+   */
+  .cosy-chart-container__viewport > .cosy-chart-container__slot {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+
+  .cosy-chart-container__slot--center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /*
+   * 图表是客户端挂载的（ECharts 分块加载），挂载前容器只剩一个空边框。
+   * 这里铺一层不拦截交互的状态文案，避免用户把“还在加载”误判成空白。
+   */
+  .cosy-chart-container__status {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    border-radius: inherit;
+    color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+    font-size: 0.875rem;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  [data-height='compact'] {
+    height: 16rem;
+  }
+
+  [data-height='standard'] {
+    height: 20rem;
+  }
+
+  [data-height='large'] {
+    height: 24rem;
+  }
+
+  [data-height='fill'] {
+    height: 100%;
+  }
+
+  [data-width='narrow'] {
+    width: 24rem;
+  }
+
+  [data-width='standard'] {
+    width: 32rem;
+  }
+
+  [data-margin-block='compact'] {
+    margin-block: 0.5rem;
+  }
+
+  [data-margin-block='normal'] {
+    margin-block: 1rem;
+  }
+
+  [data-margin-block='comfortable'] {
+    margin-block: 1.5rem;
+  }
+
+  [data-margin-block='spacious'] {
+    margin-block: 2rem;
+  }
+</style>
+
+<script>
+  /*
+   * 挂载状态提示独立于图表控制器：ECharts 分块加载失败时控制器根本不会执行，
+   * 提示必须由容器自己的脚本给出，才能覆盖“网络慢 / 分块加载失败”的场景。
+   */
+  interface StatusBinding {
+    observer?: MutationObserver;
+    resizeObserver?: ResizeObserver;
+    timer: number;
+    failed: boolean;
+  }
+
+  const STATUS_COPY = {
+    'zh-cn': { loading: '图表加载中…', failed: '图表加载失败，请刷新页面' },
+    en: {
+      loading: 'Loading chart…',
+      failed: 'Chart failed to load. Please refresh the page.',
+    },
+  };
+  const MOUNT_TIMEOUT_MS = 10_000;
+
+  const bindings = new Map<HTMLElement, StatusBinding>();
+
+  const copyForCurrentLang = () =>
+    (document.documentElement.lang || '').toLowerCase().startsWith('en')
+      ? STATUS_COPY.en
+      : STATUS_COPY['zh-cn'];
+
+  const dispose = (container: HTMLElement) => {
+    const state = bindings.get(container);
+    if (!state) return;
+    state.observer?.disconnect();
+    state.resizeObserver?.disconnect();
+    if (state.timer) window.clearTimeout(state.timer);
+    bindings.delete(container);
+  };
+
+  const bind = (container: HTMLElement) => {
+    if (bindings.has(container)) return;
+
+    // 只有以 [data-echarts-kind] 挂载图表的容器需要状态提示；
+    // 静态 SVG 图示虽然复用容器，但没有挂载过程。
+    const chart = container.querySelector<HTMLElement>('[data-echarts-kind]');
+    const status = container.querySelector<HTMLElement>('[data-chart-status]');
+    const text = container.querySelector<HTMLElement>('[data-chart-status-text]');
+    if (!chart || !status || !text) return;
+
+    const copy = copyForCurrentLang();
+    const state: StatusBinding = { timer: 0, failed: false };
+    const isMounted = () => chart.dataset.echartsMounted === 'true';
+
+    const setStatus = (message: string | null) => {
+      if (message === null) {
+        status.hidden = true;
+        return;
+      }
+      text.textContent = message;
+      status.hidden = false;
+    };
+
+    const finish = () => {
+      setStatus(null);
+      dispose(container);
+    };
+
+    const start = () => {
+      if (state.timer || state.failed) return;
+      // 隐藏容器（折叠面板、弹窗）没有可见的空白，等它有布局后再计时
+      if (container.getClientRects().length === 0) return;
+      if (isMounted()) {
+        finish();
+        return;
+      }
+      setStatus(copy.loading);
+      state.timer = window.setTimeout(() => {
+        state.timer = 0;
+        if (isMounted()) {
+          finish();
+          return;
+        }
+        state.failed = true;
+        setStatus(copy.failed);
+      }, MOUNT_TIMEOUT_MS);
+    };
+
+    // 迟到的分块仍可能挂载成功，挂载后撤掉失败提示
+    state.observer = new MutationObserver(() => {
+      if (isMounted()) finish();
+    });
+    state.observer.observe(chart, {
+      attributes: true,
+      attributeFilter: ['data-echarts-mounted'],
+    });
+    state.resizeObserver = new ResizeObserver(start);
+    state.resizeObserver.observe(container);
+
+    bindings.set(container, state);
+    start();
+  };
+
+  const init = () => {
+    document.querySelectorAll<HTMLElement>('.cosy-chart-container').forEach(bind);
+  };
+
+  document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:before-swap', () => {
+    Array.from(bindings.keys()).forEach(dispose);
+  });
+
+  init();
+</script>

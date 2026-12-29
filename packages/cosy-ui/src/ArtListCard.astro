@@ -1,0 +1,522 @@
+---
+/**
+ * @component ArtListCard
+ * @description 插图列表卡片。
+ */
+/** 列表项：左侧主文案（科目、年份场次等）+ 行链接 + 可选辅助文案。 */
+export interface ArtListCardItem {
+	readonly label: string;
+	readonly href: string;
+	readonly meta?: string;
+	readonly ariaLabel?: string;
+}
+
+export type ArtListCardVariant = "list" | "overview";
+
+interface Props {
+	/**
+	 * 结构变体：
+	 * - `list`（默认）：上方插图 + 标题/文案 + 底部链接列表；
+	 * - `overview`：不带底部列表的变体（插图 + 标题/文案），有 `href` 时整卡可点。
+	 */
+	variant?: ArtListCardVariant;
+	title: string;
+	titleId?: string;
+	/** 卡片入口链接：`overview` 下包住整卡内容，`list` 下作为标题行链接（不传则渲染非链接标题栏）。 */
+	href?: string;
+	titleTag?: "h2" | "h3";
+	/** 插图 URL，不传则不渲染插图区。 */
+	art?: string;
+	artAlt?: string;
+	artLoading?: "lazy" | "eager";
+	/** 插图区 CSS background（支持渐变），默认使用 accent 派生的浅色渐变。 */
+	artBackground?: string;
+	/** 强调色（hover 边框、箭头、行 hover、计数胶囊），默认 #0071e3。 */
+	accent?: string;
+	description?: string;
+	/** 描述下方的元信息行。 */
+	meta?: string;
+	/** 非链接标题栏的胶囊计数文案（如“12 套”）。 */
+	count?: string;
+	/** 非链接标题栏右侧提示文案。 */
+	hint?: string;
+	/** 底部列表项，仅 `list` 变体且非空时渲染。 */
+	items?: readonly ArtListCardItem[];
+	/** 右侧 meta 使用等宽字体（适合年份区间、场次标签）。 */
+	mono?: boolean;
+	class?: string;
+	style?: string;
+	[key: string]: unknown;
+}
+
+const {
+	variant = "list",
+	title,
+	titleId,
+	href,
+	titleTag = "h2",
+	art,
+	artAlt = "",
+	artLoading = "lazy",
+	artBackground,
+	accent = "#0071e3",
+	description,
+	meta,
+	count,
+	hint,
+	items = [],
+	mono = false,
+	class: className,
+	style: styleProp,
+	...rest
+} = Astro.props as Props;
+
+const isOverview = variant === "overview";
+const isWholeLink = isOverview && Boolean(href);
+const showTitleLink = !isOverview && Boolean(href);
+const listItems = isOverview ? [] : items;
+const hasList = listItems.length > 0;
+const HeadingTag = titleTag;
+
+const rootStyle = [
+	`--cosy-alc-accent: ${accent}`,
+	artBackground ? `--cosy-alc-art-bg: ${artBackground}` : undefined,
+	styleProp,
+]
+	.filter(Boolean)
+	.join("; ");
+---
+
+<article
+	class:list={["cosy-alc", `cosy-alc--${variant}`, className]}
+	style={rootStyle}
+	{...rest}
+>
+	{
+		isWholeLink ? (
+			<a class="cosy-alc-main" href={href}>
+				{art && (
+					<div class="cosy-alc-art">
+						<img src={art} alt={artAlt} loading={artLoading} decoding="async" />
+					</div>
+				)}
+				<div class="cosy-alc-body">
+					<div class="cosy-alc-title-row">
+						<HeadingTag id={titleId} class="cosy-alc-title">{title}</HeadingTag>
+						<svg
+							class="cosy-alc-arrow"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<path d="M5 12h14" />
+							<path d="m12 5 7 7-7 7" />
+						</svg>
+					</div>
+					{description && <p class="cosy-alc-desc">{description}</p>}
+					{meta && <p class:list={["cosy-alc-meta", mono && "cosy-alc-mono"]}>{meta}</p>}
+				</div>
+			</a>
+		) : (
+			<>
+				{art && (
+					<div class="cosy-alc-art">
+						<img src={art} alt={artAlt} loading={artLoading} decoding="async" />
+					</div>
+				)}
+				<div class="cosy-alc-body">
+					{showTitleLink ? (
+						<a class="cosy-alc-title-link" href={href}>
+							<HeadingTag id={titleId} class="cosy-alc-title">{title}</HeadingTag>
+							<svg
+								class="cosy-alc-arrow"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
+								<path d="M5 12h14" />
+								<path d="m12 5 7 7-7 7" />
+							</svg>
+						</a>
+					) : isOverview ? (
+						<div class="cosy-alc-title-row">
+							<HeadingTag id={titleId} class="cosy-alc-title">{title}</HeadingTag>
+						</div>
+					) : (
+						<header class="cosy-alc-head">
+							<HeadingTag id={titleId} class="cosy-alc-head-title">
+								<span>{title}</span>
+								{count && <span class="cosy-alc-count">{count}</span>}
+							</HeadingTag>
+							{hint && <p class="cosy-alc-hint">{hint}</p>}
+						</header>
+					)}
+					{description && <p class="cosy-alc-desc">{description}</p>}
+					{!isOverview && meta && (
+						<p class:list={["cosy-alc-meta", mono && "cosy-alc-mono"]}>{meta}</p>
+					)}
+					{hasList && (
+						<ul
+							class:list={["cosy-alc-list", showTitleLink && "cosy-alc-list--ruled"]}
+							aria-label={title}
+						>
+							{listItems.map((item) => (
+								<li>
+									<a class="cosy-alc-item" href={item.href} aria-label={item.ariaLabel}>
+										<span class="cosy-alc-item-label">{item.label}</span>
+										{item.meta && (
+											<span class:list={["cosy-alc-item-meta", mono && "cosy-alc-mono"]}>
+												{item.meta}
+											</span>
+										)}
+									</a>
+								</li>
+							))}
+						</ul>
+					)}
+				</div>
+			</>
+		)
+	}
+</article>
+
+<style is:global>
+	.cosy-alc {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		overflow: hidden;
+		border: 1px solid rgba(0, 0, 0, 0.06);
+		border-radius: 22px;
+		background-color: #ffffff;
+		color: #1d1d1f;
+		scroll-margin-top: 6rem;
+		box-shadow:
+			0 1px 2px rgba(16, 24, 40, 0.03),
+			0 12px 32px -20px rgba(16, 24, 40, 0.16);
+		transition:
+			transform 0.18s ease,
+			box-shadow 0.18s ease,
+			border-color 0.18s ease;
+	}
+
+	.cosy-alc:hover {
+		transform: translateY(-2px);
+		border-color: color-mix(in srgb, var(--cosy-alc-accent, #0071e3) 35%, transparent);
+		box-shadow:
+			0 2px 4px rgba(16, 24, 40, 0.04),
+			0 18px 40px -20px rgba(16, 24, 40, 0.24);
+	}
+
+	.cosy-alc-main {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 0;
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.cosy-alc-main:focus-visible {
+		outline: 2px solid var(--cosy-alc-accent, #0071e3);
+		outline-offset: -4px;
+		border-radius: 20px;
+	}
+
+	.cosy-alc-art {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 166px;
+		padding: 6px 18px 0;
+		overflow: hidden;
+		border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+		background: var(
+			--cosy-alc-art-bg,
+			radial-gradient(
+				24rem 12rem at 30% 10%,
+				color-mix(in srgb, var(--cosy-alc-accent, #0071e3) 18%, transparent),
+				transparent 70%
+			),
+			linear-gradient(135deg, #f5f3ee 0%, #eef2f8 100%)
+		);
+	}
+
+	.cosy-alc-art img {
+		display: block;
+		width: auto;
+		max-width: 92%;
+		height: 158px;
+		object-fit: contain;
+		mix-blend-mode: multiply;
+		transform: translateY(3px);
+		transition: transform 0.25s ease;
+	}
+
+	.cosy-alc:hover .cosy-alc-art img {
+		transform: translateY(1px) scale(1.03);
+	}
+
+	.cosy-alc-body {
+		position: relative;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 0.45rem;
+		min-width: 0;
+		padding: 24px;
+	}
+
+	.cosy-alc-title-row,
+	.cosy-alc-title-link {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		color: inherit;
+		text-decoration: none;
+		border-radius: 6px;
+	}
+
+	.cosy-alc-title-link:focus-visible {
+		outline: 2px solid var(--cosy-alc-accent, #0071e3);
+		outline-offset: 3px;
+	}
+
+	.cosy-alc-title,
+	.cosy-alc-head-title {
+		margin: 0;
+		color: inherit;
+		font-size: 20px;
+		font-weight: 700;
+		line-height: 1.35;
+		letter-spacing: -0.015em;
+	}
+
+	.cosy-alc-arrow {
+		flex: none;
+		width: 1.15rem;
+		height: 1.15rem;
+		color: #86868b;
+		transition:
+			transform 0.18s ease,
+			color 0.18s ease;
+	}
+
+	.cosy-alc:hover .cosy-alc-arrow {
+		color: var(--cosy-alc-accent, #0071e3);
+		transform: translateX(3px);
+	}
+
+	.cosy-alc-desc {
+		margin: 0;
+		color: #6e6e73;
+		font-size: 14px;
+		line-height: 1.55;
+	}
+
+	.cosy-alc-meta {
+		margin: 0.2rem 0 0;
+		color: #86868b;
+		font-size: 13px;
+	}
+
+	.cosy-alc-mono {
+		font-family:
+			ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+			monospace;
+		letter-spacing: -0.02em;
+	}
+
+	.cosy-alc-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		margin-bottom: 0.35rem;
+		padding-bottom: 14px;
+		border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+	}
+
+	.cosy-alc-head-title {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.cosy-alc-count {
+		display: inline-flex;
+		align-items: center;
+		height: 22px;
+		padding: 0 9px;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--cosy-alc-accent, #0071e3) 10%, transparent);
+		color: var(--cosy-alc-accent, #0071e3);
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0;
+		white-space: nowrap;
+	}
+
+	.cosy-alc-hint {
+		margin: 0;
+		color: #86868b;
+		font-size: 12px;
+		font-weight: 600;
+		text-align: right;
+	}
+
+	.cosy-alc-list {
+		display: grid;
+		row-gap: 4px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.cosy-alc-list--ruled {
+		margin-top: 0.35rem;
+		padding-top: 4px;
+		border-top: 1px solid rgba(0, 0, 0, 0.06);
+	}
+
+	.cosy-alc-list li + li {
+		padding-top: 4px;
+		border-top: 1px solid rgba(0, 0, 0, 0.05);
+	}
+
+	.cosy-alc-item {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 10px 8px;
+		border-radius: 10px;
+		color: #1d1d1f;
+		text-decoration: none;
+		transition:
+			background-color 0.15s,
+			color 0.15s;
+	}
+
+	.cosy-alc-item:hover {
+		background: #f5f5f7;
+		color: var(--cosy-alc-accent, #0071e3);
+	}
+
+	.cosy-alc-item:focus-visible {
+		outline: 2px solid var(--cosy-alc-accent, #0071e3);
+		outline-offset: 2px;
+	}
+
+	.cosy-alc-item-label {
+		min-width: 0;
+		font-size: 15px;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		white-space: nowrap;
+	}
+
+	.cosy-alc-item-meta {
+		flex: none;
+		color: #86868b;
+		font-size: 12.5px;
+		white-space: nowrap;
+		transition: color 0.15s;
+	}
+
+	.cosy-alc-item:hover .cosy-alc-item-meta {
+		color: var(--cosy-alc-accent, #0071e3);
+	}
+
+	@media (max-width: 64rem) {
+		.cosy-alc-art {
+			height: 152px;
+		}
+
+		.cosy-alc-art img {
+			height: 146px;
+		}
+	}
+
+	@media (max-width: 44rem) {
+		.cosy-alc-art {
+			height: 178px;
+		}
+
+		.cosy-alc-art img {
+			height: 170px;
+		}
+
+		.cosy-alc-body {
+			padding: 20px 18px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cosy-alc,
+		.cosy-alc-art img,
+		.cosy-alc-arrow,
+		.cosy-alc-item {
+			transition: none;
+		}
+	}
+
+	:global(html.dark) .cosy-alc {
+		border-color: rgba(255, 255, 255, 0.12);
+		background-color: #1c1c1e;
+		color: #f5f5f7;
+		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+	}
+
+	:global(html.dark) .cosy-alc-art {
+		border-bottom-color: rgba(255, 255, 255, 0.1);
+	}
+
+	:global(html.dark) .cosy-alc-desc,
+	:global(html.dark) .cosy-alc-meta,
+	:global(html.dark) .cosy-alc-item-meta,
+	:global(html.dark) .cosy-alc-hint,
+	:global(html.dark) .cosy-alc-arrow {
+		color: rgba(255, 255, 255, 0.62);
+	}
+
+	:global(html.dark) .cosy-alc-head {
+		border-bottom-color: rgba(255, 255, 255, 0.14);
+	}
+
+	:global(html.dark) .cosy-alc-count {
+		background: color-mix(in srgb, var(--cosy-alc-accent, #0071e3) 26%, transparent);
+		color: color-mix(in srgb, var(--cosy-alc-accent, #0071e3) 55%, #ffffff);
+	}
+
+	:global(html.dark) .cosy-alc-list--ruled,
+	:global(html.dark) .cosy-alc-list li + li {
+		border-top-color: rgba(255, 255, 255, 0.1);
+	}
+
+	:global(html.dark) .cosy-alc-item {
+		color: #f5f5f7;
+	}
+
+	:global(html.dark) .cosy-alc-item:hover {
+		background: rgba(255, 255, 255, 0.06);
+		color: color-mix(in srgb, var(--cosy-alc-accent, #0071e3) 55%, #ffffff);
+	}
+
+	:global(html.dark) .cosy-alc-item:hover .cosy-alc-item-meta,
+	:global(html.dark) .cosy-alc:hover .cosy-alc-arrow {
+		color: color-mix(in srgb, var(--cosy-alc-accent, #0071e3) 55%, #ffffff);
+	}
+</style>

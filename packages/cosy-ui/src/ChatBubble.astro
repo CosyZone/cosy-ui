@@ -1,0 +1,79 @@
+---
+/**
+ * @component ChatBubble
+ * @description 聊天气泡。
+ */
+interface Props {
+  side?: 'start' | 'end';
+  tone?: 'primary' | 'neutral';
+  tail?: 'top-start' | 'bottom-start' | 'top-end' | 'bottom-end';
+  class?: string;
+}
+
+const {
+  side = 'start',
+  tone = 'neutral',
+  tail = side === 'start' ? 'bottom-start' : 'bottom-end',
+  class: className = '',
+} = Astro.props as Props;
+---
+
+<div class:list={['cosy-chat-bubble', className]} data-side={side} data-tone={tone} data-tail={tail}>
+  <slot />
+</div>
+
+<style is:global>
+  .cosy-chat-bubble {
+    max-width: 88%;
+    padding: 0.375rem 0.75rem;
+    border-radius: 1rem;
+    line-height: 1.625;
+    transition: box-shadow 300ms ease;
+  }
+
+  .cosy-chat-bubble[data-side='start'] {
+    margin-inline-end: auto;
+  }
+
+  .cosy-chat-bubble[data-side='end'] {
+    margin-inline-start: auto;
+  }
+
+  .cosy-chat-bubble[data-tone='primary'] {
+    background: color-mix(in oklab, var(--color-primary) 90%, transparent);
+    color: var(--color-primary-content);
+  }
+
+  .cosy-chat-bubble[data-tone='neutral'] {
+    border: 1px solid color-mix(in oklab, var(--color-primary) 30%, transparent);
+    background: color-mix(in oklab, var(--color-base-100) 80%, transparent);
+    color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  }
+
+  .cosy-chat-bubble[data-tone='primary']:hover {
+    box-shadow: 0 8px 18px rgb(0 0 0 / 0.16);
+  }
+
+  .cosy-chat-bubble[data-tail='top-start'] {
+    border-top-left-radius: 0.125rem;
+  }
+
+  .cosy-chat-bubble[data-tail='bottom-start'] {
+    border-bottom-left-radius: 0.125rem;
+  }
+
+  .cosy-chat-bubble[data-tail='top-end'] {
+    border-top-right-radius: 0.125rem;
+  }
+
+  .cosy-chat-bubble[data-tail='bottom-end'] {
+    border-bottom-right-radius: 0.125rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cosy-chat-bubble {
+      transition: none;
+    }
+  }
+</style>

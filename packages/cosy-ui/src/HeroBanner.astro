@@ -1,0 +1,220 @@
+---
+/**
+ * @component HeroBanner
+ * @description Hero 横幅（带渐变色主题）。
+ */
+interface Props {
+  title: string;
+  variant?: 'primary' | 'blue' | 'green' | 'orange';
+}
+
+const { title, variant = 'primary' } = Astro.props as Props;
+
+// 变体类写成字面量，便于在样式块里逐个检索每个变体的定义。
+const variantClass = {
+  primary: 'cosy-hero-banner--primary',
+  blue: 'cosy-hero-banner--blue',
+  green: 'cosy-hero-banner--green',
+  orange: 'cosy-hero-banner--orange',
+} as const;
+---
+
+<header class:list={['cosy-hero-banner', variantClass[variant]]}>
+  <div class="cosy-hero-banner__layer" aria-hidden="true">
+    <div class="cosy-hero-banner__blob cosy-hero-banner__blob--a"></div>
+    <div class="cosy-hero-banner__blob cosy-hero-banner__blob--b"></div>
+  </div>
+  <div class="cosy-hero-banner__content">
+    <div class="cosy-hero-banner__icon"><slot name="icon" /></div>
+    <h1 class="cosy-hero-banner__title"><slot>{title}</slot></h1>
+  </div>
+</header>
+
+<style is:global>
+  .cosy-hero-banner {
+    position: relative;
+    margin-bottom: 3rem;
+    height: 7rem;
+    border-radius: 1rem;
+    padding-inline: 1.5rem;
+    opacity: 0.85;
+    /* 迁移前的 shadow-inner：inset 0 2px 4px 0 #0000000d */
+    box-shadow: inset 0 2px 4px 0 #0000000d;
+  }
+
+  .cosy-hero-banner--primary {
+    background-image: linear-gradient(
+      to right,
+      var(--color-primary) 0%,
+      var(--color-secondary) 100%
+    );
+  }
+
+  .cosy-hero-banner--blue {
+    background-image: linear-gradient(
+      to right,
+      oklch(58.5% 0.233 277.117) 0%,
+      oklch(68.5% 0.169 237.323) 100%
+    );
+  }
+
+  .cosy-hero-banner--green {
+    background-image: linear-gradient(
+      to right,
+      oklch(69.6% 0.17 162.48) 0%,
+      oklch(70.4% 0.14 182.503) 100%
+    );
+  }
+
+  .cosy-hero-banner--orange {
+    background-image: linear-gradient(
+      to right,
+      oklch(76.9% 0.188 70.08) 0%,
+      oklch(64.6% 0.222 41.116) 100%
+    );
+  }
+
+  .cosy-hero-banner__layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.15;
+  }
+
+  .cosy-hero-banner__blob {
+    position: absolute;
+    /* 迁移前的 rounded-full：2147483647px */
+    border-radius: 2147483647px;
+    background-color: #fff;
+  }
+
+  .cosy-hero-banner--primary .cosy-hero-banner__blob--a {
+    top: 0;
+    right: 0;
+    width: 12rem;
+    height: 12rem;
+    filter: blur(64px);
+  }
+
+  .cosy-hero-banner--primary .cosy-hero-banner__blob--b {
+    bottom: 0;
+    left: 0;
+    width: 8rem;
+    height: 8rem;
+    filter: blur(40px);
+  }
+
+  .cosy-hero-banner--blue .cosy-hero-banner__blob--a {
+    top: 0.5rem;
+    left: 1.5rem;
+    width: 10rem;
+    height: 10rem;
+    filter: blur(64px);
+  }
+
+  .cosy-hero-banner--blue .cosy-hero-banner__blob--b {
+    bottom: -12px;
+    right: 1rem;
+    width: 7rem;
+    height: 7rem;
+    filter: blur(40px);
+  }
+
+  .cosy-hero-banner--green .cosy-hero-banner__blob--a {
+    top: -8px;
+    right: 2.5rem;
+    width: 10rem;
+    height: 10rem;
+    filter: blur(64px);
+  }
+
+  .cosy-hero-banner--green .cosy-hero-banner__blob--b {
+    bottom: -10px;
+    left: 2.5rem;
+    width: 7rem;
+    height: 7rem;
+    filter: blur(40px);
+  }
+
+  .cosy-hero-banner--orange .cosy-hero-banner__blob--a {
+    top: 0.75rem;
+    right: 1.5rem;
+    width: 11rem;
+    height: 11rem;
+    filter: blur(64px);
+  }
+
+  .cosy-hero-banner--orange .cosy-hero-banner__blob--b {
+    bottom: -14px;
+    left: 0.75rem;
+    width: 8rem;
+    height: 8rem;
+    filter: blur(40px);
+  }
+
+  .cosy-hero-banner__content {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    pointer-events: none;
+    color: #fff;
+  }
+
+  .cosy-hero-banner__icon {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .cosy-hero-banner__title {
+    text-align: right;
+    font-size: 1.5rem;
+    line-height: calc(2 / 1.5);
+    font-weight: 700;
+    /* 迁移前的 drop-shadow：drop-shadow(0 1px 2px #0000001a) drop-shadow(0 1px 1px #0000000f) */
+    filter: drop-shadow(0 1px 2px #0000001a) drop-shadow(0 1px 1px #0000000f);
+  }
+
+  @media (min-width: 768px) {
+    .cosy-hero-banner__title {
+      font-size: 1.875rem;
+      line-height: calc(2.25 / 1.875);
+    }
+  }
+
+  @supports (background-image: linear-gradient(in lab, red, red)) {
+    .cosy-hero-banner--primary {
+      background-image: linear-gradient(
+        to right in oklab,
+        var(--color-primary) 0%,
+        var(--color-secondary) 100%
+      );
+    }
+
+    .cosy-hero-banner--blue {
+      background-image: linear-gradient(
+        to right in oklab,
+        oklch(58.5% 0.233 277.117) 0%,
+        oklch(68.5% 0.169 237.323) 100%
+      );
+    }
+
+    .cosy-hero-banner--green {
+      background-image: linear-gradient(
+        to right in oklab,
+        oklch(69.6% 0.17 162.48) 0%,
+        oklch(70.4% 0.14 182.503) 100%
+      );
+    }
+
+    .cosy-hero-banner--orange {
+      background-image: linear-gradient(
+        to right in oklab,
+        oklch(76.9% 0.188 70.08) 0%,
+        oklch(64.6% 0.222 41.116) 100%
+      );
+    }
+  }
+</style>

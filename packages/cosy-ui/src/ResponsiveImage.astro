@@ -1,0 +1,153 @@
+---
+/**
+ * @component ResponsiveImage
+ * @description 自适应图片（object-fit 填充裁剪）。
+ */
+interface Props {
+  src: string;
+  alt: string;
+  width?: 'sm' | 'md' | 'lg' | 'full' | 'illustration';
+  height?: 'auto' | 'square';
+  maxHeight?: 'none' | 'sm';
+  fit?: 'cover' | 'contain';
+  align?: 'start' | 'center' | 'end';
+  marginBlock?: 'none' | 'compact' | 'normal' | 'comfortable' | 'spacious';
+  shadow?: 'none' | 'soft' | 'large';
+  loading?: 'lazy' | 'eager';
+}
+
+const {
+  src,
+  alt,
+  width = 'full',
+  height = 'auto',
+  maxHeight = 'none',
+  fit,
+  align = 'start',
+  marginBlock = 'none',
+  shadow = 'none',
+  loading = 'lazy',
+} = Astro.props as Props;
+const widthClass = {
+  sm: 'cosy-image--width-sm',
+  md: 'cosy-image--width-md',
+  lg: 'cosy-image--width-lg',
+  full: 'cosy-image--width-full',
+  illustration: 'cosy-image--width-illustration',
+} as const;
+const maxHeightClass = { none: '', sm: 'cosy-image--max-height-sm' } as const;
+const fitClass = {
+  cover: 'cosy-image--cover',
+  contain: 'cosy-image--contain',
+} as const;
+const alignClass = {
+  start: '',
+  center: 'cosy-image--center',
+  end: 'cosy-image--end',
+} as const;
+const marginBlockClass = {
+  none: '',
+  compact: 'cosy-image--margin-compact',
+  normal: 'cosy-image--margin-normal',
+  comfortable: 'cosy-image--margin-comfortable',
+  spacious: 'cosy-image--margin-spacious',
+} as const;
+const shadowClass = {
+  none: '',
+  soft: 'cosy-image--shadow-soft',
+  large: 'cosy-image--shadow-large',
+} as const;
+---
+
+<img
+  src={src}
+  alt={alt}
+  loading={loading}
+  class:list={[
+    'cosy-image',
+    /* 迁移前 square 形态同时带上 object-contain；
+       之后若显式指定 fit=cover，.object-cover 在样式表里更靠后，会覆盖它。 */
+    height === 'square'
+      ? 'cosy-image--square cosy-image--contain'
+      : 'cosy-image--auto-height',
+    widthClass[width],
+    maxHeightClass[maxHeight],
+    fit && fitClass[fit],
+    alignClass[align],
+    marginBlockClass[marginBlock],
+    shadowClass[shadow],
+  ]}
+/>
+
+<style is:global>
+  /* 响应式图片。取值逐字对照迁移前的 Tailwind 产物。 */
+  .cosy-image {
+    width: 100%;
+  }
+  .cosy-image--auto-height {
+    height: auto;
+  }
+  .cosy-image--square {
+    aspect-ratio: 1;
+  }
+  .cosy-image--contain {
+    object-fit: contain;
+  }
+  .cosy-image--cover {
+    object-fit: cover;
+  }
+
+  /* 宽度上限 */
+  .cosy-image--width-sm {
+    max-width: 24rem;
+  }
+  .cosy-image--width-md {
+    max-width: 28rem;
+  }
+  .cosy-image--width-lg {
+    max-width: 32rem;
+  }
+  .cosy-image--width-full {
+    max-width: 100%;
+  }
+  .cosy-image--width-illustration {
+    max-width: 16rem;
+  }
+
+  /* 高度上限 */
+  .cosy-image--max-height-sm {
+    max-height: 20rem;
+  }
+
+  /* 水平对齐 */
+  .cosy-image--center {
+    margin-inline: auto;
+  }
+  .cosy-image--end {
+    margin-left: auto;
+  }
+
+  /* 上下外边距 */
+  .cosy-image--margin-compact {
+    margin-block: calc(.25rem * 2);
+  }
+  .cosy-image--margin-normal {
+    margin-block: calc(.25rem * 6);
+  }
+  .cosy-image--margin-comfortable {
+    margin-block: calc(.25rem * 8);
+  }
+  .cosy-image--margin-spacious {
+    margin-block: calc(.25rem * 12);
+  }
+
+  /* 投影 */
+  .cosy-image--shadow-soft {
+    filter: none none none none none none none none
+      drop-shadow(0 4px 4px #00000026);
+  }
+  .cosy-image--shadow-large {
+    filter: none none none none none none none none
+      drop-shadow(0 9px 7px #0000001a);
+  }
+</style>
