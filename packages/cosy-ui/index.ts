@@ -27,6 +27,8 @@ export { default as ArchitectureEvolution } from "./src/ArchitectureEvolution.as
 export type { IApplePhoneProps, ApplePhoneHeight } from "./src/ApplePhone.astro";
 export { default as Article } from "./src/Article.astro";
 export { default as ArtListCard } from "./src/ArtListCard.astro";
+export { default as AuthCard } from "./src/AuthCard.astro";
+export { default as AuthPane } from "./src/AuthPane.astro";
 export type { ArticleWidth, IArticleProps } from "./src/Article.astro";
 export { default as Avatar } from "./src/Avatar.astro";
 export type { AvatarSize, AvatarProps } from "./src/Avatar.astro";

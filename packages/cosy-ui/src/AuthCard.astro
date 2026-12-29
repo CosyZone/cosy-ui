@@ -1,0 +1,163 @@
+---
+/**
+ * @component AuthCard
+ * @description 认证卡片外壳：标题图标 + 标题/副标题，内容与底部两个插槽。
+ */
+import AstroIcon from "./AstroIcon.astro";
+
+type AuthCardMode =
+  | "signin"
+  | "signup"
+  | "reset-password"
+  | "reset-password-confirm"
+  | "verify-email"
+  | "signup-success";
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  mode?: AuthCardMode;
+  /** 是否渲染 footer 区（<slot name="footer">） */
+  showFooter?: boolean;
+  class?: string;
+}
+
+const {
+  title,
+  subtitle,
+  mode = "signin",
+  showFooter = true,
+  class: className = "",
+} = Astro.props as Props;
+
+const iconByMode = {
+  signin: "logIn",
+  signup: "userPlus",
+  "reset-password": "keyRound",
+  "reset-password-confirm": "keyRound",
+  "verify-email": "mailCheck",
+  "signup-success": "checkCircle",
+} as const;
+const titleIcon = iconByMode[mode] ?? "logIn";
+---
+
+<article class:list={["auth-card", `auth-card--${mode}`, className]}>
+  {(title || subtitle) && (
+    <header class="auth-card__head">
+      <div class="auth-card__title-row">
+        <span class="auth-card__icon" aria-hidden="true">
+          <AstroIcon name={titleIcon} size="20px" />
+        </span>
+        {title && <h2 class="auth-card__title">{title}</h2>}
+      </div>
+      {subtitle && <p class="auth-card__subtitle">{subtitle}</p>}
+    </header>
+  )}
+
+  <div class="auth-card__body">
+    <slot name="content" />
+  </div>
+
+  {showFooter && (
+    <footer class="auth-card__foot">
+      <slot name="footer" />
+    </footer>
+  )}
+</article>
+
+<style is:global>
+.auth-pane {
+	display: flex;
+	width: 100%;
+	max-width: 440px;
+	flex-direction: column;
+}
+
+.auth-card {
+	width: 100%;
+	padding: 34px 34px 28px;
+	border: 1px solid var(--auth-line, var(--color-base-300));
+	border-radius: 26px;
+	background: var(--auth-surface, var(--color-base-100));
+	box-shadow: var(--auth-card-shadow, 0 12px 32px -20px rgba(0, 0, 0, 0.25));
+	color: var(--auth-ink, var(--color-base-content));
+}
+
+.auth-card__head {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-bottom: 24px;
+}
+
+.auth-card__head--center {
+	align-items: center;
+	text-align: center;
+}
+
+.auth-card__title-row {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+}
+
+.auth-card__head--center .auth-card__title-row {
+	justify-content: center;
+}
+
+.auth-card__icon {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 12px;
+	background: var(--auth-navy, var(--color-primary));
+	color: #f5efe2;
+	box-shadow: 0 10px 20px -10px rgba(31, 51, 84, 0.55);
+}
+
+html[data-theme="business"] .auth-card__icon {
+	background: #dbe7f8;
+	color: #16263f;
+}
+
+.auth-card__icon--error {
+	background: linear-gradient(145deg, #b54832, #932f20);
+	color: #fff7ef;
+}
+
+html[data-theme="business"] .auth-card__icon--error {
+	background: linear-gradient(145deg, #b54832, #932f20);
+	color: #fff7ef;
+}
+
+.auth-card__title {
+	margin: 0;
+	color: var(--auth-ink, var(--color-base-content));
+	font-size: 23px;
+	font-weight: 800;
+	line-height: 1.3;
+	letter-spacing: -0.01em;
+}
+
+.auth-card__subtitle {
+	margin: 0;
+	color: var(--auth-ink-soft, var(--color-base-content));
+	font-size: 13.5px;
+	line-height: 1.55;
+}
+
+.auth-card__foot {
+	margin-top: 20px;
+	padding-top: 16px;
+	border-top: 1px dashed var(--auth-line, var(--color-base-300));
+}
+
+@media (max-width: 1023px) {
+	.auth-card {
+		padding: 26px 20px 22px;
+		border-radius: 22px;
+	}
+}
+</style>
