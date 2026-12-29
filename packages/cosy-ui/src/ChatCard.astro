@@ -1,0 +1,72 @@
+---
+/**
+ * @component ChatCard
+ * @description 聊天卡片：头像 + 昵称 + 来/回两条气泡。
+ */
+import Container from "./Container.astro";
+import ChatBubble from "./ChatBubble.astro";
+import Flex from "./Flex.astro";
+import IconSurface from "./IconSurface.astro";
+import Text from "./Text.astro";
+
+type AvatarTone = 'sky' | 'emerald' | 'rose' | 'violet';
+
+interface Props {
+  avatar: string;
+  avatarTone: AvatarTone;
+  name: string;
+  outgoing: string;
+  incoming: string;
+}
+
+const { avatar, avatarTone, name, outgoing, incoming } = Astro.props as Props;
+const toneMap = {
+  sky: 'info',
+  emerald: 'success',
+  rose: 'error',
+  violet: 'secondary',
+} as const;
+---
+
+<Container
+  width="full"
+  centered={false}
+  background="base-200"
+  border="sm"
+  borderColor="base-300"
+  padding="sm"
+  shadow="sm"
+  rounded="2xl"
+  class="cosy-chat-card"
+>
+  <Flex direction="col" gap="sm">
+    <div class="cosy-chat-card__header">
+      <Flex align="center" gap="sm">
+        <IconSurface tone={toneMap[avatarTone]} variant="solid" shape="circle" size="sm">
+          {avatar}
+        </IconSurface>
+        <Text size="xs" weight="semibold" color="muted">{name}</Text>
+      </Flex>
+    </div>
+
+    <Flex direction="col" gap="xs" class="cosy-chat-card__messages">
+      <ChatBubble side="end" tone="primary" tail="bottom-end">
+        {outgoing}
+      </ChatBubble>
+      <ChatBubble side="start" tone="neutral" tail="bottom-start">
+        {incoming}
+      </ChatBubble>
+    </Flex>
+  </Flex>
+</Container>
+
+<style is:global>
+  .cosy-chat-card__header {
+    padding: 0 0.25rem 0.625rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--color-base-300) 80%, transparent);
+  }
+
+  .cosy-chat-card__messages {
+    width: 100%;
+  }
+</style>

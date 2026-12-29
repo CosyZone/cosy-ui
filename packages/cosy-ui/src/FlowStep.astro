@@ -1,0 +1,78 @@
+---
+/**
+ * @component FlowStep
+ * @description 流程步骤卡片：eyebrow + 标题 + 描述 + 可选图标，左侧带语气色边。
+ */
+import Container from "./Container.astro";
+import Flex from "./Flex.astro";
+import Icon from "./Icon.astro";
+import Text from "./Text.astro";
+
+type Tone =
+  | 'primary'
+  | 'secondary'
+  | 'accent'
+  | 'neutral'
+  | 'info'
+  | 'success'
+  | 'warning'
+  | 'error';
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  tone?: Tone;
+  align?: 'start' | 'center';
+  width?: 'sm' | 'md' | 'lg';
+  icon?: any;
+  iconTone?: Exclude<Tone, 'neutral'>;
+}
+
+const {
+  eyebrow,
+  title,
+  description,
+  tone = 'primary',
+  align = 'start',
+  width = 'md',
+  icon,
+  iconTone = tone === 'neutral' ? 'primary' : tone,
+} = Astro.props as Props;
+---
+
+<article class:list={['kui-flow-step', `kui-flow-step--${tone}`, `kui-flow-step--width-${width}`]}>
+  <Container width="full" centered={false} padding="md" shadow="sm" border="sm" class="kui-flow-step__card">
+    <Flex direction="col" gap="sm" class:list={['kui-flow-step__content', `kui-flow-step__content--${align}`]}>
+      {icon && <Icon icon={icon} size="lg" tone={iconTone} class="kui-flow-step__icon" />}
+      {eyebrow && <Text size="xs" color="muted">{eyebrow}</Text>}
+      <Text as="h3" size="sm" weight="semibold" class="kui-flow-step__title">{title}</Text>
+      {description && <Text size="xs" color="muted">{description}</Text>}
+      <slot />
+    </Flex>
+  </Container>
+</article>
+
+<style is:global>
+.cosy-flow-step { width: 100%; }
+  .cosy-flow-step--width-sm { max-width: 20rem; }
+  .cosy-flow-step--width-md { max-width: 23.75rem; }
+  .cosy-flow-step--width-lg { max-width: 28rem; }
+  .cosy-flow-step__card {
+    border-left-width: 4px;
+    transition: box-shadow 180ms ease;
+  }
+  .cosy-flow-step__card:hover { box-shadow: 0 8px 18px rgb(0 0 0 / 0.12); }
+  .cosy-flow-step--primary { --cosy-flow-step-tone: var(--color-primary); }
+  .cosy-flow-step--secondary { --cosy-flow-step-tone: var(--color-secondary); }
+  .cosy-flow-step--accent { --cosy-flow-step-tone: var(--color-accent); }
+  .cosy-flow-step--neutral { --cosy-flow-step-tone: var(--color-neutral); }
+  .cosy-flow-step--info { --cosy-flow-step-tone: var(--color-info); }
+  .cosy-flow-step--success { --cosy-flow-step-tone: var(--color-success); }
+  .cosy-flow-step--warning { --cosy-flow-step-tone: var(--color-warning); }
+  .cosy-flow-step--error { --cosy-flow-step-tone: var(--color-error); }
+  .cosy-flow-step__card { border-left-color: var(--cosy-flow-step-tone); }
+  .cosy-flow-step__content--center { align-items: center; text-align: center; }
+  .cosy-flow-step__content--start { align-items: flex-start; text-align: left; }
+  .cosy-flow-step__title { margin: 0; }
+</style>
