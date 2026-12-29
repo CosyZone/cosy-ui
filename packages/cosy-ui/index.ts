@@ -22,6 +22,7 @@ export type { IApiEndpoint, IApiParam, IApiTesterProps, IQuickTest } from "./src
 export { default as ApplePad } from "./src/ApplePad.astro";
 export type { IApplePadProps, ApplePadHeight } from "./src/ApplePad.astro";
 export { default as ApplePhone } from "./src/ApplePhone.astro";
+export { default as ArchitectureEvolution } from "./src/ArchitectureEvolution.astro";
 export type { IApplePhoneProps, ApplePhoneHeight } from "./src/ApplePhone.astro";
 export { default as Article } from "./src/Article.astro";
 export { default as ArtListCard } from "./src/ArtListCard.astro";
@@ -45,6 +46,7 @@ export type { CardCourseProps, IconSize, PaddingSize } from "./src/CardCourse.as
 export * from "./internal/config/card-course";
 export { default as Carousel } from "./src/Carousel.astro";
 export { default as ChartContainer } from "./src/ChartContainer.astro";
+export { default as ChartPanel } from "./src/ChartPanel.astro";
 export { default as ChatBubble } from "./src/ChatBubble.astro";
 export { default as ChatCard } from "./src/ChatCard.astro";
 export { default as ChatWindow } from "./src/ChatWindow.astro";
@@ -62,6 +64,7 @@ export type { ContactProps } from "./src/Contact.astro";
 export { default as Container } from "./src/Container.astro";
 export { default as ContentIsland } from "./src/ContentIsland.astro";
 export { default as Cover } from "./src/Cover.astro";
+export { default as CtaBanner } from "./src/CtaBanner.astro";
 export type { IContainerProps } from "./src/Container.astro";
 export { default as DeckCard } from "./src/DeckCard.astro";
 export type { IDeckCardProps } from "./src/DeckCard.astro";

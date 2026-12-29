@@ -1,0 +1,529 @@
+---
+/**
+ * @component CtaBanner
+ * @description CTA 横幅：kicker + 标题 + 描述 + 双按钮 + 事实点 + 插图，配色可通过 --cosy-cta-* 变量覆盖。
+ */
+import TiltIllustration from "./TiltIllustration.astro";
+import Button from "./Button.astro";
+
+interface CtaBannerLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  /** 标题 id（aria-labelledby 引用；同页多个 CTA 时保持唯一） */
+  headingId: string;
+  kicker: string;
+  /** 标题前半段（可省略，只留高亮段） */
+  titleLead?: string;
+  /** 标题的高亮渐变段 */
+  titleAccent?: string;
+  description: string;
+  primary: CtaBannerLink;
+  secondary?: CtaBannerLink;
+  /** 按钮下方的对勾事实点 */
+  facts?: readonly string[];
+  chip?: string;
+  sealMain?: string;
+  sealSub?: string;
+  illustrationSrc: string;
+  illustrationAlt: string;
+  class?: string;
+}
+
+const {
+  headingId,
+  kicker,
+  titleLead,
+  titleAccent,
+  description,
+  primary,
+  secondary,
+  facts = [],
+  chip,
+  sealMain,
+  sealSub,
+  illustrationSrc,
+  illustrationAlt,
+  class: className = '',
+} = Astro.props as Props;
+---
+
+<section class={['cosy-cta', className].filter(Boolean).join(' ')} aria-labelledby={headingId}>
+	<div class="cosy-cta__inner">
+		<div class="cosy-cta__copy">
+			<span class="cosy-cta__kicker">
+				<svg
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<path d="M12 3l1.9 4.6 5 .4-3.8 3.2 1.2 4.9L12 13.7 7.7 16.1l1.2-4.9L5.1 8l5-.4L12 3z" />
+				</svg>
+				{kicker}
+			</span>
+			<h2 class="cosy-cta__title" id={headingId}>
+				{titleLead}{titleAccent && <span class="cosy-cta__title-accent">{titleAccent}</span>}
+			</h2>
+			<p class="cosy-cta__desc">{description}</p>
+			<div class="cosy-cta__actions">
+				<Button class="cosy-cta__btn cosy-cta__btn--primary" href={primary.href} size="lg" variant="primary">
+					{primary.label}
+					<svg
+						width="16"
+						height="16"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<path d="M5 12h14" />
+						<path d="m12 5 7 7-7 7" />
+					</svg>
+				</Button>
+				{secondary && (
+					<Button class="cosy-cta__btn cosy-cta__btn--outline" href={secondary.href} size="lg" variant="outline">
+						{secondary.label}
+					</Button>
+				)}
+			</div>
+			{facts.length > 0 && (
+				<div class="cosy-cta__facts">
+					{facts.map((fact) => (
+						<span>
+							<svg
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2.4"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
+								<path d="M20 6 9 17l-5-5" />
+							</svg>
+							{fact}
+						</span>
+					))}
+				</div>
+			)}
+		</div>
+
+		<div class="cosy-cta__art">
+			{chip && (
+				<span class="cosy-cta__chip">
+					<span class="cosy-cta__chip-dot" aria-hidden="true">
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="3"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
+							<path d="M20 6 9 17l-5-5" />
+						</svg>
+					</span>
+					{chip}
+				</span>
+			)}
+			<TiltIllustration
+				src={illustrationSrc}
+				alt={illustrationAlt}
+				maxWidth="full"
+				height="auto"
+				loading="lazy"
+				class="cosy-cta__illustration"
+			/>
+			{(sealMain || sealSub) && (
+				<span class="cosy-cta__seal" aria-hidden="true">
+					{sealMain && <span class="cosy-cta__seal-main">{sealMain}</span>}
+					{sealSub && <span class="cosy-cta__seal-sub">{sealSub}</span>}
+				</span>
+			)}
+		</div>
+	</div>
+</section>
+
+<style is:global>
+	.cosy-cta {
+		--cosy-cta-fg: #1d1d1f;
+		--cosy-cta-muted: #6e6e73;
+		--cosy-cta-faint: #86868b;
+		--cosy-cta-border: rgba(0, 0, 0, 0.08);
+		--cosy-cta-card-border: rgba(0, 0, 0, 0.06);
+		--cosy-cta-blue: #0071e3;
+		--cosy-cta-blue-soft: rgba(0, 113, 227, 0.09);
+		--cosy-cta-bg-solid: #ffffff;
+		--cosy-cta-banner-bg: linear-gradient(
+			135deg,
+			rgba(0, 113, 227, 0.1) 0%,
+			#ffffff 48%,
+			rgba(48, 209, 188, 0.09) 100%
+		);
+		--cosy-cta-chip-bg: rgba(255, 255, 255, 0.82);
+		--cosy-cta-chip-border: rgba(0, 0, 0, 0.06);
+		--cosy-cta-shadow-float:
+			0 10px 30px -12px rgba(16, 24, 40, 0.28),
+			0 2px 6px rgba(16, 24, 40, 0.06);
+		--cosy-cta-accent: linear-gradient(92deg, #0071e3 0%, #2aa4f4 55%, #30d1bc 100%);
+		--cosy-cta-seal: #0a66d0;
+		--cosy-cta-btn-shadow: 0 8px 20px -8px rgba(0, 113, 227, 0.55);
+		--cosy-cta-btn-shadow-hover: 0 12px 26px -8px rgba(0, 113, 227, 0.65);
+		position: relative;
+		overflow: hidden;
+		border-top: 1px solid var(--cosy-cta-border);
+		border-bottom: 1px solid var(--cosy-cta-border);
+		background: var(--cosy-cta-banner-bg);
+		color: var(--cosy-cta-fg);
+		-webkit-backdrop-filter: blur(8px);
+		backdrop-filter: blur(8px);
+	}
+
+	html.dark .cosy-cta {
+		--cosy-cta-fg: #f5f5f7;
+		--cosy-cta-muted: #a1a1a6;
+		--cosy-cta-faint: #8e8e93;
+		--cosy-cta-border: rgba(255, 255, 255, 0.12);
+		--cosy-cta-card-border: rgba(255, 255, 255, 0.1);
+		--cosy-cta-blue: #2997ff;
+		--cosy-cta-blue-soft: rgba(41, 151, 255, 0.16);
+		--cosy-cta-bg-solid: #1c1c1e;
+		--cosy-cta-banner-bg: linear-gradient(
+			135deg,
+			rgba(41, 151, 255, 0.16) 0%,
+			#1c1c1e 50%,
+			rgba(48, 209, 188, 0.1) 100%
+		);
+		--cosy-cta-chip-bg: rgba(44, 44, 46, 0.88);
+		--cosy-cta-chip-border: rgba(255, 255, 255, 0.12);
+		--cosy-cta-shadow-float:
+			0 10px 30px -12px rgba(0, 0, 0, 0.6),
+			0 2px 6px rgba(0, 0, 0, 0.3);
+		--cosy-cta-accent: linear-gradient(92deg, #2997ff 0%, #64d2ff 55%, #40e0d0 100%);
+		--cosy-cta-seal: var(--cosy-cta-blue);
+	}
+
+	.cosy-cta *,
+	.cosy-cta *::before,
+	.cosy-cta *::after {
+		box-sizing: border-box;
+	}
+
+	.cosy-cta__inner {
+		display: flex;
+		align-items: center;
+		gap: 3rem;
+		max-width: 80rem;
+		margin: 0 auto;
+		padding: 3.5rem 2rem;
+	}
+
+	.cosy-cta__copy {
+		display: flex;
+		flex: 1 1 0;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 1rem;
+		min-width: 0;
+	}
+
+	.cosy-cta__kicker {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		padding: 6px 12px;
+		border-radius: 999px;
+		background: var(--cosy-cta-blue-soft);
+		color: var(--cosy-cta-blue);
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+	}
+
+	.cosy-cta__kicker svg {
+		width: 14px;
+		height: 14px;
+	}
+
+	.cosy-cta__title {
+		margin: 0;
+		color: var(--cosy-cta-fg);
+		font-size: 2.5rem;
+		font-weight: 700;
+		line-height: 1.16;
+		letter-spacing: -0.03em;
+		text-wrap: balance;
+	}
+
+	.cosy-cta__title-accent {
+		background: var(--cosy-cta-accent);
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
+		color: transparent;
+	}
+
+	.cosy-cta__desc {
+		max-width: 34rem;
+		margin: 0;
+		color: var(--cosy-cta-muted);
+		font-size: 1.125rem;
+		line-height: 1.65;
+	}
+
+	.cosy-cta__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 0.5rem;
+	}
+
+	.cosy-cta__btn {
+		--cosy-button-size: 48px;
+		--cosy-button-padding-inline: 22px;
+		--cosy-button-font-size: 1rem;
+		border-radius: 10px;
+		white-space: nowrap;
+		text-shadow: none;
+		transition:
+			transform 0.18s ease,
+			box-shadow 0.18s ease,
+			background-color 0.18s ease,
+			border-color 0.18s ease,
+			color 0.18s ease;
+	}
+
+	.cosy-cta__btn:focus-visible {
+		outline: 2px solid var(--cosy-cta-blue);
+		outline-offset: 2px;
+	}
+
+	.cosy-cta__btn--primary {
+		border: 1px solid transparent;
+		background: var(--cosy-cta-blue);
+		color: #ffffff;
+		box-shadow: var(--cosy-cta-btn-shadow);
+	}
+
+	.cosy-cta__btn--primary:hover {
+		box-shadow: var(--cosy-cta-btn-shadow-hover);
+	}
+
+	.cosy-cta__btn--outline {
+		border: 1px solid var(--cosy-cta-border);
+		background: transparent;
+		color: var(--cosy-cta-fg);
+		box-shadow: inset 0 0 0 1px var(--cosy-cta-card-border);
+	}
+
+	.cosy-cta__btn--outline:hover {
+		border-color: var(--cosy-cta-blue);
+		color: var(--cosy-cta-blue);
+	}
+
+	.cosy-cta__facts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px 18px;
+		margin-top: 0.25rem;
+		color: var(--cosy-cta-faint);
+		font-size: 13px;
+		font-weight: 500;
+	}
+
+	.cosy-cta__facts span {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.cosy-cta__facts svg {
+		width: 13px;
+		height: 13px;
+		color: var(--cosy-cta-blue);
+	}
+
+	.cosy-cta__art {
+		position: relative;
+		display: flex;
+		flex: 1 1 0;
+		justify-content: center;
+		min-width: 0;
+		perspective: 75rem;
+	}
+
+	.cosy-cta__art :global(.cosy-tilt-illustration) {
+		width: 100%;
+	}
+
+	.cosy-cta__art :global(.cosy-tilt-illustration__image) {
+		display: block;
+		width: 100%;
+		max-width: 23.75rem;
+		height: auto;
+		filter: drop-shadow(0 20px 20px rgba(0, 0, 0, 0.15));
+	}
+
+	.cosy-cta__chip {
+		position: absolute;
+		top: 8%;
+		left: 2%;
+		z-index: 1;
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		padding: 8px 13px;
+		border: 1px solid var(--cosy-cta-chip-border);
+		border-radius: 999px;
+		background: var(--cosy-cta-chip-bg);
+		color: var(--cosy-cta-fg);
+		font-size: 13px;
+		font-weight: 600;
+		box-shadow: var(--cosy-cta-shadow-float);
+		-webkit-backdrop-filter: blur(10px);
+		backdrop-filter: blur(10px);
+		white-space: nowrap;
+	}
+
+	.cosy-cta__chip-dot {
+		display: grid;
+		place-items: center;
+		width: 18px;
+		height: 18px;
+		border-radius: 999px;
+		background: #34c759;
+		color: #ffffff;
+	}
+
+	.cosy-cta__chip-dot svg {
+		width: 11px;
+		height: 11px;
+	}
+
+	.cosy-cta__seal {
+		position: absolute;
+		right: 4%;
+		bottom: 6%;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 2px;
+		width: 82px;
+		height: 82px;
+		border: 2px solid var(--cosy-cta-seal);
+		border-radius: 999px;
+		background: var(--cosy-cta-chip-bg);
+		color: var(--cosy-cta-seal);
+		font-weight: 700;
+		line-height: 1.1;
+		letter-spacing: 0.08em;
+		transform: rotate(-8deg);
+		box-shadow:
+			var(--cosy-cta-shadow-float),
+			inset 0 0 0 4px var(--cosy-cta-bg-solid),
+			inset 0 0 0 5px color-mix(in srgb, var(--cosy-cta-seal) 38%, transparent);
+		-webkit-backdrop-filter: blur(8px);
+		backdrop-filter: blur(8px);
+	}
+
+
+	.cosy-cta__seal-main {
+		font-size: 24px;
+	}
+
+	.cosy-cta__seal-sub {
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 0.18em;
+		opacity: 0.85;
+	}
+
+	@media (max-width: 56rem) {
+		.cosy-cta__inner {
+			flex-direction: column;
+			gap: 1.5rem;
+			padding: 2.5rem 1.375rem 2.75rem;
+		}
+
+		.cosy-cta__copy {
+			align-items: center;
+			text-align: center;
+		}
+
+		.cosy-cta__title {
+			font-size: 1.75rem;
+		}
+
+		.cosy-cta__desc {
+			font-size: 15px;
+			line-height: 1.6;
+		}
+
+		.cosy-cta__actions {
+			justify-content: center;
+			width: 100%;
+		}
+
+		.cosy-cta__btn {
+			--cosy-button-size: 44px;
+			--cosy-button-padding-inline: 18px;
+			--cosy-button-font-size: 15px;
+		}
+
+		.cosy-cta__facts {
+			justify-content: center;
+			gap: 4px 12px;
+			font-size: 12px;
+		}
+
+		.cosy-cta__art {
+			width: 100%;
+		}
+
+		.cosy-cta__art :global(.cosy-tilt-illustration__image) {
+			max-width: 14.5rem;
+			height: auto;
+		}
+
+		.cosy-cta__chip {
+			top: 4%;
+			left: 0;
+			padding: 6px 10px;
+			font-size: 11px;
+		}
+
+		.cosy-cta__seal {
+			right: 0;
+			bottom: 4%;
+			width: 62px;
+			height: 62px;
+		}
+
+		.cosy-cta__seal-main {
+			font-size: 18px;
+		}
+
+		.cosy-cta__seal-sub {
+			font-size: 8px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cosy-cta *,
+		.cosy-cta *::before,
+		.cosy-cta *::after {
+			transition: none !important;
+		}
+	}
+</style>

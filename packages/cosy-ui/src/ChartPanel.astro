@@ -1,0 +1,224 @@
+---
+/**
+ * @component ChartPanel
+ * @description 图表面板：标题 + 页签 + 图表容器 + 页脚，切换页签派发 chart-update。
+ */
+/**
+ * ChartPanel —— 带标题/图标/页签/页脚的图表面板（Astro 版）
+ *
+ * 对应旧版 kit-ui-vue VueChartPanel：
+ * - 页签点击会更新根节点 data-active-tab 并派发冒泡的 `chart-update`，
+ *   图表控制器据此用新状态重新 setOption；
+ * - 页脚内容跟随页签切换（子节点 data-tab 匹配者显示）。
+ */
+
+import Icon from "./Icon.astro";
+import ChartContainer from "./ChartContainer.astro";
+
+interface TabItem {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  title?: string;
+  icon?: unknown;
+  tabs?: TabItem[];
+  activeTab?: string;
+  height?: 'compact' | 'standard' | 'large' | 'fill';
+  marginBlock?: 'none' | 'compact' | 'normal' | 'comfortable' | 'spacious';
+  ariaLabel?: string;
+  class?: string;
+}
+
+const {
+  title,
+  icon,
+  tabs = [],
+  activeTab,
+  height = 'large',
+  marginBlock = 'none',
+  ariaLabel,
+  class: className = '',
+} = Astro.props as Props;
+
+const current = activeTab ?? tabs[0]?.value;
+const IconComponent = icon as Parameters<typeof Icon>[0]['icon'] | undefined;
+---
+
+<section
+  class={`cosy-chart-panel ${className}`.trim()}
+  data-chart-panel
+  data-active-tab={current}
+  data-margin-block={marginBlock}>
+  {(title || tabs.length > 0) && (
+    <div class="cosy-chart-panel__header">
+      {title && (
+        <div class="cosy-chart-panel__title">
+          {IconComponent && <Icon icon={IconComponent} size="md" tone="primary" />}
+          <h3>{title}</h3>
+        </div>
+      )}
+      {tabs.length > 0 && (
+        <div class="cosy-chart-panel__tabs" role="tablist" aria-label={ariaLabel}>
+          {tabs.map((tab) => (
+            <button
+              type="button"
+              role="tab"
+              class={`cosy-chart-panel__tab${tab.value === current ? ' is-active' : ''}`}
+              aria-selected={tab.value === current ? 'true' : 'false'}
+              data-tab-value={tab.value}>
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )}
+
+  <ChartContainer square={false} height={height} class="cosy-chart-panel__plot">
+    <slot />
+  </ChartContainer>
+
+  <div class="cosy-chart-panel__footer" data-panel-footer>
+    <slot name="footer" />
+  </div>
+</section>
+
+<script>
+  const syncFooter = (panel: HTMLElement, value: string) => {
+    const footer = panel.querySelector<HTMLElement>('[data-panel-footer]');
+    if (!footer) return;
+    // data-tab 元素可能包在 slot 容器内层，查所有后代
+    footer.querySelectorAll<HTMLElement>('[data-tab]').forEach((child) => {
+      const tab = child.dataset.tab;
+      child.hidden = tab !== undefined && tab !== '' && tab !== value;
+    });
+  };
+
+  // 页签状态同步到图表容器 data-active-tab，builder 经 state 读取
+  const syncChartState = (panel: HTMLElement, value: string) => {
+    panel
+      .querySelectorAll<HTMLElement>('[data-echarts-kind]')
+      .forEach((chart) => {
+        chart.dataset.activeTab = value;
+      });
+  };
+
+  const initPanel = (panel: HTMLElement) => {
+    if (panel.dataset.panelReady === 'true') return;
+    panel.dataset.panelReady = 'true';
+
+    const initial = panel.dataset.activeTab ?? '';
+    syncFooter(panel, initial);
+    syncChartState(panel, initial);
+
+    panel.querySelectorAll<HTMLButtonElement>('[data-tab-value]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const value = button.dataset.tabValue ?? '';
+        panel.dataset.activeTab = value;
+        panel.querySelectorAll<HTMLButtonElement>('[data-tab-value]').forEach((peer) => {
+          const active = peer.dataset.tabValue === value;
+          peer.classList.toggle('is-active', active);
+          peer.setAttribute('aria-selected', String(active));
+        });
+        syncFooter(panel, value);
+        syncChartState(panel, value);
+        // 冒泡给图表控制器重新 setOption
+        panel.dispatchEvent(new CustomEvent('chart-update', { bubbles: true }));
+      });
+    });
+  };
+
+  const initPanels = () => {
+    document.querySelectorAll<HTMLElement>('[data-chart-panel]').forEach(initPanel);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPanels, { once: true });
+  } else {
+    initPanels();
+  }
+  document.addEventListener('astro:page-load', initPanels);
+</script>
+
+<style is:global>
+  .cosy-chart-panel {
+    background: var(--color-base-100);
+    border: 1px solid var(--color-base-300);
+    border-radius: var(--cosy-radius-lg);
+    padding: 1rem;
+  }
+
+  .cosy-chart-panel[data-margin-block='compact'] {
+    margin-block: 0.75rem;
+  }
+  .cosy-chart-panel[data-margin-block='normal'] {
+    margin-block: 1.5rem;
+  }
+  .cosy-chart-panel[data-margin-block='comfortable'] {
+    margin-block: 2rem;
+  }
+  .cosy-chart-panel[data-margin-block='spacious'] {
+    margin-block: 3rem;
+  }
+
+  .cosy-chart-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .cosy-chart-panel__title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .cosy-chart-panel__title h3 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .cosy-chart-panel__tabs {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .cosy-chart-panel__tab {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    border-radius: 0.5rem;
+    border: 1px solid transparent;
+    color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+    cursor: pointer;
+    background: transparent;
+  }
+
+  .cosy-chart-panel__tab:hover {
+    color: var(--color-base-content);
+  }
+
+  .cosy-chart-panel__tab.is-active {
+    background: var(--color-base-200);
+    border-color: var(--color-base-300);
+    color: var(--color-base-content);
+    font-weight: 600;
+  }
+
+  .cosy-chart-panel__plot {
+    width: 100%;
+  }
+
+  .cosy-chart-panel__footer {
+    margin-top: 1rem;
+  }
+
+  .cosy-chart-panel__footer:not(:empty) {
+    display: grid;
+    gap: 0.75rem;
+  }
+</style>

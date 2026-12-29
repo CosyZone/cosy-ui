@@ -1,0 +1,249 @@
+---
+/**
+ * @component ArchitectureEvolution
+ * @description 架构演进图：可切换阶段的分层架构卡片，点击页签切换阶段面板。
+ */
+import Badge from "./Badge.astro";
+import Grid from "./Grid.astro";
+import Text from "./Text.astro";
+
+type Tone =
+  | "primary"
+  | "secondary"
+  | "accent"
+  | "info"
+  | "success"
+  | "warning"
+  | "error";
+interface Node {
+  label: string;
+  type: string;
+  note?: string;
+}
+interface Stage {
+  key: string;
+  label: string;
+  title: string;
+  trigger?: string;
+  layers: Array<{ name: string; nodes: Node[] }>;
+  check?: string;
+}
+interface Props {
+  title: string;
+  stages: Stage[];
+  typeStyles: Record<string, { tone: Tone; label: string }>;
+  headerLabel?: string;
+  checkLabel?: string;
+}
+
+const {
+  title,
+  stages,
+  typeStyles,
+  headerLabel = "架构演进",
+  checkLabel = "验收标准：",
+} = Astro.props as Props;
+---
+
+<div class="cosy-architecture" data-cosy-architecture>
+  <header class="cosy-architecture__header">
+    <div class="cosy-architecture__heading">
+      <Text size="xs" color="muted" weight="semibold">{headerLabel}</Text>
+      <Text as="h3" size="lg" weight="semibold">{title}</Text>
+    </div>
+    <div class="cosy-architecture__tabs" role="tablist" aria-label={headerLabel}>
+      {stages.map((stage, index) => (
+        <button
+          type="button"
+          class={`cosy-architecture__tab${index === 0 ? " is-active" : ""}`}
+          role="tab"
+          aria-selected={index === 0 ? "true" : "false"}
+          data-stage-tab
+          data-key={stage.key}>
+          {stage.label}
+        </button>
+      ))}
+    </div>
+  </header>
+
+  {stages.map((stage, stageIndex) => (
+    <section data-stage-panel data-key={stage.key} hidden={stageIndex !== 0}>
+      <div class="cosy-architecture__panel">
+        <div class="cosy-architecture__card cosy-architecture__card--soft">
+          <Text as="h4" size="md" weight="semibold">{stage.title}</Text>
+          {stage.trigger && (
+            <Text as="p" size="sm" color="muted">
+              {stage.trigger}
+            </Text>
+          )}
+        </div>
+
+        {stage.layers.map((layer) => (
+          <div class="cosy-architecture__card cosy-architecture__card--muted">
+            <Text as="h4" size="xs" color="muted" weight="semibold">
+              {layer.name}
+            </Text>
+            <Grid cols={{ base: 1, sm: 2, lg: 3 }} gap="sm" class="cosy-architecture__nodes">
+              {layer.nodes.map((node) => {
+                const style = typeStyles[node.type] ?? { tone: "info" as const, label: node.type };
+                return (
+                  <div
+                    class="cosy-architecture__card cosy-architecture__card--node"
+                    style={`border-color: var(--color-${style.tone})`}>
+                    <div class="cosy-architecture__node-head">
+                      <Text as="span" size="sm" weight="semibold">
+                        {node.label}
+                      </Text>
+                      <Badge variant={style.tone} size="xs">
+                        {style.label}
+                      </Badge>
+                    </div>
+                    {node.note && (
+                      <Text as="p" size="xs" color="muted">
+                        {node.note}
+                      </Text>
+                    )}
+                  </div>
+                );
+              })}
+            </Grid>
+          </div>
+        ))}
+
+        {stage.check && (
+          <div class="cosy-architecture__card cosy-architecture__card--success">
+            <Text as="p" size="sm" color="muted">
+              <strong>{checkLabel}</strong> {stage.check}
+            </Text>
+          </div>
+        )}
+      </div>
+    </section>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-cosy-architecture]").forEach((widget) => {
+    const tabs = widget.querySelectorAll<HTMLButtonElement>("[data-stage-tab]");
+    const panels = widget.querySelectorAll<HTMLElement>("[data-stage-panel]");
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const key = tab.dataset.key;
+        tabs.forEach((item) => {
+          const active = item.dataset.key === key;
+          item.setAttribute("aria-selected", active ? "true" : "false");
+          item.classList.toggle("is-active", active);
+        });
+        panels.forEach((panel) => {
+          panel.hidden = panel.dataset.key !== key;
+        });
+      });
+    });
+  });
+</script>
+
+<style is:global>
+  .cosy-architecture {
+    margin-block: 1.5rem;
+    overflow: hidden;
+    border: 1px solid var(--color-base-300);
+    border-radius: var(--cosy-radius-2xl);
+    background: var(--color-base-100);
+  }
+
+  .cosy-architecture > header,
+  .cosy-architecture > section {
+    padding: 1.25rem;
+  }
+
+  .cosy-architecture > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+    background: color-mix(in srgb, currentColor 4%, transparent);
+  }
+
+  .cosy-architecture > section[hidden] {
+    display: none;
+  }
+
+  .cosy-architecture h3,
+  .cosy-architecture h4,
+  .cosy-architecture p {
+    margin: 0;
+  }
+
+  .cosy-architecture h4 {
+    margin-bottom: 0.75rem;
+  }
+
+  .cosy-architecture__nodes {
+    margin-top: 0.75rem;
+  }
+
+  .cosy-architecture__heading {
+    min-width: min(100%, 14rem);
+  }
+
+  .cosy-architecture__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .cosy-architecture__tab {
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--color-base-300);
+    border-radius: var(--cosy-radius-md);
+    background: transparent;
+    color: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .cosy-architecture__tab.is-active {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-primary-content);
+  }
+
+  .cosy-architecture__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .cosy-architecture__card {
+    padding: 1rem;
+    border-radius: var(--cosy-radius-lg);
+  }
+
+  .cosy-architecture__card--soft {
+    background: var(--color-base-200);
+  }
+
+  .cosy-architecture__card--muted {
+    background: color-mix(in oklab, var(--color-base-200) 60%, transparent);
+  }
+
+  .cosy-architecture__card--node {
+    border: 1px solid var(--color-base-300);
+    background: var(--color-base-100);
+  }
+
+  .cosy-architecture__card--success {
+    border: 1px solid color-mix(in oklab, var(--color-success) 40%, transparent);
+    background: color-mix(in oklab, var(--color-success) 10%, transparent);
+  }
+
+  .cosy-architecture__node-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+</style>
