@@ -1,0 +1,199 @@
+---
+/**
+ * @component PageSkeleton
+ * @description 全页加载骨架：路由切换时显示覆盖层，含慢加载 / 需要刷新提示。
+ */
+import Flex from "./Flex.astro";
+import { siteText } from "../internal/utils/siteText.ts";
+
+interface Props {
+  showLoading?: boolean;
+  loadingDelay?: number;
+  lang?: string;
+  slowThreshold?: number;
+  refreshThreshold?: number;
+  /** 骨架屏面板里的 logo 地址（由站点传入） */
+  logoSrc?: string;
+  logoAlt?: string;
+}
+
+const {
+  showLoading = true,
+  loadingDelay = 800,
+  lang = 'en',
+  slowThreshold = 5000,
+  refreshThreshold = 12000,
+  logoSrc,
+  logoAlt = "",
+} = Astro.props as Props;
+
+const slowHint = siteText(lang, 'site.loading.slow');
+const refreshHint = siteText(lang, 'site.loading.refresh');
+---
+
+<div class="site-skeleton" data-skeleton-root data-show-loading={showLoading ? 'true' : 'false'} data-loading-delay={String(loadingDelay)} data-slow-hint={slowHint} data-refresh-hint={refreshHint} data-slow-threshold={String(slowThreshold)} data-refresh-threshold={String(refreshThreshold)}>
+  <div data-skeleton-overlay data-state="hidden" aria-hidden="true" class="site-skeleton__overlay">
+    <div class="site-skeleton__panel">
+      {logoSrc && (
+        <div class="site-skeleton__logo-row">
+          <img class="site-skeleton__logo" src={logoSrc} alt={logoAlt} />
+        </div>
+      )}
+      <Flex direction="column" gap="sm" align="center" class="site-skeleton__lines">
+        <span class="site-skeleton__bar site-skeleton__bar--two-thirds site-skeleton__bar--label"></span>
+        <span class="site-skeleton__bar site-skeleton__bar--full site-skeleton__bar--line"></span>
+        <span class="site-skeleton__bar site-skeleton__bar--five-sixths site-skeleton__bar--line"></span>
+      </Flex>
+      <p class="site-skeleton__hint" data-skeleton-hint data-level="none" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+  <div data-skeleton-content data-state="visible" class="site-skeleton__content">
+    <slot />
+  </div>
+</div>
+
+<script>
+  const idle =
+    window.requestIdleCallback ??
+    ((callback: IdleRequestCallback) =>
+      window.setTimeout(() => callback({} as IdleDeadline), 0));
+
+  interface SkeletonTimers {
+    show?: number;
+    slow?: number;
+    refresh?: number;
+  }
+
+  const timersByOverlay = new WeakMap<HTMLElement, SkeletonTimers>();
+
+  function clearTimers(overlay: HTMLElement) {
+    const timers = timersByOverlay.get(overlay);
+    if (!timers) return;
+    for (const id of Object.values(timers)) {
+      if (typeof id === 'number') window.clearTimeout(id);
+    }
+    timersByOverlay.delete(overlay);
+  }
+
+  function setHint(
+    root: HTMLElement,
+    overlay: HTMLElement,
+    level: 'none' | 'slow' | 'refresh'
+  ) {
+    const hint = overlay.querySelector<HTMLElement>('[data-skeleton-hint]');
+    if (!hint) return;
+    const text =
+      level === 'slow'
+        ? root.dataset.slowHint ?? ''
+        : level === 'refresh'
+          ? root.dataset.refreshHint ?? ''
+          : '';
+    hint.textContent = text;
+    hint.dataset.level = level;
+  }
+
+  function showOverlay(root: HTMLElement, overlay: HTMLElement, content: HTMLElement | null) {
+    if (content) content.dataset.state = 'hidden';
+    overlay.dataset.state = 'visible';
+    overlay.setAttribute('aria-hidden', 'false');
+    setHint(root, overlay, 'none');
+
+    const slowThreshold = Number(root.dataset.slowThreshold ?? '5000');
+    const refreshThreshold = Number(root.dataset.refreshThreshold ?? '12000');
+    const timers = timersByOverlay.get(overlay) ?? {};
+    timers.slow = window.setTimeout(() => {
+      if (overlay.dataset.state === 'visible') setHint(root, overlay, 'slow');
+    }, Number.isFinite(slowThreshold) ? slowThreshold : 5000);
+    timers.refresh = window.setTimeout(() => {
+      if (overlay.dataset.state === 'visible') setHint(root, overlay, 'refresh');
+    }, Number.isFinite(refreshThreshold) ? refreshThreshold : 12000);
+    timersByOverlay.set(overlay, timers);
+  }
+
+  function hideOverlay(root: HTMLElement, overlay: HTMLElement, content: HTMLElement | null) {
+    clearTimers(overlay);
+    overlay.dataset.state = 'hidden';
+    overlay.setAttribute('aria-hidden', 'true');
+    setHint(root, overlay, 'none');
+    if (content) content.dataset.state = 'visible';
+  }
+
+  function updateSkeleton(action: 'show' | 'hide') {
+    const rootNodes = document.querySelectorAll<HTMLElement>(
+      '[data-skeleton-root]'
+    );
+
+    for (const root of rootNodes) {
+      const overlay = root.querySelector<HTMLElement>(
+        '[data-skeleton-overlay]'
+      );
+      const content = root.querySelector<HTMLElement>(
+        '[data-skeleton-content]'
+      );
+      if (!overlay) continue;
+
+      const shouldShow = root.dataset.showLoading === 'true';
+      const loadingDelay = Number(root.dataset.loadingDelay ?? '800');
+
+      if (!shouldShow) {
+        hideOverlay(root, overlay, content);
+        continue;
+      }
+
+      if (action === 'show') {
+        clearTimers(overlay);
+        setHint(root, overlay, 'none');
+        const delay = Number.isFinite(loadingDelay) ? loadingDelay : 800;
+        const timeoutId = window.setTimeout(() => {
+          showOverlay(root, overlay, content);
+        }, delay);
+        timersByOverlay.set(overlay, { show: timeoutId });
+        continue;
+      }
+
+      hideOverlay(root, overlay, content);
+    }
+  }
+
+  function scheduleUpdate(action: 'show' | 'hide') {
+    idle(() => updateSkeleton(action));
+  }
+
+  scheduleUpdate('hide');
+
+  if (!(window as any).__COSY_SKELETON_BOUND__) {
+    document.addEventListener('astro:before-preparation', () => {
+      updateSkeleton('show');
+    });
+
+    document.addEventListener('astro:after-swap', () => {
+      scheduleUpdate('hide');
+    });
+
+    document.addEventListener('astro:page-load', () => {
+      scheduleUpdate('hide');
+    });
+
+    (window as any).__COSY_SKELETON_BOUND__ = true;
+  }
+</script>
+
+<style is:global>
+  .site-skeleton { position: relative; width: 100%; }
+  .site-skeleton__overlay { position: fixed; z-index: 9998; inset: 0; display: none; align-items: center; justify-content: center; background: color-mix(in oklab, var(--color-base-100) 75%, transparent); backdrop-filter: blur(1px); }
+  .site-skeleton__overlay[data-state='visible'] { display: flex; }
+  .site-skeleton__panel { width: min(calc(100% - 2rem), 28rem); padding: 1.25rem; border: 1px solid color-mix(in oklab, var(--color-base-300) 70%, transparent); border-radius: var(--cosy-radius-xl); background: color-mix(in oklab, var(--color-base-200) 70%, transparent); }
+  .site-skeleton__bar { display: block; border-radius: var(--cosy-radius-md); background: color-mix(in oklab, var(--color-base-content) 10%, transparent); }
+  .site-skeleton__bar--two-thirds { width: 66.6667%; }
+  .site-skeleton__bar--five-sixths { width: 83.3333%; }
+  .site-skeleton__bar--full { width: 100%; }
+  .site-skeleton__bar--label { height: 0.875rem; }
+  .site-skeleton__bar--line { height: 1rem; }
+  .site-skeleton__logo-row { display: flex; justify-content: center; margin-bottom: 3rem; }
+  .site-skeleton__logo { width: 3rem; height: 3rem; border-radius: 0.75rem; object-fit: contain; }
+  .site-skeleton__hint { min-height: 1.25rem; margin: 0.75rem 0 0; text-align: center; font-size: 0.875rem; line-height: 1.25rem; color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
+  .site-skeleton__hint:empty { visibility: hidden; }
+  .site-skeleton__hint[data-level='refresh'] { color: color-mix(in oklab, var(--color-base-content) 80%, transparent); }
+  .site-skeleton__content { transition: opacity 200ms ease-in-out; }
+  .site-skeleton__content[data-state='hidden'] { opacity: 0; }
+</style>
