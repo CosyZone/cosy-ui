@@ -1,0 +1,104 @@
+---
+/**
+ * @component SidebarNavItem
+ * @description 侧边栏导航项（递归渲染子项，支持高亮当前页）。
+ */
+import type { ISidebarItem } from "../internal/common/sidebar.ts";
+import { isPathMatch } from "../internal/utils/isPathMatch.ts";
+import Badge from "./Badge.astro";
+
+interface Props {
+  // 当前导航项
+  item: ISidebarItem;
+  // 当前页面路径，用于高亮
+  currentPath: string;
+  // 当前层级（0 表示顶层）
+  level?: number;
+  // 是否开启调试边框
+  debug?: boolean;
+  // 同级兄弟节点，用于判断更长的匹配项
+  siblings?: readonly ISidebarItem[];
+}
+
+const {
+  item,
+  currentPath,
+  level = 0,
+  debug = false,
+  siblings = [],
+} = Astro.props as Props;
+
+const debugClass = debug ? 'site-sidebar-nav__debug' : '';
+
+const labelHtml = typeof item.text === 'string' ? item.text : '';
+
+function hasActiveChild(
+  items: readonly ISidebarItem[] | undefined,
+  path: string,
+): boolean {
+  if (!items || items.length === 0) return false;
+  return items.some((subItem) => {
+    if (isPathMatch(path, subItem.href)) return true;
+    return hasActiveChild(subItem.items, path);
+  });
+}
+
+function hasLongerSiblingMatch(
+  sibs: readonly ISidebarItem[],
+  currentItem: ISidebarItem,
+  path: string,
+): boolean {
+  if (!sibs || sibs.length === 0) return false;
+  const currentHrefLength = currentItem.href.length;
+  return sibs.some((sibling) => {
+    if (sibling.href === currentItem.href) return false;
+    if (!isPathMatch(path, sibling.href)) return false;
+    return sibling.href.length > currentHrefLength;
+  });
+}
+
+const hasActiveChildItem = hasActiveChild(item.items, currentPath);
+const hasLongerSibling = hasLongerSiblingMatch(siblings, item, currentPath);
+
+// 如果当前项匹配，但没有子项高亮，且没有更长的同级匹配项，则高亮当前项
+const isActive =
+  isPathMatch(currentPath, item.href) &&
+  !hasActiveChildItem &&
+  !hasLongerSibling;
+
+const badgeSize = level === 0 ? 'sm' : 'xs';
+---
+
+<li class={debugClass}>
+	<a
+		data-sidebar-item
+		data-current-path={currentPath}
+		data-href={item.href}
+		href={item.href}
+		data-active={isActive ? 'true' : 'false'}
+		data-sidebar-level={level}
+		class={['site-sidebar-nav__link', debugClass].filter(Boolean).join(' ')}>
+		<span class="site-sidebar-nav__label" title={item.text} set:html={labelHtml}></span>
+		{
+			item.badge !== undefined && item.badge !== null && (
+				<Badge size={badgeSize}>{item.badge}</Badge>
+			)
+		}
+	</a>
+
+	{
+		item.items && item.items.length > 0 && (
+			<ul class={['site-sidebar-nav__list', debugClass].filter(Boolean).join(' ')} data-sidebar-level={level + 1}>
+				{item.items.map((subItem) => (
+					<Astro.self
+						item={subItem}
+						currentPath={currentPath}
+						level={level + 1}
+						debug={debug}
+						siblings={item.items}
+					/>
+				))}
+			</ul>
+		)
+	}
+</li>

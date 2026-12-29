@@ -1,0 +1,101 @@
+---
+/**
+ * @component SidebarDesktop
+ * @description 桌面端侧边栏（固定在左侧，带滚动位置记忆）。
+ */
+import type { ISidebarProps } from "../internal/common/sidebar.ts";
+import SidebarNav from "./SidebarNav.astro";
+
+interface Props extends ISidebarProps {
+  lang?: string;
+  class?: string;
+  debug?: boolean;
+}
+
+const {
+  sidebarItems,
+  lang = 'zh-cn',
+  class: className = '',
+  debug = false,
+} = Astro.props as Props;
+
+// 无障碍名称随语言切换：中文页面不应把英文地标名暴露给读屏软件。
+const isChinese = lang.toLowerCase().startsWith('zh');
+const label = isChinese ? '侧边栏' : 'Sidebar';
+
+const currentPath = Astro.url.pathname;
+---
+
+<aside
+	aria-label={label}
+	data-desktop-sidebar
+	class:list={["desktop-sidebar", debug && "desktop-sidebar--debug", className]}
+>
+	<SidebarNav
+		sidebarItems={sidebarItems}
+		currentPath={currentPath}
+		debug={debug}
+	/>
+</aside>
+
+<script>
+	const SIDEBAR_SCROLL_KEY = "kyz:sidebar-scroll-top";
+	const BOUND_FLAG = "sidebarScrollBound";
+
+	function getDesktopSidebar() {
+		return document.querySelector("[data-desktop-sidebar]");
+	}
+
+	function saveSidebarScroll() {
+		const sidebar = getDesktopSidebar();
+		if (!sidebar) return;
+		localStorage.setItem(SIDEBAR_SCROLL_KEY, String(sidebar.scrollTop));
+	}
+
+	function restoreSidebarScroll() {
+		const sidebar = getDesktopSidebar();
+		if (!sidebar) return;
+
+		const saved = localStorage.getItem(SIDEBAR_SCROLL_KEY);
+		if (saved !== null) {
+			sidebar.scrollTop = Number(saved) || 0;
+			return;
+		}
+
+		const activeItem = sidebar.querySelector(".menu-active");
+		if (activeItem instanceof HTMLElement) {
+			activeItem.scrollIntoView({ block: "nearest" });
+		}
+	}
+
+	function scheduleRestoreSidebarScroll() {
+		const run = () => restoreSidebarScroll();
+		const requestIdle = (globalThis as any).requestIdleCallback;
+		if (typeof requestIdle === "function") {
+			requestIdle(run);
+			return;
+		}
+		globalThis.setTimeout(run, 0);
+	}
+
+	function bindSidebarScrollPersistence() {
+		const root = document.documentElement;
+		if (root.dataset[BOUND_FLAG] === "1") return;
+		root.dataset[BOUND_FLAG] = "1";
+
+		document.addEventListener("astro:before-preparation", saveSidebarScroll);
+		document.addEventListener("astro:page-load", scheduleRestoreSidebarScroll);
+		document.addEventListener("astro:after-swap", scheduleRestoreSidebarScroll);
+		document.addEventListener("click", (event) => {
+			const target = event.target;
+			const sidebarItem =
+				target instanceof HTMLElement
+					? target.closest("[data-sidebar-item]")
+					: null;
+			if (sidebarItem) saveSidebarScroll();
+		});
+	}
+
+	bindSidebarScrollPersistence();
+	scheduleRestoreSidebarScroll();
+</script>

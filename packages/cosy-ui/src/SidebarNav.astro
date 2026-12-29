@@ -1,0 +1,108 @@
+---
+/**
+ * @component SidebarNav
+ * @description 文档侧边栏导航：分组标题 + 递归导航项。
+ */
+import type { ISidebarItem } from "../internal/common/sidebar.ts";
+import SidebarNavItem from "./SidebarNavItem.astro";
+import Heading from "./Heading.astro";
+
+interface Props {
+  sidebarItems: readonly ISidebarItem[];
+  currentPath: string;
+  debug?: boolean;
+  showHeading?: boolean;
+  class?: string;
+}
+
+const {
+  sidebarItems,
+  currentPath,
+  debug = false,
+  showHeading = true,
+  class: className = '',
+} = Astro.props as Props;
+
+const debugClass = debug ? 'site-sidebar-nav__debug' : '';
+---
+
+<nav
+	data-sidebar-nav
+	data-current-path={currentPath}
+	class={['site-sidebar-nav', debugClass, className].filter(Boolean).join(' ')}>
+	{
+		sidebarItems.map((section) => (
+			<div class={debugClass}>
+				{showHeading && (
+					<Heading level={5} weight="bold" class="site-sidebar-nav__heading">
+						<a href={section.href}>
+							{section.text}
+						</a>
+					</Heading>
+				)}
+
+				<ul
+					data-sidebar-level="0"
+					class={['site-sidebar-nav__list', debugClass]
+						.filter(Boolean)
+						.join(' ')}>
+					{section.items?.map((item) => (
+						<SidebarNavItem
+							item={item}
+							currentPath={currentPath}
+							level={0}
+							debug={debug}
+							siblings={section.items}
+						/>
+					))}
+				</ul>
+			</div>
+		))
+	}
+</nav>
+
+<script>
+	// Mobile/SPA 场景下点击时临时更新高亮，避免过渡期间视觉滞后
+	document.addEventListener('click', (event) => {
+		const target = event.target;
+		const navItem =
+			target && 'closest' in target
+				? (target as HTMLElement).closest('[data-sidebar-item]')
+				: null;
+
+		if (!navItem) return;
+
+		document
+			.querySelectorAll('[data-sidebar-item]')
+			.forEach((el) => ((el as HTMLElement).dataset.active = 'false'));
+
+		(navItem as HTMLElement).dataset.active = 'true';
+	});
+</script>
+
+<style is:global>
+/* SidebarMobile.astro */
+.site-sidebar-dialog { position: fixed; inset: 0; display: none; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; border: 0; padding: 1rem; background: transparent; color: var(--color-base-content); }
+	.site-sidebar-dialog[open] { display: flex; align-items: stretch; justify-content: flex-end; }
+	.site-sidebar-dialog::backdrop { background: rgb(0 0 0 / .35); backdrop-filter: blur(2px); }
+	.site-sidebar-dialog__surface { box-sizing: border-box; width: min(100%, 30rem); overflow: hidden; border: 1px solid var(--color-base-300); border-radius: var(--radius-box); background: var(--color-base-100); box-shadow: 0 18px 40px rgb(0 0 0 / .2); }
+	.site-sidebar-dialog__header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent); padding: 1rem; }
+	.site-sidebar-dialog__title { color: var(--color-base-content); font-weight: 700; text-decoration: none; }
+	.site-sidebar-dialog__title:hover { color: var(--color-primary); }
+	.site-sidebar-dialog__close-icon { width: 1rem; height: 1rem; }
+	.site-sidebar-dialog__content { max-height: calc(100vh - 8rem); overflow-y: auto; padding: 1rem; }
+
+/* SidebarNav.astro / SidebarNavItem.astro / SidebarDesktop.astro */
+.site-sidebar-nav { padding: 0; }
+	.site-sidebar-nav__heading { margin: .5rem 0; text-align: center; }
+	.site-sidebar-nav__list { display: flex; width: 100%; flex-direction: column; gap: .25rem; margin: 0; border-radius: var(--radius-box); padding: .25rem 0; list-style: none; }
+	.site-sidebar-nav__list > li > ul { margin: .125rem 0 .125rem .75rem; border-left: 1px solid var(--color-base-300); padding: .25rem 0 .25rem .5rem; }
+	.site-sidebar-nav__link { display: flex; min-width: 0; align-items: center; gap: .5rem; border-radius: calc(var(--radius-box) * .7); padding: .5rem .75rem; color: var(--color-base-content); text-decoration: none; transition: background-color 160ms ease, color 160ms ease; }
+	.site-sidebar-nav__link:hover { background: var(--color-base-200); }
+	.site-sidebar-nav__link[data-active='true'] { /* 选中态：primary 色调做底表达「当前页」，文字用 base-content —— raw primary 文字在 corporate（L0.58 压浅底）与 business（L0.42 压深底）两主题下实测均不足 4.5:1（axe color-contrast）。base-content 是主题保证对比的正文色。 */ background: color-mix(in oklab, var(--color-primary) 16%, transparent); color: var(--color-base-content); font-weight: 600; }
+	.site-sidebar-nav__label { min-width: 0; flex: 1 1 auto; font-size: .875rem; line-height: 1.5; }
+	/* 桌面侧边栏按最长标签定宽（见 SidebarDesktop 的 width: max-content），标签保持单行；
+	   超出 22rem 上限的标题截断，全文由 title 提供。移动端 dialog 不受影响，仍自然折行。 */
+	.desktop-sidebar .site-sidebar-nav__label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.site-sidebar-nav__debug { border: 1px solid #ef4444; }
+</style>

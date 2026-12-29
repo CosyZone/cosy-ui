@@ -110,6 +110,10 @@ describe("cosy-ui public exports", () => {
 			"AnimatedProcess",
 			"PageSkeleton",
 			"InteractiveDeck",
+			"SidebarNavItem",
+			"SidebarNav",
+			"SidebarDesktop",
+			"SidebarMobile",
 		];
 		for (const name of components) {
 			expect(Cosy, `missing export: ${name}`).toHaveProperty(name);
