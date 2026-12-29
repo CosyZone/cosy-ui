@@ -128,6 +128,7 @@ export type { IImagesCircleProps } from "./src/ImagesCircle.astro";
 export { default as InstallTabs } from "./src/InstallTabs.astro";
 export { default as MediaCardBadge } from "./src/MediaCardBadge.astro";
 export { default as NotFoundState } from "./src/NotFoundState.astro";
+export { default as Pagination } from "./src/Pagination.astro";
 export { default as PhoneCallWindow } from "./src/PhoneCallWindow.astro";
 export { default as ReferenceAnswer } from "./src/ReferenceAnswer.astro";
 export { default as ReflectiveQuestion } from "./src/ReflectiveQuestion.astro";
