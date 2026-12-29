@@ -1,0 +1,520 @@
+---
+/**
+ * @component SearchDialog
+ * @description 站内搜索弹层：输入关键词、请求索引 JSON、渲染结果列表。
+ */
+import AstroIcon from "./AstroIcon.astro";
+
+interface Props {
+  lang?: string;
+  labels: {
+    title: string;
+    placeholder: string;
+    empty: string;
+    noResults: string;
+    results: string;
+    close: string;
+    unavailable: string;
+    hint: string;
+    resultsLabel: string;
+  };
+  /** 搜索索引 JSON 的地址（由站点侧提供） */
+  indexUrl: string;
+}
+
+const { lang = 'zh-cn', labels, indexUrl } = Astro.props as Props;
+---
+
+
+<dialog
+	id="site-search"
+	class="search-dialog"
+	data-lang={lang}
+	data-index-url={indexUrl}
+	data-labels={JSON.stringify(labels)}
+	aria-label={labels.title}
+>
+	<form class="search-dialog__panel" method="dialog" role="search" data-search-form>
+		<div class="search-dialog__field">
+			<AstroIcon name="search" class="search-dialog__field-icon" />
+			<input
+				type="search"
+				name="q"
+				class="search-dialog__input"
+				placeholder={labels.placeholder}
+				aria-label={labels.placeholder}
+				aria-controls="site-search-results"
+				autocomplete="off"
+				autocapitalize="off"
+				spellcheck="false"
+				data-search-input
+			/>
+			<button
+				type="button"
+				class="search-dialog__close"
+				aria-label={labels.close}
+				data-search-close>
+				<AstroIcon name="close" class="search-dialog__close-icon" />
+			</button>
+		</div>
+
+		<p class="search-dialog__status" role="status" aria-live="polite" data-search-status></p>
+
+		<ul
+			id="site-search-results"
+			class="search-dialog__results"
+			aria-label={labels.resultsLabel}
+			data-search-results
+		></ul>
+
+		<p class="search-dialog__empty" data-search-empty>{labels.empty}</p>
+
+		<p class="search-dialog__hint">{labels.hint}</p>
+	</form>
+</dialog>
+
+<script>
+	type SearchEntry = { u: string; t: string; d: string };
+	type SearchLabels = {
+		empty: string;
+		noResults: string;
+		results: string;
+		truncated: string;
+		unavailable: string;
+	};
+
+	const MAX_RESULTS = 12;
+	const SEARCH_HOTKEY = "k";
+
+	// 站点开启了 ClientRouter：换页时 HTML 会被整体替换，组件脚本只执行一次，
+	// 因此每次 astro:page-load 都要重新绑定当前文档里的弹层与入口。
+	// 索引本身与查询结果缓存在模块作用域，跨页保留，翻页后不必重新拉取。
+	let entries: SearchEntry[] | null = null;
+	let indexError = false;
+	let loading = false;
+	let requestId = 0;
+	let currentIndexUrl = "";
+	let loadedIndexUrl = "";
+
+	const normalize = (value: string) => value.toLocaleLowerCase();
+	const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+	const fillTemplate = (template: string, values: Record<string, string>) =>
+		template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
+
+	const scoreEntry = (entry: SearchEntry, tokens: string[]) => {
+		const title = normalize(entry.t);
+		const description = normalize(entry.d);
+		let score = 0;
+		for (const token of tokens) {
+			if (!title.includes(token) && !description.includes(token)) return -1;
+			if (title.startsWith(token)) score += 6;
+			else if (title.includes(token)) score += 4;
+			if (description.includes(token)) score += 1;
+		}
+		return score;
+	};
+
+	const initSearchDialog = () => {
+		const dialog = document.getElementById("site-search") as HTMLDialogElement | null;
+		if (!dialog || dialog.dataset.searchBound === "1") return;
+
+		const form = dialog.querySelector("[data-search-form]") as HTMLFormElement | null;
+		const input = dialog.querySelector("[data-search-input]") as HTMLInputElement | null;
+		const status = dialog.querySelector("[data-search-status]") as HTMLElement | null;
+		const list = dialog.querySelector("[data-search-results]") as HTMLUListElement | null;
+		const empty = dialog.querySelector("[data-search-empty]") as HTMLElement | null;
+		if (!form || !input || !status || !list || !empty) return;
+
+		dialog.dataset.searchBound = "1";
+		currentIndexUrl = dialog.dataset.indexUrl ?? "";
+		if (loadedIndexUrl !== currentIndexUrl) {
+			// ClientRouter 换页不重置模块作用域：语言变了就必须丢掉上一种语言的索引。
+			entries = null;
+			indexError = false;
+			requestId += 1;
+			loadedIndexUrl = currentIndexUrl;
+		}
+		const labels = JSON.parse(dialog.dataset.labels ?? "{}") as SearchLabels;
+
+		let results: SearchEntry[] = [];
+		let activeIndex = -1;
+		let timer: number | undefined;
+
+		const setStatus = (text: string) => {
+			status.textContent = text;
+		};
+
+		const setEmpty = (text: string | null) => {
+			if (text === null) {
+				empty.hidden = true;
+				return;
+			}
+			empty.textContent = text;
+			empty.hidden = false;
+		};
+
+		/** 标题里命中的关键词标成 <mark>，让用户一眼看到为什么这条匹配。 */
+		const renderTitle = (title: string, tokens: string[]) => {
+			const container = document.createElement("span");
+			container.className = "search-dialog__item-title";
+			if (tokens.length === 0) {
+				container.textContent = title;
+				return container;
+			}
+			const pattern = new RegExp(`(${tokens.map(escapeRegExp).join("|")})`, "gi");
+			const matched = new Set(tokens.map((token) => token.toLowerCase()));
+			for (const part of title.split(pattern)) {
+				if (part === "") continue;
+				if (matched.has(part.toLowerCase())) {
+					const mark = document.createElement("mark");
+					mark.textContent = part;
+					container.append(mark);
+				} else {
+					container.append(document.createTextNode(part));
+				}
+			}
+			return container;
+		};
+
+		const renderResults = (tokens: string[]) => {
+			list.replaceChildren();
+			activeIndex = -1;
+			results.forEach((entry, index) => {
+				const item = document.createElement("li");
+				item.className = "search-dialog__item";
+
+				const link = document.createElement("a");
+				link.className = "search-dialog__item-link";
+				link.href = entry.u;
+				link.id = `site-search-result-${index}`;
+				link.dataset.active = "false";
+
+				link.append(renderTitle(entry.t, tokens));
+				if (entry.d) {
+					const description = document.createElement("span");
+					description.className = "search-dialog__item-description";
+					description.textContent = entry.d;
+					link.append(description);
+				}
+
+				item.append(link);
+				list.append(item);
+			});
+		};
+
+		const search = (query: string) => {
+			const tokens = normalize(query).split(/\s+/).filter(Boolean);
+			if (tokens.length === 0) {
+				results = [];
+				renderResults(tokens);
+				setStatus("");
+				setEmpty(labels.empty ?? "");
+				return;
+			}
+
+			const matches = (entries ?? [])
+				.map((entry) => ({ entry, score: scoreEntry(entry, tokens) }))
+				.filter((item) => item.score >= 0)
+				.sort((a, b) => b.score - a.score || a.entry.u.length - b.entry.u.length);
+
+			results = matches.slice(0, MAX_RESULTS).map((item) => item.entry);
+
+			renderResults(tokens);
+			if (results.length === 0) {
+				setStatus("");
+				setEmpty(fillTemplate(labels.noResults ?? "", { query }));
+				return;
+			}
+
+			setEmpty(null);
+			const summary = fillTemplate(labels.results ?? "", {
+				count: String(matches.length),
+			});
+			setStatus(
+				matches.length > results.length
+					? `${summary} · ${fillTemplate(labels.truncated ?? "", { shown: String(results.length) })}`
+					: summary,
+			);
+		};
+
+		const setActive = (index: number) => {
+			const items = Array.from(list.querySelectorAll<HTMLAnchorElement>(".search-dialog__item-link"));
+			if (items.length === 0) return;
+			activeIndex = Math.max(0, Math.min(index, items.length - 1));
+			items.forEach((item, itemIndex) => {
+				const isActive = itemIndex === activeIndex;
+				item.dataset.active = isActive ? "true" : "false";
+				if (isActive) item.scrollIntoView({ block: "nearest" });
+			});
+		};
+
+		const loadIndex = async () => {
+			if (entries || loading || indexError) return;
+			loading = true;
+			const currentRequest = ++requestId;
+			try {
+				const response = await fetch(currentIndexUrl, { credentials: "same-origin" });
+				if (!response.ok) throw new Error(`HTTP ${response.status}`);
+				const payload = (await response.json()) as SearchEntry[];
+				if (currentRequest !== requestId) return;
+				entries = Array.isArray(payload) ? payload : [];
+				loadedIndexUrl = currentIndexUrl;
+				// 索引在用户输入之前就加载完时，把等待期间敲的字补搜一次。
+				if (input.value.trim()) search(input.value);
+			} catch {
+				indexError = true;
+				setStatus("");
+				setEmpty(labels.unavailable ?? "");
+			} finally {
+				loading = false;
+			}
+		};
+
+		const openSearch = () => {
+			if (!dialog.open) dialog.showModal();
+			// 同一页面内的重复打开不必重拉索引；跨页后 resetSearch 会清掉旧语言的数据。
+			void loadIndex();
+			window.setTimeout(() => input.focus(), 0);
+		};
+
+		const closeSearch = () => {
+			if (dialog.open) dialog.close();
+		};
+
+		form.addEventListener("submit", (event) => {
+			event.preventDefault();
+			const items = list.querySelectorAll<HTMLAnchorElement>(".search-dialog__item-link");
+			const target = items[activeIndex] ?? items[0];
+			if (target) window.location.assign(target.href);
+		});
+
+		input.addEventListener("input", () => {
+			window.clearTimeout(timer);
+			timer = window.setTimeout(() => search(input.value), 120);
+		});
+
+		input.addEventListener("keydown", (event) => {
+			if (event.key === "ArrowDown") {
+				event.preventDefault();
+				setActive(activeIndex + 1);
+			} else if (event.key === "ArrowUp") {
+				event.preventDefault();
+				setActive(activeIndex - 1);
+			} else if (event.key === "Enter") {
+				event.preventDefault();
+				const items = list.querySelectorAll<HTMLAnchorElement>(".search-dialog__item-link");
+				const target = items[activeIndex] ?? items[0];
+				if (target) window.location.assign(target.href);
+			} else if (event.key === "Escape") {
+				event.preventDefault();
+				closeSearch();
+			}
+		});
+
+		dialog.querySelector("[data-search-close]")?.addEventListener("click", closeSearch);
+
+		// 点击遮罩关闭：dialog 的点击目标就是 dialog 自身时说明点在面板外。
+		dialog.addEventListener("click", (event) => {
+			if (event.target === dialog) closeSearch();
+		});
+
+		for (const trigger of document.querySelectorAll("[data-search-open]")) {
+			trigger.addEventListener("click", (event) => {
+				event.preventDefault();
+				openSearch();
+			});
+		}
+	};
+
+	// 快捷键只需注册一次：它去找当前文档里的入口按钮，由按钮触发各自页面实例的弹层。
+	document.addEventListener("keydown", (event) => {
+		const isHotkey = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === SEARCH_HOTKEY;
+		if (!isHotkey) return;
+		const target = event.target as HTMLElement | null;
+		if (target?.tagName === "INPUT" || target?.tagName === "TEXTAREA") return;
+		const trigger = document.querySelector<HTMLElement>("[data-search-open]");
+		if (!trigger) return;
+		event.preventDefault();
+		trigger.click();
+	});
+
+	document.addEventListener("astro:page-load", initSearchDialog);
+	if (document.readyState !== "loading") initSearchDialog();
+	else document.addEventListener("DOMContentLoaded", initSearchDialog);
+</script>
+
+<style is:global>
+.search-dialog { 
+	width: min(40rem, calc(100vw - 2rem));
+	max-height: min(34rem, calc(100dvh - 6rem));
+	margin: 4.5rem auto auto;
+	border: 1px solid
+		color-mix(in oklab, var(--color-base-content) 16%, transparent);
+	border-radius: 1rem;
+	padding: 0;
+	background: var(--color-base-100);
+	color: var(--color-base-content);
+	box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.45);
+ }
+
+.search-dialog::backdrop { 
+	background: rgb(0 0 0 / 0.45);
+	backdrop-filter: blur(2px);
+ }
+
+.search-dialog__panel { 
+	display: flex;
+	max-height: inherit;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding: 0.75rem;
+ }
+
+.search-dialog__field { 
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	border: 1px solid
+		color-mix(in oklab, var(--color-base-content) 16%, transparent);
+	border-radius: 0.75rem;
+	padding: 0.5rem 0.625rem;
+	background: var(--color-base-200);
+ }
+
+.search-dialog__field:focus-within { 
+	border-color: var(--color-primary-ink, var(--color-primary));
+	outline: 2px solid color-mix(in oklab, var(--color-primary) 28%, transparent);
+	outline-offset: 1px;
+ }
+
+.search-dialog__field-icon { 
+	width: 1.125rem;
+	height: 1.125rem;
+	flex: 0 0 auto;
+	color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+ }
+
+.search-dialog__input { 
+	width: 100%;
+	min-width: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 1rem;
+	outline: none;
+	appearance: none;
+ }
+
+.search-dialog__input::placeholder { 
+	color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+ }
+
+.search-dialog__input::-webkit-search-cancel-button { 
+	display: none;
+ }
+
+.search-dialog__close,
+.search-dialog__close.cosy-button { 
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	height: auto;
+	border: 0;
+	border-radius: 0.5rem;
+	padding: 0.25rem;
+	background: transparent;
+	color: inherit;
+	text-shadow: none;
+	box-shadow: none;
+	cursor: pointer;
+ }
+
+.search-dialog__close:hover,
+.search-dialog__close.cosy-button:hover { 
+	background: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+	transform: none;
+ }
+
+.search-dialog__close.cosy-button:active { 
+	translate: none !important;
+ }
+
+.search-dialog__close-icon { 
+	width: 1rem;
+	height: 1rem;
+ }
+
+.search-dialog__status { 
+	margin: 0;
+	padding-inline: 0.25rem;
+	color: color-mix(in oklab, var(--color-base-content) 62%, transparent);
+	font-size: 0.8125rem;
+	min-height: 1.125rem;
+ }
+
+.search-dialog__results { 
+	display: flex;
+	overflow-y: auto;
+	margin: 0;
+	padding: 0;
+	flex-direction: column;
+	gap: 0.125rem;
+	list-style: none;
+	overscroll-behavior: contain;
+ }
+
+.search-dialog__item-link { 
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+	border-radius: 0.5rem;
+	padding: 0.5rem 0.625rem;
+	color: inherit;
+	text-decoration: none;
+ }
+
+.search-dialog__item-link:hover,
+.search-dialog__item-link[data-active="true"] { 
+	background: color-mix(in oklab, var(--color-primary) 12%, transparent);
+ }
+
+.search-dialog__item-title { 
+	font-size: 0.9375rem;
+	font-weight: 600;
+ }
+
+.search-dialog__item-title mark { 
+	border-radius: 0.2rem;
+	padding: 0 0.0625rem;
+	background: color-mix(in oklab, var(--color-primary) 24%, transparent);
+	color: inherit;
+ }
+
+.search-dialog__item-description { 
+	overflow: hidden;
+	color: color-mix(in oklab, var(--color-base-content) 62%, transparent);
+	font-size: 0.8125rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+ }
+
+.search-dialog__empty { 
+	margin: 0;
+	padding: 0.75rem 0.5rem 1rem;
+	color: color-mix(in oklab, var(--color-base-content) 62%, transparent);
+	font-size: 0.875rem;
+ }
+
+.search-dialog__hint { 
+	margin: 0;
+	border-top: 1px solid
+		color-mix(in oklab, var(--color-base-content) 12%, transparent);
+	padding: 0.5rem 0.25rem 0;
+	color: color-mix(in oklab, var(--color-base-content) 52%, transparent);
+	font-size: 0.75rem;
+ }
+</style>

@@ -157,6 +157,7 @@ export { default as ReadingRoadmap } from "./src/ReadingRoadmap.astro";
 export { default as ReferenceAnswer } from "./src/ReferenceAnswer.astro";
 export { default as ReflectiveQuestion } from "./src/ReflectiveQuestion.astro";
 export { default as ResponsiveImage } from "./src/ResponsiveImage.astro";
+export { default as SearchDialog } from "./src/SearchDialog.astro";
 export { default as Shell } from "./src/Shell.astro";
 export { default as SidebarDesktop } from "./src/SidebarDesktop.astro";
 export { default as SidebarMobile } from "./src/SidebarMobile.astro";
