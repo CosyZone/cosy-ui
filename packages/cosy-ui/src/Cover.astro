@@ -1,0 +1,83 @@
+---
+/**
+ * @component Cover
+ * @description 媒体卡片封面：4:5 图像 + 可选标题与描述。
+ */
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import Heading from "./Heading.astro";
+import Text from "./Text.astro";
+
+interface Props {
+  cover: AstroComponentFactory;
+  title: string;
+  description?: string;
+  /** 封面图已包含标题时设为 false，隐藏图下方的标题 */
+  showTitle?: boolean;
+}
+
+const {
+  cover: Cover,
+  title,
+  description,
+  showTitle = true,
+} = Astro.props as Props;
+---
+
+<div class="cosy-media-card-cover cosy-flex cosy-flex--column">
+  <div class="cosy-media-card-cover__media">
+    <Cover />
+  </div>
+  <div class="cosy-media-card-cover__body">
+    {
+      showTitle && (
+        <Heading
+          level={3}
+          weight="semibold"
+          class="cosy-media-card-cover__title">
+          {title}
+        </Heading>
+      )
+    }
+    {
+      description && (
+        <Text as="p" size="sm" color="muted" class="cosy-media-card-cover__description">
+          {description}
+        </Text>
+      )
+    }
+  </div>
+</div>
+
+<style is:global>
+  .cosy-media-card-cover {
+    height: 100%;
+  }
+
+  .cosy-media-card-cover__media {
+    width: 100%;
+    aspect-ratio: 4/5;
+    overflow: hidden;
+    border-radius: var(--cosy-radius-sm);
+    background-color: var(--color-base-200);
+    margin-bottom: 1rem;
+  }
+
+  .cosy-media-card-cover__body {
+    flex: 1;
+  }
+
+  /*
+   * 标题与描述由 Heading / Text 渲染，它们的根元素不带本组件的作用域属性，
+   * 因此用 :global() 按类名命中。
+   */
+  .cosy-media-card-cover .cosy-media-card-cover__title {
+    margin-bottom: 0.5rem;
+  }
+
+  .cosy-media-card-cover .cosy-media-card-cover__description {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>

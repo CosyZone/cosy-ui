@@ -1,0 +1,62 @@
+---
+/**
+ * @component MediaCardBadge
+ * @description 媒体卡片角标：绝对定位于卡片左上或右上，可带语气色。
+ */
+import Badge from "./Badge.astro";
+
+export interface MediaCardBadge {
+  text: string;
+  tone?: "neutral" | "info" | "success" | "warning" | "error";
+  side?: "left" | "right";
+}
+
+interface Props {
+  badges?: MediaCardBadge[];
+}
+
+const { badges = [] } = Astro.props as Props;
+---
+
+{
+  badges.map((badge) => (
+    <div
+      class:list={[
+        "cosy-media-card-badge",
+        badge.side === "left"
+          ? "cosy-media-card-badge--left"
+          : "cosy-media-card-badge--right",
+      ]}
+    >
+      <Badge
+        variant={badge.tone === "neutral" || !badge.tone ? "secondary" : badge.tone}
+        size="sm"
+        class="cosy-media-card-badge__pill"
+      >
+        {badge.text}
+      </Badge>
+    </div>
+  ))
+}
+
+<style is:global>
+  .cosy-media-card-badge {
+    position: absolute;
+    top: 0.5rem;
+    z-index: 10;
+  }
+
+  .cosy-media-card-badge--left {
+    left: 0.5rem;
+  }
+
+  .cosy-media-card-badge--right {
+    right: 0.5rem;
+  }
+
+  .cosy-media-card-badge__pill {
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+</style>

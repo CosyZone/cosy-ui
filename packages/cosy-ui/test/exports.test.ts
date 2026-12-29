@@ -79,6 +79,8 @@ describe("cosy-ui public exports", () => {
 			"ReflectiveQuestion",
 			"TerminalWindow",
 			"BlockQuote",
+			"MediaCardBadge",
+			"Cover",
 		];
 		for (const name of components) {
 			expect(Cosy, `missing export: ${name}`).toHaveProperty(name);
