@@ -146,6 +146,7 @@ export { default as SlideSubjectNav } from "./src/SlideSubjectNav.astro";
 export { default as Table } from "./src/Table.astro";
 export { default as TerminalWindow } from "./src/TerminalWindow.astro";
 export { default as TiltIllustration } from "./src/TiltIllustration.astro";
+export { default as UnauthorizedPrompt } from "./src/UnauthorizedPrompt.astro";
 export { default as UserFeedback } from "./src/UserFeedback.astro";
 export { default as LanguageSwitcher } from "./src/LanguageSwitcher.astro";
 export { default as List } from "./src/List.astro";

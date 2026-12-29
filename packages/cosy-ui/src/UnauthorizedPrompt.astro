@@ -1,0 +1,106 @@
+---
+/**
+ * @component UnauthorizedPrompt
+ * @description 未登录提示：图标 + 说明 + 登录 / 返回首页两个按钮。
+ */
+import AstroIcon from "./AstroIcon.astro";
+import Button from "./Button.astro";
+import IconSurface from "./IconSurface.astro";
+
+interface Props {
+  lang?: string;
+  loginHref?: string;
+  homeHref?: string;
+  showBorder?: boolean;
+  showShadow?: boolean;
+  class?: string;
+}
+
+const {
+  lang = 'zh-cn',
+  loginHref,
+  homeHref = '/',
+  showBorder = true,
+  showShadow = true,
+  class: className = '',
+} = Astro.props as Props;
+
+const langCode = lang.toLowerCase();
+const isChinese = langCode === 'zh-cn';
+const resolvedLoginHref = loginHref ?? `/${langCode}/auth/signin/`;
+---
+
+<article
+  class:list={[
+    'cosy-unauthorized-prompt',
+    showBorder && 'cosy-unauthorized-prompt--bordered',
+    showShadow && 'cosy-unauthorized-prompt--elevated',
+    className,
+  ]}>
+  <div class="cosy-unauthorized-prompt__body">
+    <IconSurface tone="primary" variant="soft" shape="circle" size="lg" iconSize="lg">
+      <AstroIcon name="shieldUser" />
+    </IconSurface>
+
+    <div class="cosy-unauthorized-prompt__copy">
+      <h2 class="cosy-text--2xl cosy-text--weight-bold">
+        {isChinese ? '登录后查看完整信息' : 'Sign in to continue'}
+      </h2>
+      <p class="cosy-text--muted">
+        {isChinese
+          ? '您的会话已过期或尚未登录，请先完成登录。'
+          : 'Your session has expired or you are not signed in yet.'}
+      </p>
+    </div>
+
+    <div class="cosy-unauthorized-prompt__actions">
+      <Button href={resolvedLoginHref}>
+        <AstroIcon name="loginCircle" />
+        {isChinese ? '前往登录' : 'Go to Login'}
+      </Button>
+      <Button variant="outline" href={homeHref}>
+        <AstroIcon name="home" />
+        {isChinese ? '返回首页' : 'Back to Home'}
+      </Button>
+    </div>
+  </div>
+</article>
+
+<style is:global>
+  .cosy-unauthorized-prompt {
+    border-radius: var(--cosy-radius-2xl);
+    background-color: var(--color-base-100);
+  }
+  .cosy-unauthorized-prompt--bordered {
+    border: 1px solid var(--color-base-200);
+  }
+  .cosy-unauthorized-prompt--elevated {
+    box-shadow: 0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a;
+  }
+  .cosy-unauthorized-prompt__body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* 迁移前是 .card-body 的 gap:0.5rem 与 space-y-6 的 1.5rem 外边距叠加，
+       实际子元素间距为 2rem，这里保持一致。 */
+    gap: calc(0.5rem + 1.5rem);
+    padding: 2rem;
+    text-align: center;
+  }
+  .cosy-unauthorized-prompt__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .cosy-unauthorized-prompt__actions {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  @media (min-width: 640px) {
+    .cosy-unauthorized-prompt__actions {
+      flex-direction: row;
+    }
+  }
+</style>
