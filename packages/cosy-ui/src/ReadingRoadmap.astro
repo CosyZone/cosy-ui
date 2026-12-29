@@ -1,0 +1,48 @@
+---
+/**
+ * @component ReadingRoadmap
+ * @description 阅读路标：本页要点的编号列表。
+ */
+import Badge from "./Badge.astro";
+import Container from "./Container.astro";
+import Flex from "./Flex.astro";
+import Grid from "./Grid.astro";
+import Heading from "./Heading.astro";
+import Text from "./Text.astro";
+
+interface Props {
+  items: string[];
+  title?: string;
+  note?: string;
+  label?: string;
+}
+
+const {
+  items,
+  title = '本页阅读路标',
+  note,
+  label = 'Reading Roadmap',
+} = Astro.props;
+---
+
+<aside aria-label={title}>
+	<Container width="full" centered={false} background="base-100" padding="md" rounded="lg" shadow="sm">
+		<Flex align="center" gap="sm">
+			<Badge variant="primary" size="xs">{label}</Badge>
+			<Heading level={2} style="margin: 0">{title}</Heading>
+		</Flex>
+		{note && <Text as="p" size="sm" color="muted">{note}</Text>}
+		<Grid cols={{ base: 1, sm: 2 }} gap="sm" style="margin-block-start: 1rem; padding: 0; list-style: none">
+			{items.map((item, index) => (
+				<li>
+					<Container width="full" centered={false} background="base-200" padding="md" rounded="lg" shadow="none">
+						<Flex align="start" gap="comfortable">
+							<Badge variant="primary" size="sm">{index + 1}</Badge>
+							<Text as="p" size="sm" color="muted" style="margin: 0">{item}</Text>
+						</Flex>
+					</Container>
+				</li>
+			))}
+		</Grid>
+	</Container>
+</aside>
