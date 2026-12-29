@@ -1,0 +1,98 @@
+---
+/**
+ * @component BlockQuote
+ * @description 引用块：左侧主色强调边框 + 浅色背景 + 引用图标。
+ */
+import AstroIcon from "./AstroIcon.astro";
+/*
+  BlockQuote 引用展示组件
+
+  组件描述：组件级接管 markdown 的 blockquote（`>` 引用块），用于在文档或课程中
+  美观、统一地展示引用内容，视觉风格与 HeadingWithIcon / Table / Alert 等 UI 组件保持一致。
+
+  组件功能：
+  - 覆盖正文排版对 blockquote 的默认样式（斜体、引号标记等）
+  - 左侧 primary 色强调边框 + 浅色背景 + 引用图标
+  - 主题系统适配（daisyUI 语义色）
+  - 悬停时边框高亮过渡
+
+  使用方式：该组件由渲染端 <Content components={{ blockquote: BlockQuote }} /> 注入，
+  写作时无需额外语法，直接使用 markdown 标准 `>` 引用即可。
+
+  Props:
+  - class: String - 附加类名，可选
+*/
+
+
+const { class: className = '' } = Astro.props;
+---
+
+<blockquote class={`cosy-blockquote cosy-flex ${className}`}>
+  <AstroIcon name="quote" class="cosy-blockquote__icon" />
+  <div class="cosy-blockquote__content">
+    <slot />
+  </div>
+</blockquote>
+
+<style is:global>
+  .cosy-blockquote {
+    /* 正文排版（.cosy-prose :where(blockquote)）也会设置外边距，
+       其特异度与共享工具类相同且来源更靠后，故外边距由组件私有样式接管。 */
+    margin-block: 1.5rem;
+    border-top-right-radius: var(--cosy-radius-lg);
+    border-bottom-right-radius: var(--cosy-radius-lg);
+    border-left-style: solid;
+    border-left-width: 4px;
+    border-color: color-mix(in oklab, var(--color-primary) 60%, transparent);
+    background-color: color-mix(in oklab, var(--color-base-200) 50%, transparent);
+    padding-inline: 1.25rem;
+    gap: 0.75rem;
+    padding-block: 1rem;
+    color: var(--color-base-content);
+    /* 迁移前的 shadow-inner：inset 0 2px 4px 0 #0000000d，无对应令牌。 */
+    box-shadow: inset 0 2px 4px 0 #0000000d;
+    transition-property: color, background-color, border-color, outline-color,
+      text-decoration-color, fill, stroke;
+    transition-timing-function: var(--cosy-ease-in-out);
+    transition-duration: 0.2s;
+  }
+
+  .cosy-blockquote:hover {
+    border-color: var(--color-primary);
+  }
+
+  .cosy-blockquote__icon {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.125rem;
+    color: color-mix(in oklab, var(--color-primary) 70%, transparent);
+  }
+
+  .cosy-blockquote__content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* 来自 styles/content-styles.css：覆盖正文排版对 blockquote 的默认样式 */
+    .cosy-prose :where(blockquote.cosy-blockquote) {
+      font-style: normal !important;
+      font-weight: inherit !important;
+      color: inherit !important;
+    }
+
+    .cosy-prose :where(blockquote.cosy-blockquote) p:first-of-type::before,
+    .cosy-prose :where(blockquote.cosy-blockquote) p:last-of-type::after {
+      content: none !important;
+    }
+
+    .cosy-prose :where(blockquote.cosy-blockquote) p {
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+
+    .cosy-prose :where(blockquote.cosy-blockquote) p + p {
+      margin-top: 0.5em;
+    }
+</style>
+

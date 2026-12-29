@@ -31,6 +31,7 @@ export type { AvatarSize, AvatarProps } from "./src/Avatar.astro";
 export { default as Badge } from "./src/Badge.astro";
 export type { IBadgePropsBase, IBadgeProps } from "./src/Badge.astro";
 export { default as Banner } from "./src/Banner.astro";
+export { default as BlockQuote } from "./src/BlockQuote.astro";
 export { default as BrowserWindow } from "./src/BrowserWindow.astro";
 export type { IBannerPropsBase } from "./src/Banner.astro";
 export { default as Button } from "./src/Button.astro";
