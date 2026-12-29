@@ -49,6 +49,7 @@ export interface IGridProps
 	colGap?: GapSize;
 	marginY?: GapSize;
 	border?: boolean;
+	notProse?: boolean;
 	class?: string;
 }
 
@@ -62,6 +63,7 @@ const {
 	colGap,
 	marginY,
 	border = false,
+	notProse = false,
 	class: className = "",
 	style,
 	...rest
@@ -158,6 +160,7 @@ const gridClass = [
 	colGap ? colGapMap[colGap] : "",
 	marginY ? marginYMap[marginY] : "",
 	border ? "cosy-grid--border" : "",
+	notProse ? "cosy-prose-exclude" : "",
 	className,
 ]
 	.filter(Boolean)

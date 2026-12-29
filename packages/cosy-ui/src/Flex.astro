@@ -16,20 +16,26 @@
  * ```
  *
  * @props
- * @prop {'row'|'row-reverse'|'column'|'column-reverse'} [direction='row'] - 排列方向
+ * @prop {'row'|'row-reverse'|'column'|'column-reverse'|'col'} [direction='row'] - 排列方向
  * @prop {'start'|'end'|'center'|'between'|'around'|'evenly'} [justify='center'] - 水平对齐方式
  * @prop {'start'|'end'|'center'|'stretch'|'baseline'} [align='center'] - 垂直对齐方式
  * @prop {boolean} [wrap=false] - 是否允许换行
- * @prop {'none'|'xs'|'sm'|'md'|'lg'|'xl'} [gap='md'] - 元素间距
+ * @prop {'none'|'xs'|'sm'|'comfortable'|'md'|'lg'|'xl'|'2xl'} [gap='md'] - 元素间距
+ * @prop {boolean} [grow=false] - 是否撑满剩余空间
+ * @prop {string} [marginBlock] - 上下外边距档位
+ * @prop {string} [responsiveDirection] - 断点方向，如 'row-at-md'
+ * @prop {string} [responsiveAlign] - 断点交叉轴对齐，如 'center-at-md'
+ * @prop {string} [responsiveJustify] - 断点主轴对齐，如 'between-at-md'
  * @prop {string} [class] - 自定义类名
  */
 
 import type { HTMLAttributes } from "astro/types";
 
-type Direction = "row" | "row-reverse" | "column" | "column-reverse";
+type Direction = "row" | "row-reverse" | "column" | "column-reverse" | "col";
 type Justify = "start" | "end" | "center" | "between" | "around" | "evenly";
 type Align = "start" | "end" | "center" | "stretch" | "baseline";
-type Gap = "none" | "xs" | "sm" | "md" | "lg" | "xl";
+type Gap = "none" | "xs" | "sm" | "comfortable" | "md" | "lg" | "xl" | "2xl";
+type MarginBlock = "none" | "compact" | "normal" | "comfortable" | "spacious";
 
 export interface IFlexProps
 	extends Omit<HTMLAttributes<"div">, "class" | "direction" | "justify" | "align" | "wrap" | "gap"> {
@@ -38,6 +44,11 @@ export interface IFlexProps
 	align?: Align;
 	wrap?: boolean;
 	gap?: Gap;
+	grow?: boolean;
+	marginBlock?: MarginBlock;
+	responsiveDirection?: string;
+	responsiveAlign?: string;
+	responsiveJustify?: string;
 	class?: string;
 }
 
@@ -47,14 +58,20 @@ const {
 	align = "center",
 	wrap = false,
 	gap = "md",
+	grow = false,
+	marginBlock = "none",
+	responsiveDirection,
+	responsiveAlign,
+	responsiveJustify,
 	class: className = "",
 	...rest
 } = Astro.props as IFlexProps;
 
-const directionClassMap: Record<Direction, string> = {
+const directionClassMap: Record<string, string> = {
 	row: "cosy-flex--row",
 	"row-reverse": "cosy-flex--row-reverse",
 	column: "cosy-flex--column",
+	col: "cosy-flex--column",
 	"column-reverse": "cosy-flex--column-reverse",
 };
 
@@ -79,9 +96,35 @@ const gapClassMap: Record<Gap, string> = {
 	none: "cosy-flex--gap-none",
 	xs: "cosy-flex--gap-xs",
 	sm: "cosy-flex--gap-sm",
+	comfortable: "cosy-flex--gap-comfortable",
 	md: "cosy-flex--gap-md",
 	lg: "cosy-flex--gap-lg",
 	xl: "cosy-flex--gap-xl",
+	"2xl": "cosy-flex--gap-2xl",
+};
+
+const marginBlockClassMap: Record<MarginBlock, string> = {
+	none: "",
+	compact: "cosy-flex--margin-compact",
+	normal: "cosy-flex--margin-normal",
+	comfortable: "cosy-flex--margin-comfortable",
+	spacious: "cosy-flex--margin-spacious",
+};
+
+const responsiveDirectionClass = (val?: string): string => {
+	if (!val) return "";
+	const m = val.match(/^(.+)-at-(sm|md|lg)$/);
+	return m ? `cosy-flex--rd-${m[1]}-at-${m[2]}` : "";
+};
+const responsiveJustifyClass = (val?: string): string => {
+	if (!val) return "";
+	const m = val.match(/^(.+)-at-(sm|md|lg)$/);
+	return m ? `cosy-flex--rj-${m[1]}-at-${m[2]}` : "";
+};
+const responsiveAlignClass = (val?: string): string => {
+	if (!val) return "";
+	const m = val.match(/^(.+)-at-(sm|md|lg)$/);
+	return m ? `cosy-flex--ra-${m[1]}-at-${m[2]}` : "";
 };
 
 const flexClass = [
@@ -91,6 +134,11 @@ const flexClass = [
 	alignClassMap[align],
 	wrap ? "cosy-flex--wrap" : "cosy-flex--nowrap",
 	gapClassMap[gap],
+	grow ? "cosy-flex--grow" : "",
+	marginBlockClassMap[marginBlock],
+	responsiveDirectionClass(responsiveDirection),
+	responsiveJustifyClass(responsiveJustify),
+	responsiveAlignClass(responsiveAlign),
 	className,
 ]
 	.filter(Boolean)
@@ -129,15 +177,64 @@ const flexClass = [
     .cosy-flex--items-stretch { align-items: stretch; }
     .cosy-flex--items-baseline { align-items: baseline; }
 
-    /* 换行 */
+    /* 换行与伸缩 */
     .cosy-flex--wrap { flex-wrap: wrap; }
     .cosy-flex--nowrap { flex-wrap: nowrap; }
+    .cosy-flex--grow { flex: 1 1 0%; }
+
+    /* 外边距档位 */
+    .cosy-flex--margin-compact { margin-block: 0.5rem; }
+    .cosy-flex--margin-normal { margin-block: 1rem; }
+    .cosy-flex--margin-comfortable { margin-block: 1.5rem; }
+    .cosy-flex--margin-spacious { margin-block: 2rem; }
 
     /* 间距（spacing 1 = 0.25rem） */
     .cosy-flex--gap-none { gap: 0; }
     .cosy-flex--gap-xs { gap: 0.5rem; }
     .cosy-flex--gap-sm { gap: 1rem; }
+    .cosy-flex--gap-comfortable { gap: 0.75rem; }
     .cosy-flex--gap-md { gap: 1.5rem; }
     .cosy-flex--gap-lg { gap: 2rem; }
     .cosy-flex--gap-xl { gap: 3rem; }
+    .cosy-flex--gap-2xl { gap: 2rem; }
+
+    /* 响应式排列（放在基础方向/对齐规则之后，同特异度靠后优先） */
+    @media (min-width: 40rem) {
+        .cosy-flex--rd-row-at-sm { flex-direction: row; }
+        .cosy-flex--rd-column-at-sm { flex-direction: column; }
+        .cosy-flex--rj-start-at-sm { justify-content: flex-start; }
+        .cosy-flex--rj-end-at-sm { justify-content: flex-end; }
+        .cosy-flex--rj-center-at-sm { justify-content: center; }
+        .cosy-flex--rj-between-at-sm { justify-content: space-between; }
+        .cosy-flex--ra-start-at-sm { align-items: flex-start; }
+        .cosy-flex--ra-end-at-sm { align-items: flex-end; }
+        .cosy-flex--ra-center-at-sm { align-items: center; }
+        .cosy-flex--ra-stretch-at-sm { align-items: stretch; }
+    }
+
+    @media (min-width: 48rem) {
+        .cosy-flex--rd-row-at-md { flex-direction: row; }
+        .cosy-flex--rd-column-at-md { flex-direction: column; }
+        .cosy-flex--rj-start-at-md { justify-content: flex-start; }
+        .cosy-flex--rj-end-at-md { justify-content: flex-end; }
+        .cosy-flex--rj-center-at-md { justify-content: center; }
+        .cosy-flex--rj-between-at-md { justify-content: space-between; }
+        .cosy-flex--ra-start-at-md { align-items: flex-start; }
+        .cosy-flex--ra-end-at-md { align-items: flex-end; }
+        .cosy-flex--ra-center-at-md { align-items: center; }
+        .cosy-flex--ra-stretch-at-md { align-items: stretch; }
+    }
+
+    @media (min-width: 64rem) {
+        .cosy-flex--rd-row-at-lg { flex-direction: row; }
+        .cosy-flex--rd-column-at-lg { flex-direction: column; }
+        .cosy-flex--rj-start-at-lg { justify-content: flex-start; }
+        .cosy-flex--rj-end-at-lg { justify-content: flex-end; }
+        .cosy-flex--rj-center-at-lg { justify-content: center; }
+        .cosy-flex--rj-between-at-lg { justify-content: space-between; }
+        .cosy-flex--ra-start-at-lg { align-items: flex-start; }
+        .cosy-flex--ra-end-at-lg { align-items: flex-end; }
+        .cosy-flex--ra-center-at-lg { align-items: center; }
+        .cosy-flex--ra-stretch-at-lg { align-items: stretch; }
+    }
 </style>

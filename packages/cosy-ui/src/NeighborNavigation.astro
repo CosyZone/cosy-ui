@@ -25,6 +25,8 @@ interface Props {
   withBackground?: boolean;
   /** 是否用 ContentIsland 包裹（默认 true） */
   wrapInIsland?: boolean;
+  /** 语言（透传给内部 NavCard 的隐藏标记文案） */
+  lang?: string;
   class?: string;
 }
 
@@ -37,26 +39,24 @@ const {
   nextAriaPrefix,
   withBackground = true,
   wrapInIsland = true,
+  lang = 'zh-cn',
   class: className = '',
 } = Astro.props as Props;
 ---
 
-<!--
-  NeighborNavigation —— 详情页底部“上一篇 / 下一篇”双列导航：
-  纯 UI：文案、链接、aria 前缀均由调用方（各插件的 i18n）传入。
--->
 {
   (previousDoc || nextDoc) && (
     wrapInIsland ? (
       <ContentIsland>
-        <section class={['cosy-neighbor-nav', className].filter(Boolean).join(' ')}>
-          <Grid cols={{ base: 1, md: 2 }} gap="md">
+        <section class={['cosy-neighbor-nav', 'cosy-prose-exclude', className].filter(Boolean).join(' ')}>
+          <Grid cols={{ base: 1, md: 2 }} gap="md" notProse>
             {previousDoc ? (
               <NavCard
                 doc={previousDoc}
                 label={previousLabel}
                 ariaPrefix={previousAriaPrefix}
                 direction="previous"
+                lang={lang}
                 withBackground={withBackground}
               />
             ) : (
@@ -68,6 +68,7 @@ const {
                 label={nextLabel}
                 ariaPrefix={nextAriaPrefix}
                 direction="next"
+                lang={lang}
                 withBackground={withBackground}
               />
             ) : (
@@ -77,14 +78,15 @@ const {
         </section>
       </ContentIsland>
     ) : (
-      <section class={['cosy-neighbor-nav', className].filter(Boolean).join(' ')}>
-        <Grid cols={{ base: 1, md: 2 }} gap="md">
+      <section class={['cosy-neighbor-nav', 'cosy-prose-exclude', className].filter(Boolean).join(' ')}>
+        <Grid cols={{ base: 1, md: 2 }} gap="md" notProse>
           {previousDoc ? (
             <NavCard
               doc={previousDoc}
               label={previousLabel}
               ariaPrefix={previousAriaPrefix}
               direction="previous"
+              lang={lang}
               withBackground={withBackground}
             />
           ) : (
@@ -96,6 +98,7 @@ const {
               label={nextLabel}
               ariaPrefix={nextAriaPrefix}
               direction="next"
+              lang={lang}
               withBackground={withBackground}
             />
           ) : (
@@ -108,7 +111,7 @@ const {
 }
 
 <style is:global>
-.cosy-neighbor-nav {
+  .cosy-neighbor-nav {
     margin-top: 3rem;
   }
 

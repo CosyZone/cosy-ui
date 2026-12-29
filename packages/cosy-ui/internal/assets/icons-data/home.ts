@@ -1,5 +1,5 @@
 import type { IconData } from "../iconData";
 
 export const home: IconData = {
-	path: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
+	path: "M3 12 l2 -2 M5 10 l7 -7 l7 7 M5 10 v10 a1 1 0 0 0 1 1 h3 M19 10 l2 2 M19 10 v10 a1 1 0 0 1 -1 1 h-3 M9 21 a1 1 0 0 0 1 -1 v-4 a1 1 0 0 1 1 -1 h2 a1 1 0 0 1 1 1 v4 a1 1 0 0 0 1 1 M9 21 h6",
 };

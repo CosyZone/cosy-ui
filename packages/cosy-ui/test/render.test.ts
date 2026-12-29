@@ -14,7 +14,7 @@ import AstroIcon from "../src/AstroIcon.astro";
 import Heading from "../src/Heading.astro";
 import HeroSection from "../src/HeroSection.astro";
 import MathFormula from "../src/MathFormula.astro";
-import TableOfContents from "../src/TableOfContents.astro";
+import TableOfContentsWithCss from "../src/TableOfContents.astro?container";
 import Text from "../src/Text.astro";
 
 describe("cosy-ui server rendering", () => {
@@ -95,15 +95,15 @@ describe("cosy-ui server rendering", () => {
 		);
 	});
 
-	it("keeps TableOfContents aside classes", async () => {
+	it("renders self-contained TableOfContents aside without Tailwind utilities", async () => {
 		const container = await AstroContainer.create();
-		const html = await container.renderToString(TableOfContents, {
+		const html = await container.renderComponent(TableOfContentsWithCss, {
 			props: { fixed: false },
 		});
-		expect(html).toContain(
-			"cosy:hidden cosy:xl:block cosy:w-64 cosy:pr-3 cosy:shrink-0",
-		);
-		expect(html).toContain("cosy:w-full cosy:max-w-xs");
+		expect(html).toContain('class="site-toc-aside"');
+		expect(html).toContain('class="toc-container toc-scroll-container site-toc-card"');
+		expect(html).toContain('data-fixed="false"');
+		expect(html).toContain(".site-toc-aside");
 	});
 	it("renders DeckCard with badge and accent", async () => {
 		const container = await AstroContainer.create();

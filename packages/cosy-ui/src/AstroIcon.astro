@@ -41,7 +41,7 @@ const {
 const icon = iconData[name];
 const viewBox = icon?.viewBox || '0 0 24 24';
 const iconType = icon?.type || 'stroke';
-const isMultiPath = icon?.multiPath || false;
+
 ---
 
 {
@@ -54,14 +54,7 @@ const isMultiPath = icon?.multiPath || false;
                 viewBox={viewBox}
                 fill={color}
                 class={className}>
-                {isMultiPath ? (
-                    icon.path
-                        .split(/(?=M)/)
-                        .filter((path) => path.trim().length > 0)
-                        .map((path) => <path d={path.trim()} />)
-                ) : (
-                    <path d={icon.path} />
-                )}
+                <path d={icon.path} />
             </svg>
         ) : (
             <svg

@@ -1,5 +1,5 @@
 import type { IconData } from "../iconData";
 
 export const wallet: IconData = {
-	path: "M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z",
+	path: "M17 9 V7 a2 2 0 0 0 -2 -2 H5 a2 2 0 0 0 -2 2 v6 a2 2 0 0 0 2 2 h2 M9 19 h10 a2 2 0 0 0 2 -2 v-6 a2 2 0 0 0 -2 -2 H9 a2 2 0 0 0 -2 2 v6 a2 2 0 0 0 2 2 Z M16 14 a2 2 0 1 1 -4 0 a2 2 0 0 1 4 0 Z",
 };

@@ -7,8 +7,6 @@ import AstroIcon from "./AstroIcon.astro";
 import { siteText } from "../internal/utils/siteText.ts";
 import Badge from "./Badge.astro";
 import Text from "./Text.astro";
-import Flex from "./Flex.astro";
-import Link from "./Link.astro";
 
 interface NeighborNav {
   title: string;
@@ -38,46 +36,51 @@ const hiddenLabel = siteText(lang, 'site.common.hidden');
 const isNext = direction === 'next';
 ---
 
-<Link
+<a
   href={doc.link}
   aria-label={`${ariaPrefix}${doc.title}`}
-  class={`site-nav-card ${withBackground ? 'site-nav-card--ambient' : 'site-nav-card--compact'}${isNext ? ' site-nav-card--next' : ''}`}>
+  class:list={[
+    'site-nav-card',
+    'cosy-prose-exclude',
+    withBackground ? 'site-nav-card--ambient' : 'site-nav-card--compact',
+    isNext && 'site-nav-card--next',
+  ]}>
   {withBackground && <span class="site-nav-card__ambient" aria-hidden="true" />}
   <div class="site-nav-card__content">
-    <Flex align="center" gap="sm" class="site-nav-card__label">
+    <div class="site-nav-card__label">
       {
         isNext ? (
           <>
             {label}
-            <AstroIcon name="arrowRight" class="site-nav-card__icon" />
+            <AstroIcon name="arrowRight" size="1rem" class="site-nav-card__icon" />
           </>
         ) : (
           <>
-            <AstroIcon name="arrowLeft" class="site-nav-card__icon" />
+            <AstroIcon name="arrowLeft" size="1rem" class="site-nav-card__icon" />
             {label}
           </>
         )
       }
-    </Flex>
-    <Flex align="center" gap="sm" class="site-nav-card__title-row">
+    </div>
+    <div class="site-nav-card__title-row">
       <Text as="span" size="lg" weight="semibold">{doc.title}</Text>
       {doc.hidden && import.meta.env.DEV && <Badge size="xs" outline>{hiddenLabel}</Badge>}
-    </Flex>
+    </div>
   </div>
-</Link>
+</a>
 
 <style is:global>
-.site-nav-card { position: relative; display: flex; flex-direction: column; gap: .5rem; overflow: hidden; border: 1px solid var(--color-base-300); color: var(--color-base-content); transition: border-color 180ms ease, background-color 180ms ease; }
-  .site-nav-card:hover { border-color: color-mix(in oklab, var(--color-primary) 50%, var(--color-base-300)); background-color: color-mix(in oklab, var(--color-base-300) 30%, transparent); }
+  a.site-nav-card { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: .5rem; overflow: hidden; border: 1px solid var(--color-base-300); color: var(--color-base-content); text-decoration: none; transition: border-color 180ms ease, background-color 180ms ease; }
+  a.site-nav-card:hover { border-color: color-mix(in oklab, var(--color-primary) 50%, var(--color-base-300)); background-color: color-mix(in oklab, var(--color-base-300) 30%, transparent); color: var(--color-base-content); text-decoration: none; }
   .site-nav-card--ambient { border-radius: 1.5rem; background: linear-gradient(110deg, color-mix(in oklab, var(--color-primary) 10%, transparent), color-mix(in oklab, var(--color-secondary) 10%, transparent)); padding: 1.5rem; box-shadow: inset 0 1px 4px color-mix(in oklab, var(--color-base-300) 40%, transparent); }
   .site-nav-card--ambient.site-nav-card--next { background-image: linear-gradient(-110deg, color-mix(in oklab, var(--color-primary) 10%, transparent), color-mix(in oklab, var(--color-secondary) 10%, transparent)); }
   .site-nav-card--compact { border-radius: 1rem; background: color-mix(in oklab, var(--color-base-200) 60%, transparent); padding: 1.25rem; }
   .site-nav-card__ambient { position: absolute; inset: 0; opacity: .25; pointer-events: none; }
-  .site-nav-card__content { position: relative; z-index: 1; }
-  .site-nav-card__label, .site-nav-card__title-row { color: inherit; }
+  .site-nav-card__content { position: relative; z-index: 1; width: 100%; }
+  .site-nav-card__label, .site-nav-card__title-row { display: flex; align-items: center; justify-content: flex-start; gap: .5rem; color: inherit; }
   .site-nav-card__label { color: color-mix(in oklab, var(--color-base-content) 70%, transparent); font-size: .875rem; }
   .site-nav-card__title-row { margin-top: .25rem; }
-  .site-nav-card__icon { width: 1rem; height: 1rem; }
+  .site-nav-card__icon { width: 1rem; height: 1rem; flex-shrink: 0; }
   .site-nav-card__description { display: -webkit-box; overflow: hidden; margin-top: .5rem; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   @media (min-width: 48rem) {
     .site-nav-card--next { text-align: right; }

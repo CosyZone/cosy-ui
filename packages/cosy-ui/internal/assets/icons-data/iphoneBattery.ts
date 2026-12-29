@@ -1,7 +1,7 @@
 import type { IconData } from "../iconData";
 
 export const iphoneBattery: IconData = {
-	path: "M2 6h10v4H2z M2 4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm10 1a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm4 3a1.5 1.5 0 0 1-1.5 1.5v-3A1.5 1.5 0 0 1 16 8",
+	path: "M2 6 h10 v4 H2 Z M2 4 a2 2 0 0 0 -2 2 v4 a2 2 0 0 0 2 2 h10 a2 2 0 0 0 2 -2 V6 a2 2 0 0 0 -2 -2 Z M12 5 a1 1 0 0 1 1 1 v4 a1 1 0 0 1 -1 1 H2 a1 1 0 0 1 -1 -1 V6 a1 1 0 0 1 1 -1 Z M16 8 a1.5 1.5 0 0 1 -1.5 1.5 v-3 A1.5 1.5 0 0 1 16 8",
 	viewBox: "0 0 16 16",
 	type: "fill",
 	multiPath: true,

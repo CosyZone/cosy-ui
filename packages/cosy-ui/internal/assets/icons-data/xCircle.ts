@@ -1,5 +1,5 @@
 import type { IconData } from "../iconData";
 
 export const xCircle: IconData = {
-	path: "M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z",
+	path: "M10 14 l2 -2 M12 12 l2 -2 M12 12 l-2 -2 M12 12 l2 2 M21 12 a9 9 0 1 1 -18 0 a9 9 0 0 1 18 0 Z",
 };

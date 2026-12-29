@@ -1,5 +1,5 @@
 import type { IconData } from "../iconData";
 
 export const logOut: IconData = {
-	path: "M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4m7 14l5-5-5-5m5 5H9",
+	path: "M9 21 H5 a2 2 0 0 1 -2 -2 V5 a2 2 0 0 1 2 -2 h4 M16 17 l5 -5 l-5 -5 M21 12 H9",
 };

@@ -11,6 +11,8 @@ interface Props {
   isArticle?: boolean;
   showTableOfContents?: boolean;
   layout?: 'column' | 'row';
+  /** 正文容器类名：传入后使用普通 div 承载自定义排版主题（不叠加 cosy-prose 样式）；默认使用 Prose 组件 */
+  proseClass?: string;
   articleBottomViews?: ReadonlyArray<{
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     component: any;
@@ -22,6 +24,7 @@ const {
   isArticle = false,
   showTableOfContents = false,
   layout = 'column',
+  proseClass,
   articleBottomViews = [],
 } = Astro.props as Props;
 ---
@@ -30,9 +33,15 @@ const {
   {
     isArticle ? (
       <article class="site-main-content__article">
-        <Prose>
-          <slot />
-        </Prose>
+        {proseClass ? (
+          <div class={proseClass}>
+            <slot />
+          </div>
+        ) : (
+          <Prose>
+            <slot />
+          </Prose>
+        )}
         {articleBottomViews.map((view) => (
           <view.component lang={lang} />
         ))}
