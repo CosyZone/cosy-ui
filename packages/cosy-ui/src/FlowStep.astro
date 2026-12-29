@@ -41,13 +41,13 @@ const {
 } = Astro.props as Props;
 ---
 
-<article class:list={['kui-flow-step', `kui-flow-step--${tone}`, `kui-flow-step--width-${width}`]}>
-  <Container width="full" centered={false} padding="md" shadow="sm" border="sm" class="kui-flow-step__card">
-    <Flex direction="col" gap="sm" class:list={['kui-flow-step__content', `kui-flow-step__content--${align}`]}>
-      {icon && <Icon icon={icon} size="lg" tone={iconTone} class="kui-flow-step__icon" />}
+<article class:list={['cosy-flow-step', `cosy-flow-step--${tone}`, `cosy-flow-step--width-${width}`]}>
+  <Container width="full" centered={false} padding="md" shadow="sm" border="sm" class="cosy-flow-step__card">
+    <Flex direction="col" gap="sm" class:list={['cosy-flow-step__content', `cosy-flow-step__content--${align}`]}>
+      {icon && <Icon icon={icon} size="lg" tone={iconTone} class="cosy-flow-step__icon" />}
       {eyebrow && <Text size="xs" color="muted">{eyebrow}</Text>}
-      <Text as="h3" size="sm" weight="semibold" class="kui-flow-step__title">{title}</Text>
-      {description && <Text size="xs" color="muted">{description}</Text>}
+      <Text as="h3" size="sm" weight="semibold" class="cosy-flow-step__title">{title}</Text>
+      {description && <Text size="xs" color="muted" class="cosy-flow-step__description">{description}</Text>}
       <slot />
     </Flex>
   </Container>
