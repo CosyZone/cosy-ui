@@ -92,6 +92,7 @@ export { default as Flex } from "./src/Flex.astro";
 export { default as FlowConnector } from "./src/FlowConnector.astro";
 export type { IFlexProps } from "./src/Flex.astro";
 export { default as Footer } from "./src/Footer.astro";
+export { default as FooterBottom } from "./src/FooterBottom.astro";
 export type { IFooterProps, IAboutInfo, IContactInfo, ILegalInfo, IResourcesInfo } from "./src/Footer.astro";
 export { default as Grid } from "./src/Grid.astro";
 export type { IGridProps, GridProps } from "./src/Grid.astro";
