@@ -72,6 +72,7 @@ export type { ContactProps } from "./src/Contact.astro";
 export { default as Container } from "./src/Container.astro";
 export { default as ContentIsland } from "./src/ContentIsland.astro";
 export { default as Cover } from "./src/Cover.astro";
+export { default as CoverBase } from "./src/CoverBase.astro";
 export { default as CtaBanner } from "./src/CtaBanner.astro";
 export { default as DashboardSectionCard } from "./src/DashboardSectionCard.astro";
 export type { IContainerProps } from "./src/Container.astro";
