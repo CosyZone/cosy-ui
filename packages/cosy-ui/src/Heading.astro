@@ -90,6 +90,7 @@ const {
 	padding = "none",
 	underline = false,
 	weight,
+	style = "",
 } = props;
 
 /* daisyui corporate 主题色板 */
@@ -172,7 +173,7 @@ const headingClass = [
 
 /* 背景色内联变量 */
 const bgValue = resolveBackground(background);
-const headingStyle = bgValue ? `--cosy-heading-bg: ${bgValue};` : "";
+const headingStyle = [style, bgValue ? `--cosy-heading-bg: ${bgValue};` : ""].filter(Boolean).join(" ");
 
 /* 渲染 slot 与锚点 */
 const slotHtml = await Astro.slots.render("default");
