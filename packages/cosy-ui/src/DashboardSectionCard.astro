@@ -1,0 +1,120 @@
+---
+/**
+ * @component DashboardSectionCard
+ * @description 仪表盘分区卡片：标题 / 错误 / 网络异常 / 未登录 / 加载多状态容器。
+ */
+import Alert from "./Alert.astro";
+import Flex from "./Flex.astro";
+import Icon from "./Icon.astro";
+import NetworkErrorCard from "./NetworkErrorCard.astro";
+import Text from "./Text.astro";
+import UnauthorizedPrompt from "./UnauthorizedPrompt.astro";
+
+interface RequestDetail {
+  method?: string;
+  url?: string;
+  status?: number | string;
+  statusText?: string;
+  requestId?: string;
+  durationMs?: number;
+  timestamp?: string;
+  errorMessage?: string;
+  payloadPreview?: string;
+  requestHeaders?: string;
+  responseHeaders?: string;
+  responseBodyPreview?: string;
+}
+
+interface Props {
+  loading?: boolean;
+  error?: string | null;
+  errorTitle?: string;
+  showNetworkError?: boolean;
+  networkErrorTitle?: string;
+  networkErrorMessage?: string;
+  requestDetail?: RequestDetail | null;
+  showUnauthorized?: boolean;
+  lang?: string;
+  title?: string;
+  icon?: any;
+  class?: string;
+}
+
+const {
+  loading = false,
+  error = null,
+  errorTitle = 'Error',
+  showNetworkError = false,
+  networkErrorTitle,
+  networkErrorMessage,
+  requestDetail = null,
+  showUnauthorized = false,
+  lang = 'zh-cn',
+  title,
+  icon,
+  class: className = '',
+} = Astro.props as Props;
+
+const isChinese = String(lang).startsWith('zh');
+const fallbackNetworkTitle = isChinese ? '网络异常' : 'Network Error';
+const fallbackNetworkMessage = isChinese
+  ? '请求失败，请稍后重试'
+  : 'Request failed, please try again later';
+---
+
+<div class={`cosy-dashboard-section-card ${className}`.trim()}>
+  <div class="cosy-dashboard-section-card__body">
+    {Astro.slots.has('header') ? (
+      <slot name="header" />
+    ) : title ? (
+      <Flex align="center" gap="sm">
+        {icon && <Icon icon={icon} size="md" tone="primary" />}
+        <Text as="h3" size="lg" weight="semibold">{title}</Text>
+      </Flex>
+    ) : null}
+
+    {showUnauthorized ? (
+      <UnauthorizedPrompt lang={lang} showBorder={false} showShadow={false} />
+    ) : showNetworkError && requestDetail ? (
+      <NetworkErrorCard
+        showBorder={false}
+        showShadow={false}
+        title={networkErrorTitle ?? fallbackNetworkTitle}
+        message={networkErrorMessage ?? fallbackNetworkMessage}
+        detail={requestDetail}
+      />
+    ) : error ? (
+      Astro.slots.has('error') ? (
+        <slot name="error" />
+      ) : (
+        <Alert type="error" title={errorTitle}>
+          <Text as="p" size="sm">{error}</Text>
+        </Alert>
+      )
+    ) : loading ? (
+      <Flex direction="column" gap="sm">
+        <slot name="skeleton" />
+      </Flex>
+    ) : (
+      <slot />
+    )}
+  </div>
+</div>
+
+<style is:global>
+  .cosy-dashboard-section-card {
+    overflow: hidden;
+    border-radius: var(--cosy-radius-xl);
+    background: var(--color-base-100);
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  }
+  .cosy-dashboard-section-card__body {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    /* 迁移前是 .card-body 的 gap:0.5rem 与 space-y-4 的 1rem 外边距叠加，
+       实际子元素间距为 1.5rem，这里保持一致。 */
+    gap: calc(0.5rem + 1rem);
+    padding: 1.25rem;
+  }
+</style>

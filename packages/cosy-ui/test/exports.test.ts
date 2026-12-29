@@ -119,6 +119,13 @@ describe("cosy-ui public exports", () => {
 			"AppMainContent",
 			"HeroSection",
 			"SearchDialog",
+			"HeadingWithIconH2",
+			"HeadingWithIconH3",
+			"HeadingWithIconH4",
+			"ChapterList",
+			"MediaCard",
+			"NetworkErrorCard",
+			"DashboardSectionCard",
 		];
 		for (const name of components) {
 			expect(Cosy, `missing export: ${name}`).toHaveProperty(name);

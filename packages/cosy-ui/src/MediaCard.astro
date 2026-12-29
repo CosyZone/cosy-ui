@@ -1,0 +1,111 @@
+---
+/**
+ * @component MediaCard
+ * @description 媒体卡片：图标 / 封面两种形态 + 角标 + 标题描述。
+ */
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import Heading from "./Heading.astro";
+import Text from "./Text.astro";
+import MediaCardBadge from "./MediaCardBadge.astro";
+import type { MediaCardBadge as BadgeType } from "./MediaCardBadge.astro";
+import Shell from "./Shell.astro";
+import Grid from "./Grid.astro";
+import Cover from "./Cover.astro";
+
+interface Props {
+  as?: 'a' | 'div';
+  href?: string;
+  title: string;
+  description?: string;
+  icon?: AstroComponentFactory;
+  cover?: AstroComponentFactory;
+  badges?: BadgeType[];
+  interactive?: boolean;
+  dimmed?: boolean;
+  /** 封面/图标已含标题时设为 false，隐藏标题文字 */
+  showTitle?: boolean;
+  class?: string;
+  style?: string;
+  [attribute: string]: unknown;
+}
+
+const {
+  as = 'a',
+  href,
+  title,
+  description,
+  icon,
+  cover,
+  badges = [],
+  interactive = true,
+  dimmed = false,
+  showTitle = true,
+  class: className = '',
+  style,
+  ...rest
+} = Astro.props as Props;
+
+const hasIcon = Boolean(icon);
+const hasCover = Boolean(cover);
+---
+
+<div
+  class:list={[
+    'cosy-media-card',
+    dimmed && 'cosy-media-card--dimmed',
+    className,
+  ]}
+  {...rest}
+  style={style}>
+  <MediaCardBadge {badges} />
+  <Shell as={as} {href} {interactive}>
+    {
+      hasCover ? (
+        <Cover cover={cover as AstroComponentFactory} {title} {description} {showTitle} />
+      ) : hasIcon ? (
+        <Grid icon={icon as AstroComponentFactory} {title} {description} {showTitle} />
+      ) : (
+        <div>
+          <Heading
+            level={3}
+            weight="semibold"
+            class="cosy-media-card__title">
+            {title}
+          </Heading>
+          {description && (
+            <Text as="p" size="sm" color="muted" class="cosy-media-card__description">
+              {description}
+            </Text>
+          )}
+        </div>
+      )
+    }
+  </Shell>
+</div>
+
+<style is:global>
+  .cosy-media-card {
+    position: relative;
+    height: 100%;
+  }
+
+  .cosy-media-card--dimmed {
+    opacity: 0.75;
+  }
+
+  /*
+   * 标题与描述由 Heading / Text 渲染，它们的根元素不带本组件的作用域属性，
+   * 因此用 :global() 按类名命中。
+   */
+  .cosy-media-card .cosy-media-card__title {
+    margin-bottom: 0.375rem;
+  }
+
+  .cosy-media-card .cosy-media-card__description {
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>
