@@ -40,3 +40,6 @@ export * from "./textWeights";
 // 主题相关
 export * from "./themes";
 export * from "./width";
+export * from "./breadcrumb";
+export * from "./hero";
+export * from "./navigation";
