@@ -1,0 +1,59 @@
+---
+/**
+ * @component Progress
+ * @description 进度条。
+ */
+interface Props {
+  value: number;
+  max?: number;
+  tone?:
+    | 'primary'
+    | 'secondary'
+    | 'accent'
+    | 'info'
+    | 'success'
+    | 'warning'
+    | 'error';
+  size?: 'sm' | 'md' | 'lg';
+  label: string;
+  class?: string;
+  [attribute: string]: unknown;
+}
+
+const {
+  value,
+  max = 100,
+  tone = 'primary',
+  size = 'md',
+  label,
+  class: className = '',
+  ...attributes
+} = Astro.props as Props & Record<string, unknown>;
+const safeMax = Math.max(1, max);
+const safeValue = Math.min(Math.max(0, value), safeMax);
+const toneClass = {
+  primary: 'cosy-progress--primary',
+  secondary: 'cosy-progress--secondary',
+  accent: 'cosy-progress--accent',
+  info: 'cosy-progress--info',
+  success: 'cosy-progress--success',
+  warning: 'cosy-progress--warning',
+  error: 'cosy-progress--error',
+} as const;
+---
+
+<progress
+  class:list={['cosy-progress', toneClass[tone], `cosy-progress--${size}`, className]}
+  value={safeValue}
+  max={safeMax}
+  aria-label={label}
+  {...attributes}></progress>
+
+<style is:global>
+  /* 迁移前 DaisyUI 的 .progress 圆角是 var(--radius-box)，
+     但组件自身的 scoped 样式把它覆盖成 9999px，这里保持原样。 */
+  .cosy-progress { border-radius: 9999px; }
+  .cosy-progress--sm { height: 0.625rem; }
+  .cosy-progress--md { height: 0.75rem; }
+  .cosy-progress--lg { height: 1rem; }
+</style>

@@ -1,0 +1,42 @@
+---
+/**
+ * @component DescriptionList
+ * @description 描述列表（键值对列表）。
+ */
+interface Props {
+  size?: 'sm' | 'md';
+  tone?: 'default' | 'muted';
+  gap?: 'compact' | 'comfortable';
+  marginTop?: 'none' | 'compact' | 'normal';
+}
+
+const {
+  size = 'md',
+  tone = 'default',
+  gap = 'comfortable',
+  marginTop = 'none',
+} = Astro.props as Props;
+
+const sizeClass = { sm: 'cosy-text--sm cosy-text--comfortable', md: '' } as const;
+const toneClass = { default: '', muted: 'cosy-text--faint' } as const;
+const gapClass = {
+  compact: 'cosy-descriptions--gap-compact',
+  comfortable: 'cosy-descriptions--gap-comfortable',
+} as const;
+const marginTopClass = {
+  none: '',
+  compact: 'cosy-descriptions--margin-compact',
+  normal: 'cosy-descriptions--margin-normal',
+} as const;
+---
+
+<dl
+  class:list={[
+    'cosy-grid',
+    sizeClass[size],
+    toneClass[tone],
+    gapClass[gap],
+    marginTopClass[marginTop],
+  ]}>
+  <slot />
+</dl>

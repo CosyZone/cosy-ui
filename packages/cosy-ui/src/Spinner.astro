@@ -1,0 +1,27 @@
+---
+/**
+ * @component Spinner
+ * @description 加载中的旋转指示器。
+ */
+interface Props {
+  size?: 'sm' | 'md' | 'lg';
+  tone?: 'primary' | 'muted';
+}
+
+const { size = 'md', tone = 'primary' } = Astro.props as Props;
+---
+
+<span
+  aria-hidden="true"
+  class:list={['cosy-spinner', `cosy-spinner--${size}`, `cosy-spinner--${tone}`]}
+></span>
+
+<style is:global>
+  .cosy-spinner { display: inline-block; flex: 0 0 auto; border: .2em solid color-mix(in oklab, currentColor 22%, transparent); border-top-color: currentColor; border-radius: 50%; animation: cosy-spinner-rotate .8s linear infinite; }
+  .cosy-spinner--sm { width: 1rem; height: 1rem; }
+  .cosy-spinner--md { width: 1.5rem; height: 1.5rem; }
+  .cosy-spinner--lg { width: 2rem; height: 2rem; }
+  .cosy-spinner--primary { color: var(--color-primary); }
+  .cosy-spinner--muted { color: color-mix(in oklab, var(--color-base-content) 55%, transparent); }
+  @keyframes cosy-spinner-rotate { to { transform: rotate(360deg); } }
+</style>

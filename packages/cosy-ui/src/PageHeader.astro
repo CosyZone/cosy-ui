@@ -1,0 +1,93 @@
+---
+/**
+ * @component PageHeader
+ * @description 页面标题区（标题 + 描述 + 操作区）。
+ */
+interface Props {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  class?: string;
+  [attribute: string]: unknown;
+}
+
+const {
+  eyebrow,
+  title,
+  description,
+  class: className = '',
+  ...attributes
+} = Astro.props as Props;
+const hasActions = Astro.slots.has('actions');
+---
+
+<header class:list={['cosy-page-header', className]} {...attributes}>
+  <div class="cosy-page-header__copy">
+    {eyebrow && <p class="cosy-page-header__eyebrow">{eyebrow}</p>}
+    <h1 class="cosy-page-header__title">{title}</h1>
+    {description && <p class="cosy-page-header__description">{description}</p>}
+  </div>
+  {hasActions && (
+    <div class="cosy-page-header__actions">
+      <slot name="actions" />
+    </div>
+  )}
+</header>
+
+<style is:global>
+  .cosy-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .cosy-page-header__copy {
+    min-width: 0;
+    max-width: 46rem;
+  }
+
+  .cosy-page-header__eyebrow {
+    margin: 0 0 0.4rem;
+    color: var(--color-primary-ink, var(--color-primary));
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .cosy-page-header__title {
+    margin: 0;
+    color: var(--color-base-content);
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+
+  .cosy-page-header__description {
+    margin: 0.5rem 0 0;
+    color: color-mix(in oklab, var(--color-base-content) 62%, transparent);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+
+  .cosy-page-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 40rem) {
+    .cosy-page-header {
+      margin-bottom: 1.25rem;
+    }
+
+    .cosy-page-header__actions {
+      width: 100%;
+    }
+  }
+</style>

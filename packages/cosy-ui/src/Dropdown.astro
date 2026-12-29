@@ -1,0 +1,109 @@
+---
+/**
+ * @component Dropdown
+ * @description 下拉菜单容器（trigger + menu 插槽）。
+ */
+interface Props {
+  id: string;
+  menuId?: string;
+  align?: 'start' | 'end';
+  menuClass?: string;
+  label?: string;
+  class?: string;
+}
+
+const {
+  id,
+  menuId = `${id}-menu`,
+  align = 'end',
+  menuClass = '',
+  label,
+  class: className = '',
+} = Astro.props as Props;
+---
+
+<div id={`${id}-root`} class:list={['cosy-dropdown', className]} data-cosy-dropdown-root data-open="false">
+  <slot name="trigger" />
+  <div
+    id={menuId}
+    class:list={['cosy-dropdown__menu', `cosy-dropdown__menu--${align}`, menuClass]}
+    data-cosy-dropdown-menu
+    role="menu"
+    aria-hidden="true"
+    aria-label={label}
+    hidden
+  >
+    <slot />
+  </div>
+</div>
+
+<script>
+  const closeDropdown = (root: HTMLElement, restoreFocus = false) => {
+    const trigger = root.querySelector<HTMLElement>('[data-cosy-dropdown-trigger]');
+    const menu = root.querySelector<HTMLElement>('[data-cosy-dropdown-menu]');
+    root.dataset.open = 'false';
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    if (menu) {
+      menu.hidden = true;
+      menu.setAttribute('aria-hidden', 'true');
+    }
+    if (restoreFocus) trigger?.focus();
+  };
+
+  const setDropdownOpen = (root: HTMLElement, isOpen: boolean) => {
+    const trigger = root.querySelector<HTMLElement>('[data-cosy-dropdown-trigger]');
+    const menu = root.querySelector<HTMLElement>('[data-cosy-dropdown-menu]');
+    root.dataset.open = String(isOpen);
+    if (trigger) trigger.setAttribute('aria-expanded', String(isOpen));
+    if (menu) {
+      menu.hidden = !isOpen;
+      menu.setAttribute('aria-hidden', String(!isOpen));
+    }
+  };
+
+  if (!(window as Window & { __COSY_DROPDOWN_BOUND__?: boolean }).__COSY_DROPDOWN_BOUND__) {
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const trigger = target.closest<HTMLElement>('[data-cosy-dropdown-trigger]');
+      if (trigger) {
+        const currentRoot = trigger.closest<HTMLElement>('[data-cosy-dropdown-root]');
+        if (!currentRoot) return;
+        const nextOpen = currentRoot.dataset.open !== 'true';
+        document.querySelectorAll<HTMLElement>('[data-cosy-dropdown-root][data-open="true"]').forEach((root) => closeDropdown(root));
+        setDropdownOpen(currentRoot, nextOpen);
+        return;
+      }
+
+      const item = target.closest('[data-cosy-dropdown-close]');
+      if (item) {
+        const root = item.closest<HTMLElement>('[data-cosy-dropdown-root]');
+        if (root) closeDropdown(root);
+      }
+    });
+
+    document.addEventListener('pointerdown', (event) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      document.querySelectorAll<HTMLElement>('[data-cosy-dropdown-root][data-open="true"]').forEach((root) => {
+        if (!root.contains(target)) closeDropdown(root);
+      });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      document.querySelectorAll<HTMLElement>('[data-cosy-dropdown-root][data-open="true"]').forEach((root) => closeDropdown(root, true));
+    });
+
+    (window as Window & { __COSY_DROPDOWN_BOUND__?: boolean }).__COSY_DROPDOWN_BOUND__ = true;
+  }
+</script>
+
+<style is:global>
+  .cosy-dropdown { position: relative; display: inline-flex; }
+  .cosy-dropdown__menu { position: absolute; z-index: 30; top: calc(100% + .5rem); display: flex; min-width: 11rem; max-width: min(20rem, calc(100vw - 2rem)); flex-direction: column; gap: .125rem; overflow: hidden; border: 1px solid var(--color-base-300); border-radius: 1rem; background: var(--color-base-100); padding: .5rem; box-shadow: 0 12px 28px rgb(0 0 0 / .16); }
+  .cosy-dropdown__menu[hidden] { display: none; }
+  .cosy-dropdown__menu--start { left: 0; }
+  .cosy-dropdown__menu--end { right: 0; }
+</style>

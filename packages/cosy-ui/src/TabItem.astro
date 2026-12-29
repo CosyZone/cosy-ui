@@ -1,0 +1,15 @@
+---
+/**
+ * @component TabItem
+ * @description 标签页单项。
+ */
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props as Props;
+---
+
+<div class="cosy-tab-panel cosy-tab-panel--hidden" data-tab-content data-tab-label={label} aria-hidden="true">
+  <slot />
+</div>

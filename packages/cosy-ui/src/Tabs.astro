@@ -1,0 +1,98 @@
+---
+/**
+ * @component Tabs
+ * @description 标签页容器。
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string;
+}
+
+const { class: className, ...attrs } = Astro.props as Props;
+---
+
+<div class:list={['cosy-tabs-container', className]} data-ui-tabs {...attrs}>
+  <div class="cosy-tabs cosy-tabs--box" role="tablist" data-tabs-header>
+    <!-- Tab buttons are generated from the TabItem labels. -->
+  </div>
+  <div class="cosy-tabs--box">
+    <slot />
+  </div>
+</div>
+
+<style is:global>
+  .cosy-tabs-container {
+    width: 100%;
+  }
+</style>
+
+<script>
+  let tabsInstanceCounter = 0;
+
+  function initTabs() {
+    document.querySelectorAll<HTMLElement>('[data-ui-tabs]').forEach((container) => {
+      if (container.dataset.tabsInitialized === 'true') return;
+
+      const contents = Array.from(
+        container.querySelectorAll<HTMLElement>('[data-tab-content]'),
+      );
+      const header = container.querySelector<HTMLElement>('[data-tabs-header]');
+
+      if (!header || contents.length === 0) return;
+
+      const buttons: HTMLButtonElement[] = [];
+      const instanceId = `ui-tabs-${tabsInstanceCounter++}`;
+
+      const selectTab = (label: string) => {
+        buttons.forEach((button) => {
+          const selected = button.dataset.tabLabel === label;
+          button.classList.toggle('cosy-tab--active', selected);
+          button.setAttribute('aria-selected', String(selected));
+        });
+
+        contents.forEach((content) => {
+          const selected = content.dataset.tabLabel === label;
+          content.classList.toggle('cosy-tab-panel--hidden', !selected);
+          content.setAttribute('aria-hidden', String(!selected));
+        });
+
+        container.dispatchEvent(
+          new CustomEvent('tab-change', {
+            detail: { label },
+            bubbles: true,
+          }),
+        );
+      };
+
+      contents.forEach((content, index) => {
+        const label = content.dataset.tabLabel ?? '';
+        const button = document.createElement('button');
+        const panelId = `${instanceId}-panel-${index}`;
+
+        button.type = 'button';
+        button.role = 'tab';
+        button.className = 'cosy-tab cosy-link--plain';
+        button.dataset.tabButton = '';
+        button.dataset.tabLabel = label;
+        button.setAttribute('aria-controls', panelId);
+        content.id = content.id || panelId;
+        content.setAttribute('role', 'tabpanel');
+        button.addEventListener('click', () => selectTab(label));
+        header.append(button);
+        buttons.push(button);
+      });
+
+      container.dataset.tabsInitialized = 'true';
+      selectTab(contents[0].dataset.tabLabel ?? '');
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTabs, { once: true });
+  } else {
+    initTabs();
+  }
+
+  document.addEventListener('astro:page-load', initTabs);
+</script>

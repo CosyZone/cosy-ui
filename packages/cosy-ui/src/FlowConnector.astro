@@ -1,0 +1,29 @@
+---
+/**
+ * @component FlowConnector
+ * @description 流程步骤之间的连接线。
+ */
+interface Props {
+  size?: 'sm' | 'md';
+  tone?: 'muted' | 'success' | 'error';
+}
+
+const { size = 'sm', tone = 'muted' } = Astro.props as Props;
+---
+
+<div class:list={['cosy-flow-connector', `cosy-flow-connector--${size}`, `cosy-flow-connector--${tone}`]} aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M12 5v14M5 12l7 7 7-7" />
+  </svg>
+</div>
+
+<style is:global>
+  .cosy-flow-connector { display: grid; place-items: center; opacity: 0.55; }
+  .cosy-flow-connector--sm { width: 2rem; height: 2rem; }
+  .cosy-flow-connector--md { width: 2.5rem; height: 2.5rem; }
+  .cosy-flow-connector--sm svg { width: 1.5rem; height: 1.5rem; }
+  .cosy-flow-connector--md svg { width: 1.75rem; height: 1.75rem; }
+  .cosy-flow-connector--muted { color: var(--color-base-content); }
+  .cosy-flow-connector--success { color: var(--color-success); }
+  .cosy-flow-connector--error { color: var(--color-error); }
+</style>

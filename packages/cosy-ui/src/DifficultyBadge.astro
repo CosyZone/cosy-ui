@@ -1,0 +1,36 @@
+---
+/**
+ * @component DifficultyBadge
+ * @description 难度徽章（入门 / 进阶 / 挑战等）。
+ */
+interface Props {
+  level: 'easy' | 'medium' | 'hard';
+}
+
+const { level } = Astro.props as Props;
+
+const config = {
+  easy: {
+    text: '简单',
+    class: 'bg-success/20 text-success border-success/30',
+    icon: '🟢',
+  },
+  medium: {
+    text: '中等',
+    class: 'bg-warning/20 text-warning border-warning/30',
+    icon: '🟡',
+  },
+  hard: {
+    text: '困难',
+    class: 'bg-error/20 text-error border-error/30',
+    icon: '🔴',
+  },
+} as const;
+
+const { text, class: badgeClass, icon } = config[level];
+---
+
+<span class={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border ${badgeClass}`}>
+  <span>{icon}</span>
+  <span>{text}</span>
+</span>

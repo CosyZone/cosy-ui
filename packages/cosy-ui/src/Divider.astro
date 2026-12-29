@@ -1,0 +1,26 @@
+---
+/**
+ * @component Divider
+ * @description 分隔线，支持 tone 与 spacing。
+ */
+interface Props {
+  tone?: 'default' | 'muted';
+  spacing?: 'compact' | 'normal' | 'spacious';
+}
+
+const { tone = 'muted', spacing = 'normal' } = Astro.props as Props;
+
+// 上下外边距用 --cosy-divider-margin 传入，避免与全局 .cosy-divider 的
+// margin 简写互相覆盖（迁移前是 my-2 / my-4 / my-6 三个工具类）。
+const spacingMargin = {
+  compact: '0.5rem 0',
+  normal: '1rem 0',
+  spacious: '1.5rem 0',
+} as const;
+---
+
+<div
+  class:list={['cosy-divider', tone === 'muted' && 'cosy-divider--muted']}
+  style={`--cosy-divider-margin: ${spacingMargin[spacing]}`}>
+  <slot />
+</div>

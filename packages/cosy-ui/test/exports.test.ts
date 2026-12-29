@@ -42,6 +42,21 @@ describe("cosy-ui public exports", () => {
 			"NavSection",
 			"Sidebar",
 			"Text",
+			"AmbientSurface",
+			"ContentIsland",
+			"DescriptionList",
+			"DifficultyBadge",
+			"Divider",
+			"Dropdown",
+			"DropdownItem",
+			"FlowConnector",
+			"List",
+			"PageHeader",
+			"Progress",
+			"Spinner",
+			"StatusIndicator",
+			"TabItem",
+			"Tabs",
 		];
 		for (const name of components) {
 			expect(Cosy, `missing export: ${name}`).toHaveProperty(name);

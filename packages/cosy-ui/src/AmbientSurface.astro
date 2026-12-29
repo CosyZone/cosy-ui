@@ -1,0 +1,32 @@
+---
+/**
+ * @component AmbientSurface
+ * @description 环境光背景容器。
+ */
+interface Props {
+  variant?: 'primary-secondary' | 'secondary-primary';
+  minHeight?: 'none' | 'screen';
+  contentClass?: string;
+  class?: string;
+}
+
+const {
+  variant = 'primary-secondary',
+  minHeight = 'none',
+  contentClass = '',
+  class: className = '',
+} = Astro.props as Props;
+---
+
+<div class:list={['cosy-ambient-surface', `cosy-ambient-surface--${variant}`, minHeight === 'screen' && 'cosy-ambient-surface--screen', className]}>
+  <div class:list={['cosy-ambient-surface__content', contentClass]}>
+    <slot />
+  </div>
+</div>
+
+<style is:global>
+  .cosy-ambient-surface { --cosy-ambient-a: color-mix(in oklab, var(--color-primary) 10%, transparent); --cosy-ambient-b: color-mix(in oklab, var(--color-secondary) 10%, transparent); position: relative; overflow: hidden; background: linear-gradient(135deg, var(--cosy-ambient-a), var(--color-base-100), var(--cosy-ambient-b)); }
+  .cosy-ambient-surface--secondary-primary { --cosy-ambient-a: color-mix(in oklab, var(--color-secondary) 10%, transparent); --cosy-ambient-b: color-mix(in oklab, var(--color-primary) 10%, transparent); }
+  .cosy-ambient-surface--screen { min-height: 100vh; }
+  .cosy-ambient-surface__content { position: relative; z-index: 1; width: 100%; margin-inline: auto; }
+</style>

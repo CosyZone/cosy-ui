@@ -1,0 +1,67 @@
+---
+/**
+ * @component List
+ * @description 列表容器。
+ */
+interface Props {
+  ordered?: boolean;
+  compact?: boolean;
+  tone?: 'default' | 'muted';
+  markers?: 'default' | 'none';
+  indent?: 'none' | 'compact' | 'default';
+  size?: 'xs' | 'sm' | 'md';
+  leading?: 'normal' | 'relaxed' | 'comfortable';
+  marginTop?: 'none' | 'compact' | 'normal' | 'comfortable';
+  class?: string;
+}
+
+const {
+  ordered = false,
+  compact = false,
+  tone = 'default',
+  markers = 'default',
+  indent = 'default',
+  size = 'md',
+  leading = 'normal',
+  marginTop = 'none',
+  class: className = '',
+} = Astro.props as Props;
+const Tag = ordered ? 'ol' : 'ul';
+const markerClass =
+  markers === 'none'
+    ? 'cosy-list--marker-none'
+    : ordered
+      ? 'cosy-list--marker-decimal'
+      : 'cosy-list--marker-disc';
+const indentClass = {
+  none: 'cosy-list--indent-none',
+  compact: 'cosy-list--indent-compact',
+  default: 'cosy-list--indent-normal',
+} as const;
+const sizeClass = { xs: 'cosy-text--xs', sm: 'cosy-text--sm', md: '' } as const;
+const leadingClass = {
+  normal: '',
+  relaxed: 'cosy-text--relaxed',
+  comfortable: 'cosy-text--comfortable',
+} as const;
+const marginTopClass = {
+  none: '',
+  compact: 'cosy-list--margin-compact',
+  normal: 'cosy-list--margin-normal',
+  comfortable: 'cosy-list--margin-comfortable',
+} as const;
+---
+
+<Tag
+  class:list={[
+    markerClass,
+    indentClass[indent],
+    compact && 'cosy-list--spaced',
+    sizeClass[size],
+    leadingClass[leading],
+    marginTopClass[marginTop],
+    tone === 'muted' && 'cosy-text--faint',
+    className,
+  ]}>
+  <slot />
+</Tag>

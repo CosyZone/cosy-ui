@@ -1,0 +1,76 @@
+---
+/**
+ * @component StatusIndicator
+ * @description 带色点的状态指示器。
+ */
+interface Props {
+  tone?: 'success' | 'warning' | 'error' | 'info';
+  pulse?: boolean;
+  size?: 'sm' | 'md';
+}
+
+const { tone = 'success', pulse = false, size = 'sm' } = Astro.props as Props;
+const toneClass = {
+  success: 'cosy-status-indicator__dot--success',
+  warning: 'cosy-status-indicator__dot--warning',
+  error: 'cosy-status-indicator__dot--error',
+  info: 'cosy-status-indicator__dot--info',
+} as const;
+const sizeClass = {
+  sm: 'cosy-status-indicator__dot--sm',
+  md: 'cosy-status-indicator__dot--md',
+} as const;
+---
+
+<span class="cosy-status-indicator">
+  <span aria-hidden="true" class:list={['cosy-status-indicator__dot', toneClass[tone], sizeClass[size], pulse && 'cosy-status-indicator__dot--pulse']} />
+  <slot />
+</span>
+
+<style is:global>
+  .cosy-status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+  }
+
+  .cosy-status-indicator__dot {
+    border-radius: 2147483647px;
+  }
+
+  .cosy-status-indicator__dot--success {
+    background-color: var(--color-success);
+  }
+
+  .cosy-status-indicator__dot--warning {
+    background-color: var(--color-warning);
+  }
+
+  .cosy-status-indicator__dot--error {
+    background-color: var(--color-error);
+  }
+
+  .cosy-status-indicator__dot--info {
+    background-color: var(--color-info);
+  }
+
+  .cosy-status-indicator__dot--sm {
+    width: calc(.25rem * 2);
+    height: calc(.25rem * 2);
+  }
+
+  .cosy-status-indicator__dot--md {
+    width: calc(.25rem * 3);
+    height: calc(.25rem * 3);
+  }
+
+  .cosy-status-indicator__dot--pulse {
+    animation: cosy-status-pulse 2s cubic-bezier(.4, 0, .6, 1) infinite;
+  }
+
+  @keyframes cosy-status-pulse {
+    50% {
+      opacity: .5;
+    }
+  }
+</style>
