@@ -1,0 +1,95 @@
+---
+/**
+ * @component CategoryNav
+ * @description 分类导航：分类列表 + 数量，可按当前分类高亮。
+ */
+import Container from "./Container.astro";
+import { siteText } from "../internal/utils/siteText.ts";
+
+import Heading from "./Heading.astro";
+import Text from "./Text.astro";
+import Flex from "./Flex.astro";
+import Link from "./Link.astro";
+
+interface CategoryItem {
+  id: string;
+  name: string;
+  count: number;
+}
+
+interface Props {
+  categories: CategoryItem[];
+  currentCategory?: string;
+  lang?: string;
+  baseUrl?: string;
+  title?: string;
+}
+
+const {
+  categories,
+  currentCategory = '',
+  lang = 'zh-cn',
+  baseUrl = '',
+  title,
+} = Astro.props;
+
+// 默认标题
+const defaultTitle = siteText(lang, 'site.common.categories');
+const navTitle = title ?? defaultTitle;
+
+// 构建分类链接
+const getCategoryUrl = (categoryId: string): string => {
+  if (!categoryId) return baseUrl;
+  return `${baseUrl}?category=${encodeURIComponent(categoryId)}`;
+};
+---
+
+<Container width="full" centered={false} padding="md" rounded="lg" shadow="sm" border="sm" class="category-nav">
+  <Heading level={3} weight="semibold" class="category-title">
+    {navTitle}
+  </Heading>
+
+  <Flex class="category-list">
+    {
+      categories.map((category) => (
+        <Link
+          href={getCategoryUrl(category.id)}
+          data-category-id={category.id}
+          noUnderline
+          class={`category-item ${
+            currentCategory === category.id ? 'is-active' : ''
+          }`}>
+          <span class="category-name">{category.name}</span>
+          <Text as="span" size="xs" class="category-count">
+            {category.count}
+          </Text>
+        </Link>
+      ))
+    }
+  </Flex>
+</Container>
+
+<style is:global>
+.category-nav { background: var(--color-base-100); transition: box-shadow 300ms ease; }
+  /* 与课程卡片保持一致的 hover 效果：整个分类容器阴影浮起 */
+  .category-nav:hover { box-shadow: 0 8px 18px color-mix(in oklab, var(--color-base-content) 14%, transparent); }
+  .category-title { margin: 0 0 1rem; border-bottom: 1px solid var(--color-base-200); padding-bottom: .5rem; }
+  .category-list { flex-wrap: nowrap; gap: .5rem; overflow-x: auto; padding-bottom: .5rem; }
+  .category-item { display: flex; min-width: max-content; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: .75rem; border-radius: .375rem; padding: .5rem .75rem; color: var(--color-base-content); font-size: .875rem; white-space: nowrap; transition: background-color 200ms ease, color 200ms ease; }
+  /* 分类项 hover 仅做底色/文字高亮，不加阴影（容器卡片已有 hover 效果） */
+  .category-item:hover { background: var(--color-base-200); color: var(--color-primary); }
+  .category-name { flex: 1 1 auto; }
+  .category-count { min-width: 1.5rem; border-radius: 999px; padding: .125rem .5rem; text-align: center; }
+  /* 选中态仅用背景色区分，不加边框/字重/颜色等额外效果 */
+  .category-item.is-active {
+    background-color: color-mix(
+      in oklab,
+      var(--color-primary) 10%,
+      transparent
+    );
+  }
+
+  @media (min-width: 64rem) {
+    .category-list { flex-direction: column; gap: .25rem; overflow: visible; padding-bottom: 0; }
+  }
+</style>

@@ -1,0 +1,411 @@
+---
+/**
+ * @component StickyBreadcrumb
+ * @description 粘性顶部面包屑：滚动时固定在页头下方，可带右侧操作区。
+ */
+import AstroIcon from "./AstroIcon.astro";
+import { siteText } from "../internal/utils/siteText.ts";
+
+import type { BreadcrumbCrumb } from "../internal/common/breadcrumb.ts";
+
+interface Props {
+  lang: string;
+  crumbs: readonly BreadcrumbCrumb[];
+  actions?: readonly { component: any }[];
+}
+
+const { lang, crumbs, actions = [] } = Astro.props as Props;
+const showBreadcrumb = crumbs.length > 2 || actions.length > 0;
+const ariaLabel = siteText(lang, 'site.breadcrumb.label');
+---
+
+{
+  showBreadcrumb && (
+    <div class="site-sticky-crumbs" data-app-chrome>
+      <div class="site-sticky-crumbs__inner">
+        <nav class="site-sticky-crumbs__nav" aria-label={ariaLabel}>
+          {crumbs.map((crumb, index) => {
+            const isLast = index === crumbs.length - 1;
+            const siblings = isLast ? crumb.siblings : undefined;
+            const hasSiblingMenu = Boolean(siblings && siblings.length > 1);
+            return (
+              <>
+                {hasSiblingMenu ? (
+                  <details class="site-sticky-crumbs__dropdown">
+                    <summary class="site-sticky-crumbs__current site-sticky-crumbs__summary">
+                      <span>{crumb.label}</span>
+                      <AstroIcon name="chevronDown" class="site-sticky-crumbs__caret" />
+                    </summary>
+                    <ul class="site-sticky-crumbs__menu">
+                      {siblings?.map((sibling) =>
+                        sibling.href ? (
+                          <li>
+                            <a href={sibling.href} class="site-sticky-crumbs__menu-link">{sibling.label}</a>
+                          </li>
+                        ) : (
+                          <li>
+                            <span class="site-sticky-crumbs__menu-current" aria-current="page">{sibling.label}</span>
+                          </li>
+                        ),
+                      )}
+                    </ul>
+                  </details>
+                ) : crumb.href && !isLast ? (
+                  <a class="site-sticky-crumbs__link" href={crumb.href}>
+                    {crumb.label}
+                  </a>
+                ) : (
+                  <span
+                    class={
+                      isLast
+                        ? 'site-sticky-crumbs__current'
+                        : 'site-sticky-crumbs__static'
+                    }
+                    aria-current={isLast ? 'page' : undefined}
+                  >
+                    {crumb.label}
+                  </span>
+                )}
+                {!isLast && (
+                  <span class="site-sticky-crumbs__sep" aria-hidden="true">
+                    /
+                  </span>
+                )}
+              </>
+            );
+          })}
+        </nav>
+        {actions.length > 0 && (
+          <div class="site-sticky-crumbs__actions" data-site-sticky-actions>
+            {actions.map((view) => (
+              <view.component lang={lang} />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+<script>
+  const MENU_GAP = 6;
+  const VIEWPORT_PADDING = 8;
+
+  function getActionMenu(details: HTMLDetailsElement): HTMLElement | null {
+    return details.querySelector<HTMLElement>(':scope > nav');
+  }
+
+  function positionActionMenu(details: HTMLDetailsElement) {
+    const summary = details.querySelector('summary');
+    const menu = getActionMenu(details);
+    if (!summary || !menu) return;
+    const rect = summary.getBoundingClientRect();
+    const menuHeight = menu.offsetHeight;
+    const belowTop = rect.bottom + MENU_GAP;
+    const fitsBelow = window.innerHeight - belowTop - VIEWPORT_PADDING >= Math.min(menuHeight, 160);
+    const top = fitsBelow
+      ? belowTop
+      : Math.max(VIEWPORT_PADDING, rect.top - menuHeight - MENU_GAP);
+    const right = Math.max(
+      VIEWPORT_PADDING,
+      Math.min(window.innerWidth - rect.right, window.innerWidth - VIEWPORT_PADDING - menu.offsetWidth),
+    );
+    menu.style.top = `${Math.round(top)}px`;
+    menu.style.right = `${Math.round(right)}px`;
+  }
+
+  function repositionOpenActionMenus() {
+    document
+      .querySelectorAll<HTMLDetailsElement>('[data-site-sticky-actions] details[open]')
+      .forEach(positionActionMenu);
+  }
+
+  document.addEventListener(
+    'toggle',
+    (event) => {
+      const details = event.target;
+      if (!(details instanceof HTMLDetailsElement) || !getActionMenu(details)) return;
+      if (!details.closest('[data-site-sticky-actions]')) return;
+      if (details.open) {
+        document
+          .querySelectorAll<HTMLDetailsElement>('[data-site-sticky-actions] details[open]')
+          .forEach((other) => {
+            if (other !== details) other.open = false;
+          });
+        positionActionMenu(details);
+      } else {
+        const menu = getActionMenu(details);
+        menu?.style.removeProperty('top');
+        menu?.style.removeProperty('right');
+      }
+    },
+    true,
+  );
+
+  document.addEventListener('pointerdown', (event) => {
+    const target = event.target;
+    if (!(target instanceof Node)) return;
+    document
+      .querySelectorAll<HTMLDetailsElement>('[data-site-sticky-actions] details[open]')
+      .forEach((details) => {
+        if (!details.contains(target)) details.open = false;
+      });
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    document
+      .querySelectorAll<HTMLDetailsElement>('[data-site-sticky-actions] details[open]')
+      .forEach((details) => {
+        details.open = false;
+        details.querySelector('summary')?.focus();
+      });
+  });
+
+  window.addEventListener('scroll', repositionOpenActionMenus, { capture: true, passive: true });
+  window.addEventListener('resize', repositionOpenActionMenus, { passive: true });
+</script>
+
+<style is:global>
+.site-layout__root:not(:has(.site-sticky-crumbs)) { 
+	--site-sticky-bar-height: 0rem;
+ }
+
+.site-sticky-crumbs { 
+	position: sticky;
+	top: 4rem;
+	z-index: 40;
+	flex: 0 0 auto;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+ }
+
+/* 毛玻璃放在伪元素上，避免 backdrop-filter 成为固定定位弹层的包含块。 */
+.site-sticky-crumbs::before { 
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: rgba(255, 255, 255, 0.8);
+	backdrop-filter: saturate(180%) blur(20px);
+	-webkit-backdrop-filter: saturate(180%) blur(20px);
+	pointer-events: none;
+ }
+
+html.dark .site-sticky-crumbs { 
+	border-bottom-color: rgba(255, 255, 255, 0.08);
+ }
+
+html.dark .site-sticky-crumbs::before { 
+	background: rgba(22, 22, 24, 0.82);
+ }
+
+.site-sticky-crumbs__inner { 
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	max-width: 80rem;
+	margin-inline: auto;
+	padding-block: 0.55rem;
+	padding-inline: 1rem;
+ }
+
+.site-sticky-crumbs__inner:has(.site-sticky-crumbs__actions) { 
+	padding-block: 0.25rem;
+ }
+
+.site-sticky-crumbs__nav { 
+	display: inline-flex;
+	flex: 1 1 auto;
+	align-items: center;
+	gap: 0.375rem;
+	min-width: 0;
+	overflow: visible;
+	color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+	font-size: 0.875rem;
+	line-height: 1.5;
+	white-space: nowrap;
+ }
+
+.site-sticky-crumbs__actions { 
+	display: flex;
+	flex: 0 1 auto;
+	align-items: center;
+	gap: 0.45rem;
+	min-width: 0;
+	max-width: 100%;
+	margin-left: auto;
+	overflow-x: auto;
+	scrollbar-width: none;
+	overscroll-behavior-inline: contain;
+ }
+
+.site-sticky-crumbs__actions::-webkit-scrollbar { 
+	display: none;
+ }
+
+.site-sticky-crumbs__actions > * { 
+	flex: none;
+ }
+
+.site-sticky-crumbs__link { 
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: inherit;
+	text-decoration: none;
+	transition: color 160ms ease;
+ }
+
+.site-sticky-crumbs__link:hover { 
+	color: var(--color-primary);
+ }
+
+.site-sticky-crumbs__sep { 
+	flex: none;
+	color: color-mix(in oklab, var(--color-base-content) 30%, transparent);
+ }
+
+.site-sticky-crumbs__static,
+.site-sticky-crumbs__current { 
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+ }
+
+.site-sticky-crumbs__current { 
+	color: color-mix(in oklab, var(--color-base-content) 85%, transparent);
+ }
+
+/* 最后一级可下拉切换同层兄弟节点，与页脚面包屑保持一致。 */
+.site-sticky-crumbs__dropdown { 
+	position: relative;
+	display: inline-flex;
+	min-width: 0;
+ }
+
+.site-sticky-crumbs__summary { 
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	min-width: 0;
+	border-radius: 0.375rem;
+	cursor: pointer;
+	list-style: none;
+	user-select: none;
+	transition: color 160ms ease;
+ }
+
+.site-sticky-crumbs__summary > span { 
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+ }
+
+.site-sticky-crumbs__summary::-webkit-details-marker { 
+	display: none;
+ }
+
+.site-sticky-crumbs__summary:hover,
+.site-sticky-crumbs__summary:focus-visible { 
+	color: var(--color-primary);
+ }
+
+.site-sticky-crumbs__summary:focus-visible { 
+	outline: 2px solid color-mix(in oklab, var(--color-primary) 60%, transparent);
+	outline-offset: 2px;
+ }
+
+.site-sticky-crumbs__caret { 
+	width: 0.875rem;
+	height: 0.875rem;
+	flex: none;
+	transition: transform 160ms ease;
+ }
+
+.site-sticky-crumbs__dropdown[open] .site-sticky-crumbs__caret { 
+	transform: rotate(180deg);
+ }
+
+.site-sticky-crumbs__menu { 
+	position: absolute;
+	top: calc(100% + 0.375rem);
+	left: 0;
+	z-index: 60;
+	display: grid;
+	gap: 0.125rem;
+	min-width: 11rem;
+	max-width: min(22rem, calc(100vw - 2rem));
+	max-height: 16rem;
+	margin: 0;
+	padding: 0.35rem;
+	overflow-y: auto;
+	list-style: none;
+	border: 1px solid color-mix(in oklab, var(--color-base-content) 12%, transparent);
+	border-radius: 0.75rem;
+	background: var(--color-base-100);
+	color: var(--color-base-content);
+	font-size: 0.8125rem;
+	line-height: 1.4;
+	box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.35);
+ }
+
+.site-sticky-crumbs__dropdown:not([open]) .site-sticky-crumbs__menu { 
+	display: none;
+ }
+
+.site-sticky-crumbs__nav
+	> .site-sticky-crumbs__dropdown:last-child
+	.site-sticky-crumbs__menu { 
+	right: 0;
+	left: auto;
+ }
+
+.site-sticky-crumbs__menu-link,
+.site-sticky-crumbs__menu-current { 
+	display: block;
+	padding: 0.4rem 0.55rem;
+	border-radius: 0.5rem;
+	white-space: nowrap;
+	text-decoration: none;
+ }
+
+.site-sticky-crumbs__menu-link { 
+	color: color-mix(in oklab, var(--color-base-content) 78%, transparent);
+	transition:
+		background-color 160ms ease,
+		color 160ms ease;
+ }
+
+.site-sticky-crumbs__menu-link:hover,
+.site-sticky-crumbs__menu-link:focus-visible { 
+	background: color-mix(in oklab, var(--color-primary) 12%, transparent);
+	color: var(--color-primary);
+ }
+
+.site-sticky-crumbs__menu-current { 
+	background: color-mix(in oklab, var(--color-primary) 10%, transparent);
+	color: var(--color-primary);
+	font-weight: 600;
+ }
+
+@media (min-width: 40rem) and (max-width: 64rem) {
+.site-sticky-crumbs__inner:has(.site-sticky-crumbs__actions)
+		.site-sticky-crumbs__nav
+		> :nth-last-child(n + 4) { 
+		display: none;
+	 }
+}
+
+@media (min-width: 40rem) {
+.site-sticky-crumbs__inner { 
+		padding-inline: 1.5rem;
+	 }
+}
+
+@media (min-width: 56rem) {
+.site-sticky-crumbs__inner { 
+		padding-inline: 2rem;
+	 }
+}
+</style>

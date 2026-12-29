@@ -7,6 +7,8 @@
 export { alertTriangle } from "./alertTriangle";
 export { appstore } from "./appstore";
 export { arrowDownS } from "./arrowDownS";
+export { arrowLeft } from "./arrowLeft";
+export { arrowRight } from "./arrowRight";
 export { arrowUpS } from "./arrowUpS";
 export { bookOpen } from "./bookOpen";
 export { calendar } from "./calendar";

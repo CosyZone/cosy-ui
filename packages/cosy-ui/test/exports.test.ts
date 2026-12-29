@@ -97,6 +97,11 @@ describe("cosy-ui public exports", () => {
 			"ChartPanel",
 			"CtaBanner",
 			"ArchitectureEvolution",
+			"BreadcrumbBar",
+			"StickyBreadcrumb",
+			"CategoryNav",
+			"NavCard",
+			"NeighborNavigation",
 		];
 		for (const name of components) {
 			expect(Cosy, `missing export: ${name}`).toHaveProperty(name);

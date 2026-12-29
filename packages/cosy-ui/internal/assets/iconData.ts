@@ -31,6 +31,8 @@ export const iconData: Record<string, IconData> = {
 	alertTriangle: icons.alertTriangle,
 	appstore: icons.appstore,
 	arrowDownS: icons.arrowDownS,
+	arrowLeft: icons.arrowLeft,
+	arrowRight: icons.arrowRight,
 	arrowUpS: icons.arrowUpS,
 	bookOpen: icons.bookOpen,
 	calendar: icons.calendar,

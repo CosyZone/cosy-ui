@@ -1,0 +1,124 @@
+---
+/**
+ * @component NeighborNavigation
+ * @description 详情页底部「上一篇 / 下一篇」双列导航。
+ */
+import Grid from "./Grid.astro";
+import ContentIsland from "./ContentIsland.astro";
+import NavCard from "./NavCard.astro";
+import type { NeighborNav } from "../internal/common/navigation.ts";
+
+interface Props {
+  /** 上一篇文档（可为 null，缺失时显示占位） */
+  previousDoc: NeighborNav | null;
+  /** 下一篇文档（可为 null，缺失时显示占位） */
+  nextDoc: NeighborNav | null;
+  /** 上一篇卡片文案（如“上一章”） */
+  previousLabel: string;
+  /** 下一篇卡片文案（如“下一章”） */
+  nextLabel: string;
+  /** 上一篇卡片 aria 前缀 */
+  previousAriaPrefix: string;
+  /** 下一篇卡片 aria 前缀 */
+  nextAriaPrefix: string;
+  /** 是否显示背景卡片（false 时为紧凑模式） */
+  withBackground?: boolean;
+  /** 是否用 ContentIsland 包裹（默认 true） */
+  wrapInIsland?: boolean;
+  class?: string;
+}
+
+const {
+  previousDoc,
+  nextDoc,
+  previousLabel,
+  nextLabel,
+  previousAriaPrefix,
+  nextAriaPrefix,
+  withBackground = true,
+  wrapInIsland = true,
+  class: className = '',
+} = Astro.props as Props;
+---
+
+<!--
+  NeighborNavigation —— 详情页底部“上一篇 / 下一篇”双列导航：
+  纯 UI：文案、链接、aria 前缀均由调用方（各插件的 i18n）传入。
+-->
+{
+  (previousDoc || nextDoc) && (
+    wrapInIsland ? (
+      <ContentIsland>
+        <section class={['cosy-neighbor-nav', className].filter(Boolean).join(' ')}>
+          <Grid cols={{ base: 1, md: 2 }} gap="md">
+            {previousDoc ? (
+              <NavCard
+                doc={previousDoc}
+                label={previousLabel}
+                ariaPrefix={previousAriaPrefix}
+                direction="previous"
+                withBackground={withBackground}
+              />
+            ) : (
+              <div class="cosy-neighbor-nav__placeholder" aria-hidden="true" />
+            )}
+            {nextDoc ? (
+              <NavCard
+                doc={nextDoc}
+                label={nextLabel}
+                ariaPrefix={nextAriaPrefix}
+                direction="next"
+                withBackground={withBackground}
+              />
+            ) : (
+              <div class="cosy-neighbor-nav__placeholder" aria-hidden="true" />
+            )}
+          </Grid>
+        </section>
+      </ContentIsland>
+    ) : (
+      <section class={['cosy-neighbor-nav', className].filter(Boolean).join(' ')}>
+        <Grid cols={{ base: 1, md: 2 }} gap="md">
+          {previousDoc ? (
+            <NavCard
+              doc={previousDoc}
+              label={previousLabel}
+              ariaPrefix={previousAriaPrefix}
+              direction="previous"
+              withBackground={withBackground}
+            />
+          ) : (
+            <div class="cosy-neighbor-nav__placeholder" aria-hidden="true" />
+          )}
+          {nextDoc ? (
+            <NavCard
+              doc={nextDoc}
+              label={nextLabel}
+              ariaPrefix={nextAriaPrefix}
+              direction="next"
+              withBackground={withBackground}
+            />
+          ) : (
+            <div class="cosy-neighbor-nav__placeholder" aria-hidden="true" />
+          )}
+        </Grid>
+      </section>
+    )
+  )
+}
+
+<style is:global>
+.cosy-neighbor-nav {
+    margin-top: 3rem;
+  }
+
+  .cosy-neighbor-nav__placeholder {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .cosy-neighbor-nav__placeholder {
+      display: block;
+    }
+  }
+</style>
