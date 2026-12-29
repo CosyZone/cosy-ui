@@ -4,6 +4,10 @@ import ApplePad from "../src/ApplePad.astro";
 import Badge from "../src/Badge.astro";
 import Button from "../src/Button.astro";
 import Card from "../src/Card.astro";
+import Grid from "../src/Grid.astro";
+import IconIllustration from "../src/IconIllustration.astro";
+import MediaCard from "../src/MediaCard.astro";
+import TestIcon from "./fixtures/TestIcon.astro";
 import Container from "../src/Container.astro";
 import DeckCard from "../src/DeckCard.astro";
 import AstroIcon from "../src/AstroIcon.astro";
@@ -120,4 +124,57 @@ describe("cosy-ui server rendering", () => {
 		expect(html).toContain("<svg");
 		expect(html).toContain('stroke="currentColor"');
 	});
+
+	it("renders MediaCard icon variant with icon, title and description instead of layout Grid", async () => {
+		const container = await AstroContainer.create();
+		const html = await container.renderToString(MediaCard, {
+			props: {
+				href: "/zh-cn/courses/continuity/",
+				title: "高等数学之连续",
+				description: "连续性知识点",
+				icon: TestIcon,
+			},
+		});
+		expect(html).toContain("cosy-media-card-icon");
+		expect(html).toContain("高等数学之连续");
+		expect(html).toContain("连续性知识点");
+		expect(html).toContain("<svg");
+		expect(html).not.toContain('icon="function');
+		expect(html).not.toContain('class="cosy-grid');
+	});
+
+	it("renders MediaCard plain variant when neither icon nor cover is given", async () => {
+		const container = await AstroContainer.create();
+		const html = await container.renderToString(MediaCard, {
+			props: { title: "纯文字卡片", description: "描述文本" },
+		});
+		expect(html).toContain("纯文字卡片");
+		expect(html).toContain("描述文本");
+	});
+
+	it("Grid merges caller style with background variable instead of dropping it", async () => {
+		const container = await AstroContainer.create();
+		const html = await container.renderToString(Grid, {
+			props: {
+				gap: "md",
+				background: "primary/10",
+				style: "grid-template-columns: repeat(2, minmax(0, 1fr));",
+			},
+			slots: { default: "<div>cell</div>" },
+		});
+		expect(html).toContain("--cosy-grid-bg:");
+		expect(html).toContain("grid-template-columns: repeat(2, minmax(0, 1fr));");
+		expect(html).toContain("cell");
+	});
+
+	it("IconIllustration ships its own sizing and color styles", async () => {
+		const container = await AstroContainer.create();
+		const html = await container.renderToString(IconIllustration, {
+			props: { tone: "indigo", size: "xl" },
+			slots: { default: "<svg viewBox='0 0 24 24'></svg>" },
+		});
+		expect(html).toContain("cosy-icon-illustration--xl");
+		expect(html).toContain("--cosy-icon-illustration-color:");
+	});
+
 });

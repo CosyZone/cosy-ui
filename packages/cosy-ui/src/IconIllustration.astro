@@ -166,3 +166,48 @@ const color =
 ]} style={`--cosy-icon-illustration-color: ${color}`}>
 	<slot />
 </span>
+
+<style is:global>
+	.cosy-icon-illustration {
+		display: inline-flex;
+		flex: none;
+		color: color-mix(
+			in oklab,
+			var(--cosy-icon-illustration-color) 80%,
+			transparent
+		);
+		filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.04))
+			drop-shadow(0 4px 3px rgb(0 0 0 / 0.1));
+	}
+	.cosy-icon-illustration svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+	.cosy-icon-illustration--md {
+		width: 3rem;
+		height: 3rem;
+	}
+	.cosy-icon-illustration--xl {
+		width: 7rem;
+		height: 7rem;
+	}
+	.cosy-icon-illustration--entrance {
+		animation: cosy-icon-rise 300ms ease-out both;
+	}
+	@keyframes cosy-icon-rise {
+		from {
+			opacity: 0;
+			transform: translateY(0.5rem);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.cosy-icon-illustration--entrance {
+			animation: none;
+		}
+	}
+</style>

@@ -63,6 +63,7 @@ const {
 	marginY,
 	border = false,
 	class: className = "",
+	style,
 	...rest
 } = Astro.props as IGridProps;
 
@@ -142,7 +143,12 @@ function resolveBackground(bg?: string): string {
 	return "";
 }
 const bgValue = resolveBackground(background);
-const gridStyle = bgValue ? `--cosy-grid-bg: ${bgValue};` : "";
+const gridStyle = [
+	bgValue ? `--cosy-grid-bg: ${bgValue};` : "",
+	style,
+]
+	.filter(Boolean)
+	.join(" ");
 
 const gridClass = [
 	"cosy-grid",
@@ -158,7 +164,7 @@ const gridClass = [
 	.join(" ");
 ---
 
-<div class={gridClass} style={gridStyle} {...rest}>
+<div class={gridClass} style={gridStyle || undefined} {...rest}>
 	<slot />
 </div>
 
