@@ -1,0 +1,151 @@
+---
+/**
+ * @component ReflectiveQuestion
+ * @description 反思问题内容块。
+ */
+import AstroIcon from "./AstroIcon.astro";
+/*
+  ReflectiveQuestion 启发式问题组件 (Astro 版本)
+
+  组件描述：用于在数学文档中提出启发式问题，引导读者观察和思考，默认折叠答案部分。
+
+  组件功能：
+  - 显示启发式问题
+  - 答案部分可折叠，默认折叠
+  - 支持 LaTeX 公式和普通文本
+  - 多种视觉风格选择（渐变、玻璃态、霓虹、卡片等）
+  - 主题系统适配
+  - 响应式设计
+
+  使用示例：
+  <ReflectiveQuestion question="看看这些函数的图像，想一想它们的最小正周期是什么？" variant="gradient">
+    - $\sin x$、$\cos x$：周期为 $2\pi$
+    - $\tan x$、$\cot x$：周期为 $\pi$
+    - $\sin^2 x$、$\cos^2 x$：周期为 $\pi$
+  </ReflectiveQuestion>
+
+  Props:
+  - question: String - 启发式问题文本（必需）
+  - variant: String - 视觉风格，可选值：
+    * 'default' - 默认样式（原来的样式）
+    * 'gradient' - 渐变背景 + 玻璃态效果
+    * 'glass' - 磨砂玻璃效果
+    * 'neon' - 霓虹发光效果
+    * 'card' - 卡片式设计 + 彩色边框
+    * 'spotlight' - 聚光灯效果
+*/
+
+// Lucide Astro 图标导入
+
+interface Props {
+  question: string;
+  variant?: 'default' | 'gradient' | 'glass' | 'neon' | 'card' | 'spotlight';
+}
+
+const { question, variant = 'gradient' } = Astro.props;
+
+// 折叠块的 default 变体是「整圈描边 + 淡底」，与概念块的「左侧色条」不同，
+// 因此在样式层用 panel 区分；data-variant 仍然保留 spotlight 的行为判断。
+const styleVariant = variant === 'default' ? 'panel' : variant;
+
+// 生成唯一 ID 用于多个实例
+const componentId = `reflective-question-${Math.random().toString(36).substring(2, 9)}`;
+---
+
+<div
+  class:list={[
+    'cosy-block cosy-block--primary cosy-block--collapsible cosy-block--rounded',
+    'cosy-collapse cosy-reflective-question',
+    variant === 'default' ? 'cosy-block--panel-static' : '',
+  ]}
+  data-reflective-question-id={componentId}
+  data-variant={styleVariant}>
+  <!-- Spotlight 效果的光斑（仅在 spotlight variant 时显示） -->
+  {
+    variant === 'spotlight' && (
+      <div class="cosy-block__spotlight cosy-block__spotlight--behind" />
+    )
+  }
+
+  <input type="checkbox" id={componentId} />
+  {/*
+    折叠开关用 <label for> 指向那个 checkbox，否则屏幕阅读器读到的是一个
+    「没有名字的复选框」；改成 <label> 后可访问名称就有了，点击标题也能切换。
+  */}
+  <label for={componentId} class="cosy-collapse__title cosy-block__collapse-title cosy-block__collapse-title--regular">
+    <div class="cosy-block__collapse-title-inner">
+      <AstroIcon name="helpCircle" class="cosy-reflective-question__icon" />
+      <span>{question}</span>
+    </div>
+  </label>
+  <div class="cosy-collapse__content cosy-block__collapse-content">
+    <div class="cosy-reflective-question__answer">
+      <slot />
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .cosy-reflective-question__icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    color: var(--color-primary);
+  }
+  .cosy-reflective-question__answer {
+    padding-top: 0.5rem;
+    color: color-mix(in oklab, var(--color-base-content) 90%, transparent);
+  }
+</style>
+
+<script>
+  // 处理 spotlight 鼠标跟踪效果
+  function initSpotlight(questionId: string) {
+    const container = document.querySelector(
+      `.cosy-reflective-question[data-reflective-question-id="${questionId}"][data-variant="spotlight"]`,
+    ) as HTMLElement | null;
+
+    if (!container) return;
+
+    // 检查是否已经初始化过
+    if (container.hasAttribute('data-spotlight-initialized')) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = container.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      container.style.setProperty('--cosy-block-mouse-x', `${x}%`);
+      container.style.setProperty('--cosy-block-mouse-y', `${y}%`);
+    };
+
+    container.addEventListener('mousemove', handleMouseMove);
+    // 初始化位置
+    container.style.setProperty('--cosy-block-mouse-x', '50%');
+    container.style.setProperty('--cosy-block-mouse-y', '50%');
+    container.setAttribute('data-spotlight-initialized', 'true');
+  }
+
+  // 初始化所有 ReflectiveQuestion 组件
+  function initAllReflectiveQuestions() {
+    const containers = document.querySelectorAll(
+      '.cosy-reflective-question[data-reflective-question-id]',
+    );
+    containers.forEach((container) => {
+      const questionId = container.getAttribute('data-reflective-question-id');
+      if (!questionId) return;
+
+      initSpotlight(questionId);
+    });
+  }
+
+  // 首次加载时初始化
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAllReflectiveQuestions);
+  } else {
+    // 如果 DOM 已经加载完成，立即初始化
+    initAllReflectiveQuestions();
+  }
+
+  // 客户端路由切换时重新初始化
+  document.addEventListener('astro:page-load', initAllReflectiveQuestions);
+</script>

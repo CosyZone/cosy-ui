@@ -1,0 +1,187 @@
+---
+/**
+ * @component ChatWindow
+ * @description 聊天窗口演示外壳。
+ */
+import AstroIcon from "./AstroIcon.astro";
+interface Props {
+  contact?: string;
+  appName?: string;
+  time?: string;
+}
+
+const {
+  contact = '运营团队',
+  appName = 'Team Chat',
+  time = '刚刚',
+}: Props = Astro.props;
+---
+
+<div class="cosy-demo-chat not-content" ignore-heading>
+  <div class="cosy-demo-chat__container">
+    <div class="cosy-demo-chat__frame">
+      <div class="cosy-demo-chat__header">
+        <span>{appName}</span>
+        <div class="cosy-demo-chat__clock">
+          <AstroIcon name="clock" class="cosy-demo-chat__clock-icon" />
+          <span class="cosy-demo-chat__clock-label">{time}</span>
+        </div>
+      </div>
+      <div class="cosy-demo-chat__messages">
+        <div class="cosy-demo-chat__row">
+          <div class="cosy-demo-chat__avatar">
+            {contact.charAt(0)}
+          </div>
+          <div class="cosy-demo-chat__bubble">
+            <slot />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .cosy-demo-chat {
+    margin-block: 1.5rem;
+  }
+
+  .cosy-demo-chat__container {
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .cosy-demo-chat__frame {
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-base-300);
+    overflow: hidden;
+    /* 迁移前的 shadow-inner：inset 0 2px 4px 0 #0000000d */
+    box-shadow: inset 0 2px 4px 0 #0000000d;
+    background-image: linear-gradient(
+      to bottom,
+      var(--color-base-100) 0%,
+      var(--color-base-200) 100%
+    );
+  }
+
+  .cosy-demo-chat__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 1.25rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.5rem;
+    font-size: 11px;
+    color: var(--color-base-content);
+  }
+
+  .cosy-demo-chat__clock {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .cosy-demo-chat__clock-icon {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  .cosy-demo-chat__clock-label {
+    font-family: var(--cosy-font-mono);
+  }
+
+  .cosy-demo-chat__messages {
+    padding-inline: 1rem;
+    padding-bottom: 1.25rem;
+    background-color: var(--color-base-100);
+  }
+
+  /* 迁移前的 space-y-3：除最后一个子元素外都带 0.75rem 的下外边距。
+     保留 :where() 的零特异性，与迁移前一致。 */
+  :where(.cosy-demo-chat__messages > :not(:last-child)) {
+    margin-block-start: 0;
+    margin-block-end: 0.75rem;
+  }
+
+  .cosy-demo-chat__row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .cosy-demo-chat__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    /* 迁移前的 rounded-full：2147483647px */
+    border-radius: 2147483647px;
+    background-color: var(--color-primary);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+  }
+
+  .cosy-demo-chat__bubble {
+    max-width: 88%;
+    border-radius: 1rem;
+    border-top-left-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    padding: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.625;
+    color: var(--color-base-content);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* 迁移前的 bg-base-100/50、bg-primary/20、bg-primary/10、border-primary/30、
+     text-base-content/40、text-base-content/90：
+     不支持 color-mix() 时退化为纯色。 */
+  @supports (color: color-mix(in lab, red, red)) {
+    .cosy-demo-chat__header {
+      color: color-mix(in oklab, var(--color-base-content) 40%, transparent);
+    }
+
+    .cosy-demo-chat__messages {
+      background-color: color-mix(in oklab, var(--color-base-100) 50%, transparent);
+    }
+
+    .cosy-demo-chat__avatar {
+      background-color: color-mix(in oklab, var(--color-primary) 20%, transparent);
+      border-color: color-mix(in oklab, var(--color-primary) 30%, transparent);
+    }
+
+    .cosy-demo-chat__bubble {
+      border-color: color-mix(in oklab, var(--color-primary) 30%, transparent);
+      background-color: color-mix(in oklab, var(--color-primary) 10%, transparent);
+      color: color-mix(in oklab, var(--color-base-content) 90%, transparent);
+    }
+  }
+
+  @supports (background-image: linear-gradient(in lab, red, red)) {
+    .cosy-demo-chat__frame {
+      background-image: linear-gradient(
+        to bottom in oklab,
+        var(--color-base-100) 0%,
+        var(--color-base-200) 100%
+      );
+    }
+  }
+
+  @media (hover: hover) {
+    .cosy-demo-chat__bubble {
+      /* 迁移前的 hover:shadow-lg */
+      box-shadow: 0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a;
+    }
+  }
+</style>

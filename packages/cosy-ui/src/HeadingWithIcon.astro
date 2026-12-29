@@ -1,0 +1,174 @@
+---
+/**
+ * @component HeadingWithIcon
+ * @description 带图标的标题。
+ */
+import AstroIcon from "./AstroIcon.astro";
+type HeadingTag = 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+type HeadingSize = 'lg' | 'xl' | '2xl';
+type IconSize = 'sm' | 'md' | 'lg';
+
+interface Props {
+  tag?: HeadingTag;
+  /** 标题字号；缺省时按 tag 取默认值。 */
+  size?: HeadingSize;
+  /** 图标底板尺寸；缺省时按 tag 取默认值。 */
+  iconSize?: IconSize;
+  /**
+   * @deprecated 迁移前的 Tailwind 工具类字符串，样式已由 size / iconSize 接管。
+   * 这里仍然接收，只是为了不让它透传到 DOM 上。
+   */
+  sizeClass?: string;
+  /** @deprecated 同 sizeClass。 */
+  iconWrapperClass?: string;
+  id?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  tag = 'h2',
+  size,
+  iconSize,
+  sizeClass: _sizeClass,
+  iconWrapperClass: _iconWrapperClass,
+  id,
+  class: className = '',
+  ...restProps
+} = Astro.props as Props;
+
+const { children: _children, ...otherAttrs } = restProps as {
+  children?: any;
+  class?: string;
+  [key: string]: unknown;
+};
+
+/*
+ * 迁移前标题字号与图标底板尺寸由调用方通过 sizeClass / iconWrapperClass 传入，
+ * 实际取值与 tag 一一对应（h2 → text-2xl / h-7 w-7，h3 → text-xl / h-10 w-10，
+ * h4 → text-lg / h-9 w-9），其余 tag 走组件默认值。
+ * 现在改由组件按 tag 自行决定，调用方不再需要传 Tailwind 形态的类名。
+ */
+const SIZE_BY_TAG: Record<HeadingTag, HeadingSize> = {
+  h2: '2xl',
+  h3: 'xl',
+  h4: 'lg',
+  h5: '2xl',
+  h6: '2xl',
+};
+
+const ICON_SIZE_BY_TAG: Record<HeadingTag, IconSize> = {
+  h2: 'sm',
+  h3: 'lg',
+  h4: 'md',
+  h5: 'sm',
+  h6: 'sm',
+};
+
+const sizeClassMap: Record<HeadingSize, string> = {
+  lg: 'cosy-heading-with-icon--lg',
+  xl: 'cosy-heading-with-icon--xl',
+  '2xl': 'cosy-heading-with-icon--2xl',
+};
+
+const iconSizeClassMap: Record<IconSize, string> = {
+  sm: 'cosy-heading-with-icon__icon--sm',
+  md: 'cosy-heading-with-icon__icon--md',
+  lg: 'cosy-heading-with-icon__icon--lg',
+};
+
+const headingSize = size ?? SIZE_BY_TAG[tag];
+const iconWrapperSize = iconSize ?? ICON_SIZE_BY_TAG[tag];
+
+const HeadingTag = tag;
+---
+
+<HeadingTag
+  id={id}
+  class={`cosy-heading-with-icon cosy-flex cosy-flex--items-center cosy-flex--gap-md ${sizeClassMap[headingSize]} ${className}`}
+  {...otherAttrs}>
+  <span class={`cosy-heading-with-icon__icon ${iconSizeClassMap[iconWrapperSize]}`}>
+    <AstroIcon name="bookOpen" class="cosy-icon--md" />
+  </span>
+  <span class="cosy-heading-with-icon__text">
+    <slot />
+  </span>
+</HeadingTag>
+
+<style is:global>
+  .cosy-heading-with-icon {
+    position: relative;
+    /* 迁移前的 scroll-mt-32：calc(.25rem * 32) = 8rem，令牌刻度里没有对应值。 */
+    scroll-margin-top: calc(.25rem * 32);
+    font-weight: var(--cosy-font-weight-semibold);
+    /* 迁移前的 leading-tight：1.25 */
+    line-height: var(--cosy-leading-tight);
+    color: var(--color-base-content);
+  }
+
+  /*
+   * 字号写在这里而不是用共享的 cosy-text--*：正文排版（.cosy-prose :where(h2) 等）
+   * 也会设置字号/行高/字重，其特异度与共享工具类相同但来源更靠后，
+   * 交给组件私有样式才能保持迁移前的观感。
+   */
+  .cosy-heading-with-icon--lg {
+    font-size: var(--cosy-text-lg);
+  }
+
+  .cosy-heading-with-icon--xl {
+    font-size: var(--cosy-text-xl);
+  }
+
+  .cosy-heading-with-icon--2xl {
+    font-size: var(--cosy-text-2xl);
+  }
+
+  .cosy-heading-with-icon__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--cosy-radius-sm);
+    border-style: solid;
+    border-width: 1px;
+    border-color: color-mix(in oklab, var(--color-primary) 30%, transparent);
+    background-color: color-mix(in oklab, var(--color-primary) 10%, transparent);
+    color: var(--color-primary);
+    /*
+     * 迁移前的 shadow-inner + shadow-primary/20：
+     * inset 0 2px 4px 0 color-mix(in oklab, var(--color-primary) 20%, transparent)。
+     */
+    box-shadow: inset 0 2px 4px 0
+      color-mix(in oklab, var(--color-primary) 20%, transparent);
+    transition-property: color, background-color, border-color, outline-color,
+      text-decoration-color, fill, stroke, opacity, box-shadow, transform,
+      translate, scale, rotate, filter, -webkit-backdrop-filter,
+      backdrop-filter, display, content-visibility, overlay, pointer-events;
+    transition-timing-function: var(--cosy-ease-in-out);
+    transition-duration: 0.2s;
+  }
+
+  /* 图标底板尺寸：迁移前由 iconWrapperClass 传入 h-7 w-7 / h-9 w-9 / h-10 w-10。 */
+  .cosy-heading-with-icon__icon--sm {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .cosy-heading-with-icon__icon--md {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .cosy-heading-with-icon__icon--lg {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .cosy-heading-with-icon:hover .cosy-heading-with-icon__icon {
+    background-color: var(--color-primary);
+    color: var(--color-primary-content);
+  }
+
+  .cosy-heading-with-icon__text {
+    flex: 1;
+  }
+</style>
