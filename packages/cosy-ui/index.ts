@@ -23,6 +23,7 @@ export type { IApiEndpoint, IApiParam, IApiTesterProps, IQuickTest } from "./src
 export { default as ApplePad } from "./src/ApplePad.astro";
 export type { IApplePadProps, ApplePadHeight } from "./src/ApplePad.astro";
 export { default as ApplePhone } from "./src/ApplePhone.astro";
+export { default as AppMainContent } from "./src/AppMainContent.astro";
 export { default as ArchitectureEvolution } from "./src/ArchitectureEvolution.astro";
 export type { IApplePhoneProps, ApplePhoneHeight } from "./src/ApplePhone.astro";
 export { default as Article } from "./src/Article.astro";
@@ -115,6 +116,7 @@ export { default as HeadingWithIcon } from "./src/HeadingWithIcon.astro";
 export type { HeadingLevel, HeadingWeight, IHeadingProps } from "./src/Heading.astro";
 export { default as Hero } from "./src/Hero.astro";
 export { default as HeroBanner } from "./src/HeroBanner.astro";
+export { default as HeroSection } from "./src/HeroSection.astro";
 export { default as Icon } from "./src/Icon.astro";
 export { default as IconIllustration } from "./src/IconIllustration.astro";
 export { default as IconSurface } from "./src/IconSurface.astro";

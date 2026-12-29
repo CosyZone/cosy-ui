@@ -1,0 +1,1261 @@
+---
+/**
+ * @component HeroSection
+ * @description Hero 区：split / centered / exam / experiment / catalog 多种变体。
+ */
+import Badge from "./Badge.astro";
+import Heading from "./Heading.astro";
+import Text from "./Text.astro";
+import TiltIllustration from "./TiltIllustration.astro";
+import Container from "./Container.astro";
+import Flex from "./Flex.astro";
+import type {
+  HeroBadge,
+  HeroCatalogStat,
+  HeroExamTicket,
+  HeroVariant,
+} from "../internal/common/hero.ts";
+
+interface Props {
+  /** 视觉变体；缺省时沿用 layout（split / centered） */
+  variant?: HeroVariant;
+  /** @deprecated 请改用 variant；保留以兼容既有页面 */
+  layout?: 'split' | 'centered';
+
+  /** 顶部小字（kicker / eyebrow）；无则只显示 badge */
+  kicker?: string;
+  /** 主标题（h1） */
+  heading: string;
+  /** 主标题的 id（背景型 / 实验型 / 票据型用于 aria-labelledby） */
+  headingId?: string;
+  /** 标题字号（split / centered） */
+  headingSize?: '4xl' | '5xl';
+  /** 标题是否加粗（split / centered） */
+  headingBold?: boolean;
+  /** 正文描述 / 导语 */
+  description?: string;
+  /** 插画图片地址 */
+  illustration?: string;
+  /** 插画 alt 文本 */
+  illustrationAlt?: string;
+  /** 可选角标（如 Beta 或首页定位语） */
+  badge?: HeroBadge;
+  /** 最大插画宽度档位（split / centered） */
+  illustrationMaxWidth?: 'xl' | '2xl';
+  /** 插画加载策略（首页首屏建议 eager） */
+  illustrationLoading?: 'lazy' | 'eager';
+
+  /** 真题详情票据（variant="exam"） */
+  ticket?: HeroExamTicket;
+
+  /** 实验详情布局（variant="experiment"） */
+  experimentLayout?: 'compact' | 'spotlight';
+  /** 实验图示读屏标签；缺省时图示标记为装饰性 */
+  visualLabel?: string;
+  /** 图示外圈的虚线环（实验 spotlight） */
+  visualRing?: boolean;
+  /** 给根节点追加 cosy-prose-exclude，避免被正文样式接管 */
+  proseExclude?: boolean;
+  /** 导语位置：copy 放在标题下方，below 放在 hero 之后 */
+  introPlacement?: 'copy' | 'below';
+  /** 实验 spotlight 标题随断点切换 balance / pretty */
+  experimentTitleWrap?: boolean;
+  /** 实验 spotlight 移动端纵向堆叠 */
+  experimentMobileStack?: boolean;
+
+  /** 目录型 hero 右上角胶囊标签 */
+  chip?: string;
+  /** 目录型 hero 右侧统计卡片的数据行（仅 catalogMode="stats" 时显示在右侧） */
+  stats?: readonly HeroCatalogStat[];
+  /** 目录型 hero 右侧内容模式：illustration 插图（默认）；stats 右侧统计卡片（stats 为空时回退插图） */
+  catalogMode?: 'illustration' | 'stats';
+
+  /** 追加到根节点的类名 */
+  class?: string;
+  /** 根节点内联样式（通常用于传入主题 CSS 变量） */
+  style?: string;
+}
+
+const {
+  variant: variantProp,
+  layout = 'split',
+  kicker,
+  heading,
+  headingId,
+  headingSize = '4xl',
+  headingBold = false,
+  description,
+  illustration,
+  illustrationAlt = '',
+  badge,
+  illustrationMaxWidth = 'xl',
+  illustrationLoading = 'lazy',
+  ticket,
+  experimentLayout = 'compact',
+  visualLabel,
+  visualRing = false,
+  proseExclude = false,
+  introPlacement = 'copy',
+  experimentTitleWrap = false,
+  experimentMobileStack = false,
+  chip,
+  stats = [],
+  catalogMode = 'illustration',
+  class: className,
+  style,
+} = Astro.props as Props;
+
+const variant: HeroVariant = variantProp ?? layout;
+const isCatalogStatsMode =
+  variant === 'catalog' && catalogMode === 'stats' && stats.length > 0;
+const isCentered = variant === 'centered';
+const SubjectIcon = ticket?.subjectIcon;
+const hasVisual = Astro.slots.has('visual');
+const eyebrowMatch = kicker?.match(/^(.+?)\s*\/\s*(.+)$/);
+const eyebrowLead = eyebrowMatch?.[1];
+const eyebrowTail = eyebrowMatch?.[2];
+---
+
+<!--
+  HeroSection —— 全站页面顶部主视觉的统一基础组件，按 variant 提供变体：
+  - split / centered：左文右图或自定义视觉（移动端上下堆叠居中）的落地页 hero
+  - backdrop：全宽背景插画 + 居中标题（关于 / 反馈等说明页）
+  - exam：真题详情页的标题 + 右侧票据信息卡
+  - experiment：实验详情页的图示 + 标题卡（compact / spotlight 两种布局）
+  - catalog：目录页的标题文案（左侧与 split 一致）+ 右侧插图或右侧统计卡（二选一）
+  纯展示组件：文案、插画、票据与主题变量均由调用方传入。
+  split / centered 的自定义右侧内容放入 visual 插槽；未提供时沿用 illustration。
+  split / centered 下需要 CTA 按钮时，把按钮放进 actions 插槽即可：
+  <Button slot="actions" …>…</Button>（.cosy-hero-actions 已负责换行与间距）。
+-->
+
+{
+	variant === "backdrop" && (
+		<section
+			class:list={["cosy-hero", "cosy-hero--backdrop", className]}
+			aria-labelledby={headingId}
+			style={style}>
+			{illustration && (
+				<img
+					class="cosy-hero-backdrop__art"
+					src={illustration}
+					alt={illustrationAlt}
+					loading="eager"
+				/>
+			)}
+			<div class="cosy-hero-backdrop__copy">
+				<h1 id={headingId}>{heading}</h1>
+				{description && <p>{description}</p>}
+			</div>
+		</section>
+	)
+}
+
+{
+	variant === "exam" && ticket && (
+		<section class:list={["cosy-hero", "cosy-hero--exam", className]} style={style}>
+			<div class="cosy-hero-exam__inner">
+				<div class="cosy-hero-exam__grid">
+					<div class="cosy-hero-exam__main">
+						{kicker && (
+							<p class="cosy-hero-exam__kicker">
+								<span class="cosy-hero-exam__kicker-dot" aria-hidden="true" />
+								{kicker}
+							</p>
+						)}
+						<h1 id={headingId} class="cosy-hero-exam__title">
+							{heading}
+						</h1>
+						{description && <p class="cosy-hero-exam__desc">{description}</p>}
+					</div>
+					<aside class="cosy-hero-exam__ticket" aria-label={ticket.ariaLabel}>
+						<div class="cosy-hero-exam__ticket-head">
+							<span class="cosy-hero-exam__ticket-label">{ticket.label}</span>
+							<span class="cosy-hero-exam__ticket-badge">{ticket.badge}</span>
+						</div>
+						<div id={ticket.yearId} class="cosy-hero-exam__ticket-year">{ticket.year}</div>
+						<div class="cosy-hero-exam__ticket-subject">
+							{SubjectIcon && (
+								<span class="cosy-hero-exam__ticket-icon">
+									<SubjectIcon />
+								</span>
+							)}
+							<span>{ticket.subjectLabel}</span>
+						</div>
+						<div class="cosy-hero-exam__ticket-rule" aria-hidden="true" />
+						<ul class="cosy-hero-exam__ticket-facts">
+							{ticket.facts.map((fact) => (
+								<li>
+									<span class="cosy-hero-exam__ticket-dot" aria-hidden="true" />
+									{fact}
+								</li>
+							))}
+						</ul>
+						<span class="cosy-hero-exam__ticket-watermark" aria-hidden="true">
+							{ticket.watermark}
+						</span>
+					</aside>
+				</div>
+			</div>
+		</section>
+	)
+}
+
+{
+	variant === "experiment" && (
+		<>
+			<section
+				class:list={[
+					"cosy-hero",
+					"cosy-hero--experiment",
+					`cosy-hero--experiment-${experimentLayout}`,
+					visualRing && "cosy-hero--experiment-ring",
+					experimentTitleWrap && "cosy-hero--experiment-title-wrap",
+					experimentMobileStack && "cosy-hero--experiment-mobile-stack",
+					proseExclude && "cosy-prose-exclude",
+					className,
+				]}
+				aria-labelledby={headingId}
+				style={style}>
+				{hasVisual && (
+					<div
+						class="cosy-hero-experiment__thumb"
+						role={visualLabel ? "img" : undefined}
+						aria-label={visualLabel}
+						aria-hidden={visualLabel ? undefined : "true"}>
+						<slot name="visual" />
+					</div>
+				)}
+				<div class="cosy-hero-experiment__copy">
+					{kicker && (
+						<p class="cosy-hero-experiment__eyebrow">
+							{eyebrowMatch ? (
+								<>
+									{eyebrowLead}{" "}
+									<span class="cosy-hero-experiment__eyebrow-sep">/</span>{" "}
+									{eyebrowTail}
+								</>
+							) : (
+								kicker
+							)}
+						</p>
+					)}
+					<h1 id={headingId} class="cosy-hero-experiment__title">
+						{heading}
+					</h1>
+					{description && introPlacement === "copy" && (
+						<p class="cosy-hero-experiment__intro">{description}</p>
+					)}
+				</div>
+			</section>
+			{description && introPlacement === "below" && (
+				<p class="cosy-hero-experiment__lead" style={style}>
+					{description}
+				</p>
+			)}
+		</>
+	)
+}
+
+{
+	variant === "catalog" && (
+		<section
+			class:list={[
+				"cosy-hero",
+				"cosy-hero--catalog",
+				isCatalogStatsMode && "cosy-hero--catalog-stats",
+				className,
+			]}
+			style={style}
+		>
+			<div class="cosy-hero-catalog__inner">
+				<div class="cosy-hero-copy">
+					<div class="cosy-hero-kicker">
+						{kicker && (
+							<Text as="p" size="sm" color="accent" weight="semibold">
+								{kicker}
+							</Text>
+						)}
+					</div>
+					<Heading
+						level={1}
+						weight={headingBold ? "bold" : undefined}>
+						{heading}
+					</Heading>
+					{description && (
+						<Text as="p" size="lg" color="muted" >
+							{description}
+						</Text>
+					)}
+				</div>
+				<div class="cosy-hero-catalog__visual">
+					{isCatalogStatsMode ? (
+						<div class="cosy-hero-catalog__panel">
+							{chip && (
+								<span class="cosy-hero-catalog__panel-chip">{chip}</span>
+							)}
+							<div class="cosy-hero-catalog__panel-list">
+								{stats.map((stat) => (
+									<div class="cosy-hero-catalog__panel-stat">
+										<span>{stat.label}</span>
+										<strong>{stat.value}</strong>
+									</div>
+								))}
+							</div>
+						</div>
+					) : (
+						<>
+							{chip && <span class="cosy-hero-catalog__chip">{chip}</span>}
+							{illustration && (
+								<TiltIllustration
+									src={illustration}
+									alt={illustrationAlt}
+									maxWidth={illustrationMaxWidth}
+									height="lg"
+									loading="eager"
+								/>
+							)}
+						</>
+					)}
+				</div>
+			</div>
+		</section>
+	)
+}
+
+{
+	(variant === "split" || variant === "centered") && (
+		<section
+			class:list={[
+				"cosy-hero",
+				isCentered ? "cosy-hero--centered" : "cosy-hero--split",
+				className,
+			]}
+			aria-labelledby={headingId}
+			style={style}>
+			<Container
+				width="7xl"
+				padding="none"
+				class="cosy-hero-container">
+				<Flex
+					class="cosy-hero__split-flex"
+					direction="column"
+					align="center"
+					justify={isCentered ? "center" : "start"}
+					gap="xl">
+					<div class="cosy-hero-copy">
+						<div class="cosy-hero-kicker">
+							{kicker && (
+								<Text as="p" size="sm" color="accent" weight="semibold">
+									{kicker}
+								</Text>
+							)}
+							{badge && (
+								<Badge
+									variant={badge.tone ?? "warning"}
+									size="sm">
+									{badge.text}
+								</Badge>
+							)}
+						</div>
+						<Heading
+							level={1}
+							weight={headingBold ? "bold" : undefined}>
+							{heading}
+						</Heading>
+						{description && (
+							<Text as="p" size="lg" color="muted" >
+								{description}
+							</Text>
+						)}
+						{Astro.slots.has("actions") && (
+							<div class="cosy-hero-actions">
+								<slot name="actions" />
+							</div>
+						)}
+					</div>
+					{(hasVisual || illustration) && (
+						<div class="cosy-hero-illustration">
+							{hasVisual ? (
+								<slot name="visual" />
+							) : (
+								illustration && (
+									<TiltIllustration
+										src={illustration}
+										alt={illustrationAlt}
+										maxWidth={illustrationMaxWidth}
+										height="lg"
+										loading={illustrationLoading}
+									/>
+								)
+							)}
+						</div>
+					)}
+				</Flex>
+			</Container>
+		</section>
+	)
+}
+
+<style is:global>
+  @media (min-width: 64rem) {
+    .cosy-hero__split-flex {
+      flex-direction: row !important;
+    }
+  }
+
+	/* ── split / centered ─────────────────────────────────────────── */
+	.cosy-hero--split,
+	.cosy-hero--centered {
+		margin-bottom: 0;
+		border-bottom: 1px solid
+			color-mix(in oklab, var(--color-base-content) 10%, transparent);
+		background: linear-gradient(
+			to bottom right,
+			color-mix(in oklab, var(--color-accent) 5%, transparent),
+			color-mix(in oklab, var(--color-info) 5%, transparent)
+		);
+		backdrop-filter: blur(4px);
+	}
+
+	.cosy-hero--split .cosy-hero-container,
+	.cosy-hero--centered .cosy-hero-container {
+		padding-inline: 1rem;
+	}
+
+	.cosy-hero-copy,
+	.cosy-hero-illustration {
+		width: 100%;
+	}
+
+	.cosy-hero-copy {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		text-align: center;
+	}
+
+	.cosy-hero-kicker {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 0.75rem;
+	}
+
+	.cosy-hero-kicker p,
+	.cosy-hero-copy h1,
+	.cosy-hero-copy > p {
+		margin: 0;
+	}
+
+	.cosy-hero-illustration {
+		display: flex;
+		justify-content: center;
+	}
+
+	/* CTA 按钮行：移动端居中，桌面端左对齐（见 .cosy-hero-actions） */
+	.cosy-hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 1rem;
+	}
+
+	@media (min-width: 40rem) {
+		.cosy-hero--split .cosy-hero-container,
+		.cosy-hero--centered .cosy-hero-container {
+			padding-inline: 1.5rem;
+		}
+	}
+
+	@media (min-width: 56rem) {
+		.cosy-hero--split .cosy-hero-container,
+		.cosy-hero--centered .cosy-hero-container {
+			padding-inline: 2rem;
+		}
+	}
+
+	/* 移动端（<lg）：插画按比例自适应、缩小占位，避免固定高度撑出大块空白 */
+	@media (max-width: 63.99rem) {
+		.cosy-hero-illustration img {
+			max-width: 28rem;
+			height: auto;
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.cosy-hero-copy,
+		.cosy-hero-illustration {
+			width: 50%;
+		}
+
+		.cosy-hero-copy {
+			text-align: left;
+		}
+
+		.cosy-hero-kicker {
+			justify-content: flex-start;
+		}
+
+		.cosy-hero-actions {
+			justify-content: flex-start;
+		}
+
+		.cosy-hero--centered .cosy-hero-copy {
+			width: auto;
+			flex: 0 1 auto;
+			max-width: 28rem;
+		}
+
+		.cosy-hero--centered .cosy-hero-illustration {
+			width: auto;
+			flex: 0 1 36rem;
+		}
+	}
+
+	/* ── backdrop ─────────────────────────────────────────────────── */
+	.cosy-hero--backdrop {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		min-height: clamp(24rem, 32vw, 30rem);
+		place-items: center;
+		overflow: hidden;
+		border-bottom: 1px solid
+			color-mix(in oklab, var(--color-base-content) 10%, transparent);
+		background: var(--color-base-200);
+	}
+
+	.cosy-hero--backdrop::before {
+		position: absolute;
+		z-index: -1;
+		background: radial-gradient(
+			ellipse 32% 72% at 50% 50%,
+			color-mix(in oklab, var(--color-base-100) 90%, transparent) 0%,
+			color-mix(in oklab, var(--color-base-100) 45%, transparent) 45%,
+			transparent 100%
+		);
+		content: '';
+		inset: 0;
+		pointer-events: none;
+	}
+
+	.cosy-hero-backdrop__art {
+		position: absolute;
+		z-index: -2;
+		width: 100%;
+		height: 100%;
+		inset: 0;
+		object-fit: cover;
+		object-position: center 58%;
+		opacity: 1;
+	}
+
+	.cosy-hero-backdrop__copy {
+		display: flex;
+		width: min(100% - 3rem, 56rem);
+		flex-direction: column;
+		align-items: center;
+		gap: 1rem;
+		padding-block: 4.5rem;
+		text-align: center;
+	}
+
+	.cosy-hero-backdrop__copy h1,
+	.cosy-hero-backdrop__copy p {
+		margin: 0;
+	}
+
+	.cosy-hero-backdrop__copy h1 {
+		color: var(--color-base-content);
+		font-size: clamp(2.25rem, 5vw, 3.75rem);
+		font-weight: 750;
+		letter-spacing: -0.04em;
+		line-height: 1.12;
+		text-shadow: 0 2px 24px
+			color-mix(in oklab, var(--color-base-100) 72%, transparent);
+	}
+
+	.cosy-hero-backdrop__copy p {
+		max-width: 48rem;
+		color: color-mix(in oklab, var(--color-base-content) 82%, transparent);
+		font-size: clamp(1.125rem, 2vw, 1.375rem);
+		line-height: 1.7;
+		text-shadow: 0 1px 18px
+			color-mix(in oklab, var(--color-base-100) 78%, transparent);
+	}
+
+	@media (max-width: 48rem) {
+		.cosy-hero--backdrop {
+			min-height: 24rem;
+		}
+
+		.cosy-hero-backdrop__art {
+			object-position: center 54%;
+		}
+
+		.cosy-hero-backdrop__copy {
+			width: min(100% - 2rem, 36rem);
+			gap: 0.875rem;
+			padding-block: 4rem;
+		}
+	}
+
+	/* ── exam ─────────────────────────────────────────────────────── */
+	.cosy-hero--exam {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		background: var(
+			--cosy-hero-exam-bg,
+			linear-gradient(
+				to bottom right,
+				color-mix(in oklab, var(--color-accent) 5%, transparent),
+				color-mix(in oklab, var(--color-info) 5%, transparent)
+			),
+			linear-gradient(
+				135deg,
+				color-mix(in oklab, var(--color-primary) 10%, transparent),
+				var(--color-base-100),
+				color-mix(in oklab, var(--color-secondary) 10%, transparent)
+			),
+			var(--color-base-100)
+		);
+		border-bottom: 1px solid
+			var(
+				--cosy-hero-exam-border,
+				color-mix(in oklab, var(--color-base-content) 10%, transparent)
+			);
+		backdrop-filter: var(--cosy-hero-exam-blur, blur(4px));
+		-webkit-backdrop-filter: var(--cosy-hero-exam-blur, blur(4px));
+	}
+
+	.cosy-hero-exam__inner {
+		width: 100%;
+		max-width: 80rem;
+		margin-inline: auto;
+		padding: 1.6rem 1rem 2rem;
+	}
+
+	@media (min-width: 40rem) {
+		.cosy-hero-exam__inner {
+			padding-inline: 1.5rem;
+		}
+	}
+
+	@media (min-width: 56rem) {
+		.cosy-hero-exam__inner {
+			padding-inline: 2rem;
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.cosy-hero--exam {
+			min-height: 26.5625rem;
+		}
+	}
+
+	.cosy-hero-exam__grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 19rem;
+		gap: 2.5rem;
+		align-items: center;
+	}
+
+	.cosy-hero-exam__main {
+		min-width: 0;
+	}
+
+	.cosy-hero-exam__kicker {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0;
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--cosy-hero-exam-accent, #0071e3);
+	}
+
+	.cosy-hero-exam__kicker-dot {
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 50%;
+		background: var(--cosy-hero-exam-accent, #0071e3);
+		box-shadow: 0 0 0 4px
+			var(--cosy-hero-exam-accent-soft, rgba(0, 113, 227, 0.08));
+	}
+
+	.cosy-hero-exam__title {
+		max-width: 46rem;
+		margin: 0.55rem 0 0.8rem;
+		color: var(--cosy-hero-exam-ink, #1d1d1f);
+		font-size: clamp(1.8rem, 3.1vw, 2.55rem);
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		line-height: 1.16;
+		text-wrap: balance;
+	}
+
+	.cosy-hero-exam__desc {
+		max-width: 42rem;
+		margin: 0 0 1.35rem;
+		color: var(--cosy-hero-exam-muted, #86868b);
+		font-size: 0.9688rem;
+		line-height: 1.7;
+	}
+
+	.cosy-hero-exam__ticket {
+		position: relative;
+		overflow: hidden;
+		padding: 1.3rem 1.4rem 1.25rem;
+		border: 1px solid var(--cosy-hero-exam-line, rgba(0, 0, 0, 0.08));
+		border-radius: 1.5rem;
+		background: var(--cosy-hero-exam-surface, #ffffff);
+		box-shadow: var(
+			--cosy-hero-exam-shadow,
+			0 1px 2px rgba(16, 24, 40, 0.03),
+			0 12px 32px -20px rgba(16, 24, 40, 0.18)
+		);
+	}
+
+	.cosy-hero-exam__ticket-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+
+	.cosy-hero-exam__ticket-label {
+		font-size: 0.6875rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--cosy-hero-exam-muted, #86868b);
+	}
+
+	.cosy-hero-exam__ticket-badge {
+		display: inline-flex;
+		align-items: center;
+		height: 1.5rem;
+		padding: 0 0.55rem;
+		border-radius: 999px;
+		background: var(--cosy-hero-exam-accent-soft, rgba(0, 113, 227, 0.08));
+		color: var(--cosy-hero-exam-accent, #0071e3);
+		font-size: 0.7188rem;
+		font-weight: 700;
+		white-space: nowrap;
+	}
+
+	.cosy-hero-exam__ticket-year {
+		margin: 0.55rem 0 0.4rem;
+		color: var(--cosy-hero-exam-ink, #1d1d1f);
+		font-size: 3.5rem;
+		font-weight: 800;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: -0.05em;
+		line-height: 1;
+	}
+
+	.cosy-hero-exam__ticket-subject {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		color: var(--cosy-hero-exam-ink, #1d1d1f);
+		font-size: 0.9375rem;
+		font-weight: 600;
+	}
+
+	.cosy-hero-exam__ticket-icon {
+		display: inline-grid;
+		place-items: center;
+		width: 1.75rem;
+		height: 1.75rem;
+		border-radius: 0.55rem;
+		background: var(--cosy-hero-exam-accent-soft, rgba(0, 113, 227, 0.08));
+		color: var(--cosy-hero-exam-accent, #0071e3);
+	}
+
+	.cosy-hero-exam__ticket-icon svg,
+	.cosy-hero-exam__ticket-icon img,
+	.cosy-hero-exam__ticket-icon .cosy-icon-illustration {
+		width: 1.15rem;
+		height: 1.15rem;
+	}
+
+	.cosy-hero-exam__ticket-rule {
+		margin: 0.95rem 0;
+		border-top: 1px dashed var(--cosy-hero-exam-line, rgba(0, 0, 0, 0.08));
+	}
+
+	.cosy-hero-exam__ticket-facts {
+		display: grid;
+		gap: 0.45rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.cosy-hero-exam__ticket-facts li {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--cosy-hero-exam-ink-2, #3a3a3c);
+		font-size: 0.8125rem;
+		font-weight: 500;
+	}
+
+	.cosy-hero-exam__ticket-dot {
+		width: 0.375rem;
+		height: 0.375rem;
+		border-radius: 50%;
+		background: var(--cosy-hero-exam-accent, #0071e3);
+		opacity: 0.65;
+	}
+
+	.cosy-hero-exam__ticket-watermark {
+		position: absolute;
+		right: -0.35rem;
+		bottom: -2.1rem;
+		color: var(--cosy-hero-exam-watermark, rgba(0, 0, 0, 0.035));
+		font-size: 7.5rem;
+		font-weight: 800;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: -0.06em;
+		line-height: 1;
+		pointer-events: none;
+		user-select: none;
+	}
+
+	@media (max-width: 1080px) {
+		.cosy-hero-exam__grid {
+			grid-template-columns: minmax(0, 1fr) 17.5rem;
+			gap: 2rem;
+		}
+	}
+
+	@media (max-width: 960px) {
+		.cosy-hero-exam__grid {
+			grid-template-columns: 1fr;
+		}
+
+		.cosy-hero-exam__ticket {
+			display: none;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.cosy-hero-exam__inner {
+			padding: 1.1rem 1rem 1.4rem;
+		}
+
+		.cosy-hero-exam__title {
+			margin: 0.5rem 0 0.6rem;
+			font-size: 1.55rem;
+			line-height: 1.22;
+		}
+
+		.cosy-hero-exam__desc {
+			margin-bottom: 1.1rem;
+			font-size: 0.875rem;
+			line-height: 1.65;
+		}
+	}
+
+	/* ── experiment ───────────────────────────────────────────────── */
+	.cosy-hero--experiment {
+		position: relative;
+	}
+
+	.cosy-hero--experiment-compact {
+		display: flex;
+		align-items: center;
+		gap: clamp(18px, 4vw, 32px);
+		margin: 0 auto clamp(34px, 6vw, 56px);
+		padding: clamp(18px, 3vw, 28px);
+		border: 1px solid var(--cosy-hero-exp-border);
+		border-radius: 18px;
+		background: var(--cosy-hero-exp-bg);
+	}
+
+	.cosy-hero--experiment-compact .cosy-hero-experiment__thumb {
+		flex: 0 0 clamp(96px, 14vw, 140px);
+		aspect-ratio: 1;
+	}
+
+	.cosy-hero--experiment-compact .cosy-hero-experiment__thumb svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	.cosy-hero-experiment__copy {
+		min-width: 0;
+	}
+
+	.cosy-hero-experiment__title {
+		margin: 0;
+		font-family: Georgia, "Songti SC", "STSong", serif;
+	}
+
+	.cosy-hero--experiment-compact .cosy-hero-experiment__eyebrow {
+		margin: 0 0 12px;
+		color: var(--cosy-hero-exp-accent);
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: clamp(0.7rem, 1.5vw, 0.82rem);
+		letter-spacing: 0.1em;
+	}
+
+	.cosy-hero-experiment__eyebrow-sep {
+		color: var(--cosy-hero-exp-sep, inherit);
+	}
+
+	.cosy-hero--experiment-compact .cosy-hero-experiment__title {
+		color: var(--cosy-hero-exp-ink);
+		font-size: clamp(2rem, 5vw, 3.25rem);
+		letter-spacing: var(--cosy-hero-exp-title-spacing, -0.08em);
+		line-height: 1.15;
+	}
+
+	.cosy-hero--experiment-compact .cosy-hero-experiment__intro {
+		max-width: 42rem;
+		margin: clamp(10px, 2vw, 16px) 0 0;
+		color: var(--cosy-hero-exp-muted);
+		font-size: clamp(0.92rem, 1.8vw, 1.05rem);
+		line-height: 1.65;
+	}
+
+	@media (max-width: 520px) {
+		.cosy-hero--experiment-compact {
+			align-items: flex-start;
+			gap: 14px;
+			padding: 16px;
+		}
+
+		.cosy-hero--experiment-compact .cosy-hero-experiment__thumb {
+			flex-basis: 82px;
+		}
+
+		.cosy-hero--experiment-compact .cosy-hero-experiment__eyebrow {
+			margin-bottom: 8px;
+			letter-spacing: 0.04em;
+		}
+	}
+
+	.cosy-hero--experiment-spotlight {
+		display: flex;
+		align-items: center;
+		gap: clamp(28px, 5vw, 64px);
+		margin: 0 auto clamp(42px, 7vw, 72px);
+		padding: clamp(28px, 5vw, 54px) clamp(28px, 6vw, 72px);
+		border: 1px solid var(--cosy-hero-exp-border);
+		border-radius: 24px;
+		background: var(--cosy-hero-exp-bg);
+	}
+
+	.cosy-hero--experiment-spotlight .cosy-hero-experiment__thumb {
+		display: grid;
+		width: clamp(112px, 14vw, 166px);
+		flex: 0 0 clamp(112px, 14vw, 166px);
+		aspect-ratio: 1;
+		place-items: center;
+		border: 2px solid var(--cosy-hero-exp-thumb-border);
+		border-radius: 50%;
+		color: var(--cosy-hero-exp-thumb-color);
+		background: var(--cosy-hero-exp-thumb-bg);
+	}
+
+	.cosy-hero--experiment-ring .cosy-hero-experiment__thumb {
+		position: relative;
+	}
+
+	.cosy-hero--experiment-ring .cosy-hero-experiment__thumb::before {
+		position: absolute;
+		width: 72%;
+		height: 72%;
+		border: 1px dashed var(--cosy-hero-exp-ring);
+		border-radius: 50%;
+		content: '';
+	}
+
+	.cosy-hero--experiment-spotlight .cosy-hero-experiment__thumb svg {
+		width: 48%;
+		height: 48%;
+		stroke-width: 1.35;
+	}
+
+	.cosy-hero--experiment-ring .cosy-hero-experiment__thumb svg {
+		position: relative;
+		z-index: 1;
+	}
+
+	.cosy-hero--experiment-spotlight .cosy-hero-experiment__eyebrow {
+		margin: 0 0 clamp(14px, 2vw, 22px);
+		color: var(--cosy-hero-exp-accent);
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: clamp(0.82rem, 1.5vw, 1.06rem);
+		letter-spacing: 0.1em;
+	}
+
+	.cosy-hero--experiment-spotlight .cosy-hero-experiment__eyebrow-sep {
+		margin: 0 8px;
+	}
+
+	.cosy-hero--experiment-spotlight .cosy-hero-experiment__title {
+		color: var(--cosy-hero-exp-ink);
+		font-size: clamp(2.4rem, 5.8vw, 5rem);
+		letter-spacing: -0.08em;
+		line-height: 1.08;
+	}
+
+	@media (min-width: 621px) {
+		.cosy-hero--experiment-title-wrap .cosy-hero-experiment__title {
+			text-wrap: balance;
+		}
+	}
+
+	@media (max-width: 620px) {
+		.cosy-hero--experiment-title-wrap .cosy-hero-experiment__title {
+			text-wrap: pretty;
+		}
+	}
+
+	.cosy-hero--experiment-spotlight .cosy-hero-experiment__intro {
+		max-width: 42rem;
+		margin: clamp(12px, 2vw, 20px) 0 0;
+		color: var(--cosy-hero-exp-muted);
+		font-size: clamp(0.95rem, 1.9vw, 1.12rem);
+		line-height: 1.65;
+	}
+
+	.cosy-hero-experiment__lead {
+		max-width: 58rem;
+		margin: 0 auto clamp(38px, 6vw, 64px);
+		padding-left: clamp(20px, 3vw, 34px);
+		border-left: 4px solid var(--cosy-hero-exp-lead-border, #f26b4c);
+		color: var(--cosy-hero-exp-lead-ink);
+		font-family: Georgia, "Songti SC", "STSong", serif;
+		font-size: clamp(1.35rem, 2.5vw, 1.95rem);
+		letter-spacing: -0.04em;
+		line-height: 1.8;
+	}
+
+	@media (max-width: 620px) {
+		.cosy-hero--experiment-spotlight {
+			align-items: flex-start;
+			gap: 18px;
+			padding: 24px;
+		}
+
+		.cosy-hero--experiment-spotlight .cosy-hero-experiment__thumb {
+			width: 82px;
+			flex-basis: 82px;
+		}
+
+		.cosy-hero--experiment-spotlight .cosy-hero-experiment__eyebrow {
+			margin-bottom: 10px;
+			letter-spacing: 0.04em;
+		}
+
+		.cosy-hero--experiment-mobile-stack {
+			flex-direction: column;
+			gap: 20px;
+		}
+	}
+
+	/* ── catalog ──────────────────────────────────────────────────── */
+	.cosy-hero--catalog {
+		position: relative;
+		overflow: hidden;
+		border-bottom: 1px solid var(
+			--cosy-hero-catalog-border,
+			rgba(15, 23, 42, 0.06)
+		);
+		background: var(--cosy-hero-catalog-bg, #f8fbff);
+		color: var(--cosy-hero-catalog-fg, #10203a);
+	}
+
+	.cosy-hero-catalog__inner {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		align-items: center;
+		gap: 2.5rem;
+		max-width: 80rem;
+		margin-inline: auto;
+		padding: 1.5rem 1rem 1rem;
+	}
+
+	.cosy-hero--catalog .cosy-hero-copy {
+		width: 100%;
+		min-width: 0;
+		max-width: 38rem;
+	}
+
+	.cosy-hero--catalog .cosy-hero-kicker p {
+		color: var(--cosy-hero-catalog-accent, var(--color-accent));
+	}
+
+	.cosy-hero--catalog .cosy-hero-copy h1 {
+		color: var(--cosy-hero-catalog-fg, var(--color-base-content));
+	}
+
+	.cosy-hero--catalog .cosy-hero-copy > p {
+		color: var(--cosy-hero-catalog-muted, var(--color-base-content));
+	}
+
+	.cosy-hero-catalog__visual {
+		position: relative;
+		isolation: isolate;
+		justify-self: end;
+		width: 100%;
+		max-width: 33rem;
+		min-width: 0;
+	}
+
+	.cosy-hero-catalog__chip {
+		position: absolute;
+		z-index: 2;
+		top: 0.95rem;
+		right: 0.95rem;
+		display: inline-flex;
+		align-items: center;
+		padding: 0.36rem 0.72rem;
+		border-radius: 999px;
+		background: var(--cosy-hero-catalog-chip-bg, rgba(255, 255, 255, 0.9));
+		color: var(--cosy-hero-catalog-chip-fg, #0071e3);
+		font-size: 0.74rem;
+		font-weight: 700;
+		letter-spacing: 0.01em;
+		line-height: 1.35;
+		box-shadow:
+			0 8px 20px -12px rgba(15, 23, 42, 0.45),
+			inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
+	}
+
+	.cosy-hero-catalog__panel {
+		display: flex;
+		flex-direction: column;
+		gap: 0.9rem;
+		width: 100%;
+	}
+
+	.cosy-hero-catalog__panel-chip {
+		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
+		padding: 0.34rem 0.78rem;
+		border-radius: 999px;
+		background: var(--cosy-hero-catalog-chip-bg, rgba(255, 255, 255, 0.9));
+		color: var(--cosy-hero-catalog-chip-fg, #0071e3);
+		font-size: 0.74rem;
+		font-weight: 700;
+		letter-spacing: 0.02em;
+		line-height: 1.35;
+		box-shadow: inset 0 0 0 1px
+			var(--cosy-hero-catalog-stat-border, rgba(16, 32, 58, 0.08));
+	}
+
+	.cosy-hero-catalog__panel-list {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.85rem;
+	}
+
+	.cosy-hero-catalog__panel-stat {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 1.1rem 1.35rem;
+		border: 1px solid
+			var(--cosy-hero-catalog-stat-border, rgba(16, 32, 58, 0.08));
+		border-radius: 1.25rem;
+		background: var(--cosy-hero-catalog-stat-bg, rgba(255, 255, 255, 0.7));
+		box-shadow: 0 18px 40px -30px rgba(15, 23, 42, 0.4);
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
+	}
+
+	.cosy-hero-catalog__panel-stat span {
+		color: var(--cosy-hero-catalog-muted, #516077);
+		font-size: 0.88rem;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		line-height: 1.4;
+	}
+
+	.cosy-hero-catalog__panel-stat strong {
+		color: var(--cosy-hero-catalog-fg, #10203a);
+		font-size: clamp(1.3rem, 2vw, 1.7rem);
+		font-weight: 750;
+		letter-spacing: -0.02em;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.15;
+		white-space: nowrap;
+	}
+
+	@media (min-width: 64rem) {
+		.cosy-hero-catalog__panel {
+			min-height: 24rem;
+			justify-content: center;
+		}
+	}
+
+	@media (min-width: 40rem) {
+		.cosy-hero-catalog__inner {
+			padding-inline: 1.5rem;
+		}
+	}
+
+	@media (min-width: 56rem) {
+		.cosy-hero-catalog__inner {
+			padding-inline: 2rem;
+		}
+	}
+
+	@media (max-width: 63.99rem) {
+		.cosy-hero-catalog__inner {
+			grid-template-columns: 1fr;
+		}
+
+		.cosy-hero--catalog .cosy-hero-copy {
+			max-width: 40rem;
+			margin-inline: auto;
+		}
+
+		.cosy-hero-catalog__visual {
+			justify-self: center;
+			max-width: 32rem;
+			margin-inline: auto;
+		}
+
+		.cosy-hero--catalog .cosy-hero-catalog__visual .cosy-tilt-illustration__image {
+			max-width: 28rem;
+			height: auto;
+		}
+	}
+
+	@media (max-width: 40rem) {
+		.cosy-hero-catalog__panel-stat {
+			padding: 0.85rem 1rem;
+			gap: 0.75rem;
+		}
+
+		.cosy-hero-catalog__panel-stat strong {
+			font-size: 1.25rem;
+		}
+
+		.cosy-hero-catalog__chip {
+			top: 0.7rem;
+			right: 0.7rem;
+			padding: 0.3rem 0.58rem;
+			font-size: 0.68rem;
+		}
+	}
+</style>

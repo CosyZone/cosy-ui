@@ -116,6 +116,8 @@ describe("cosy-ui public exports", () => {
 			"SidebarMobile",
 			"AuthCard",
 			"AuthPane",
+			"AppMainContent",
+			"HeroSection",
 		];
 		for (const name of components) {
 			expect(Cosy, `missing export: ${name}`).toHaveProperty(name);

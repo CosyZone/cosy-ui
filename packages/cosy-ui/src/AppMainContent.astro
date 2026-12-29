@@ -1,0 +1,62 @@
+---
+/**
+ * @component AppMainContent
+ * @description 主内容区：正文 / 页面两种布局 + 可选右侧目录。
+ */
+import TableOfContents from "./TableOfContents.astro";
+import Prose from "./Prose.astro";
+
+interface Props {
+  lang: 'zh-cn' | 'en';
+  isArticle?: boolean;
+  showTableOfContents?: boolean;
+  layout?: 'column' | 'row';
+  articleBottomViews?: ReadonlyArray<{
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    component: any;
+  }>;
+}
+
+const {
+  lang,
+  isArticle = false,
+  showTableOfContents = false,
+  layout = 'column',
+  articleBottomViews = [],
+} = Astro.props as Props;
+---
+
+<main class="site-main-content" data-layout={layout}>
+  {
+    isArticle ? (
+      <article class="site-main-content__article">
+        <Prose>
+          <slot />
+        </Prose>
+        {articleBottomViews.map((view) => (
+          <view.component lang={lang} />
+        ))}
+      </article>
+    ) : (
+      <div class="site-main-content__page">
+        <slot />
+      </div>
+    )
+  }
+
+  {
+    showTableOfContents && isArticle ? (
+      <div data-app-chrome>
+        <TableOfContents lang={lang} />
+      </div>
+    ) : null
+  }
+</main>
+
+<style is:global>
+  .site-main-content { display: flex; min-width: 0; width: 100%; flex: 1 1 auto; flex-direction: column; }
+  .site-main-content[data-layout='row'] { flex-direction: row; }
+  .site-main-content__article { width: 100%; max-width: 56rem; min-height: 100vh; flex: 1 1 auto; margin-inline: auto; padding: 0 .5rem 24rem; }
+  .site-main-content__page { width: 100%; flex: 1 1 auto; }
+  @media (min-width: 64rem) { .site-main-content__article { padding-inline: 1rem; } }
+</style>
