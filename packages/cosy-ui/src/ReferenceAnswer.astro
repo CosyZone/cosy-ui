@@ -1,0 +1,179 @@
+---
+/**
+ * @component ReferenceAnswer
+ * @description 参考答案内容块。
+ */
+/*
+  ReferenceAnswer 参考答案展示组件 (Astro 版本)
+
+  组件描述：用于在文档中展示折叠的参考答案，支持标题、标签和说明。
+
+  组件功能：
+  - 折叠/展开功能
+  - 支持标签显示
+  - 多种视觉风格选择（渐变、玻璃态、霓虹、卡片等）
+  - 主题系统适配
+  - 响应式设计
+
+  使用示例：
+  <ReferenceAnswer title="参考答案" variant="gradient">
+    <p>这是答案内容...</p>
+  </ReferenceAnswer>
+
+  <ReferenceAnswer title="参考答案" variant="neon" tags={['方法一', '方法二']}>
+    <p>这是答案内容...</p>
+  </ReferenceAnswer>
+
+  Props:
+  - title: String - 标题，默认为"参考答案"
+  - tags: Array - 标签数组，可选
+  - variant: String - 视觉风格，可选值：
+    * 'default' - 默认样式（原来的样式）
+    * 'gradient' - 渐变背景 + 玻璃态效果
+    * 'glass' - 磨砂玻璃效果
+    * 'neon' - 霓虹发光效果
+    * 'card' - 卡片式设计 + 彩色边框
+    * 'spotlight' - 聚光灯效果
+*/
+
+interface Props {
+  title?: string;
+  tags?: string[] | string;
+  variant?: 'default' | 'gradient' | 'glass' | 'neon' | 'card' | 'spotlight';
+  class?: string;
+  showChevron?: boolean;
+}
+
+const {
+  title = '参考答案',
+  tags = [],
+  variant = 'gradient',
+  class: className,
+  showChevron = false,
+} = Astro.props;
+const normalizedTags = Array.isArray(tags)
+  ? tags
+  : typeof tags === 'string'
+    ? tags
+        .split(',')
+        .map((tag) => tag.trim())
+        .filter(Boolean)
+    : [];
+
+// 标签的视觉随整体风格变化
+const tagClassMap = {
+  default: 'cosy-block__tag--primary',
+  gradient: 'cosy-block__tag--tone',
+  glass: 'cosy-block__tag--tone-soft',
+  neon: 'cosy-block__tag--tone-strong',
+  card: 'cosy-block__tag--tone',
+  spotlight: 'cosy-block__tag--tone',
+} as const;
+
+// 生成唯一 ID 用于多个实例
+const componentId = `reference-answer-${Math.random().toString(36).substring(2, 9)}`;
+
+// 折叠块的 default 变体是「整圈描边 + 淡底」，与概念块的「左侧色条」不同，
+// 因此在样式层用 panel 区分；data-variant 仍然保留 spotlight 的行为判断。
+const styleVariant = variant === 'default' ? 'panel' : variant;
+---
+
+<div
+  ignore-heading
+  class:list={[
+    'cosy-block cosy-block--success cosy-block--collapsible cosy-block--margin-compact',
+    'cosy-collapse cosy-reference-answer',
+    className,
+  ]}
+  data-reference-answer-id={componentId}
+  data-variant={styleVariant}>
+  <!-- Spotlight 效果的光斑（仅在 spotlight variant 时显示） -->
+  {
+    variant === 'spotlight' && (
+      <div class="cosy-block__spotlight cosy-block__spotlight--behind" />
+    )
+  }
+
+  <input type="checkbox" id={componentId} />
+  {/*
+    折叠开关用 <label for> 指向那个 checkbox：checkbox 本身是 opacity:0 的
+    CSS 折叠控件，屏幕阅读器读到的是一个「没有名字的复选框」；把标题换成
+    <label for={componentId}> 之后，可访问名称就有了，点击标题也能切换。
+  */}
+  <label for={componentId} class="cosy-collapse__title cosy-block__collapse-title">
+    <span class="cosy-block__collapse-title-inner">
+      <span>{title}</span>
+    </span>
+    {
+      showChevron && (
+        <span class="kpp-answer-chevron" aria-hidden="true" />
+      )
+    }
+  </label>
+  <div class="cosy-collapse__content cosy-block__collapse-content">
+    {
+      normalizedTags.length > 0 && (
+        <div class="cosy-block__tags">
+          {normalizedTags.map((tag) => (
+            <span class={`cosy-block__tag ${tagClassMap[variant]}`}>
+              {tag}
+            </span>
+          ))}
+        </div>
+      )
+    }
+    <slot />
+  </div>
+</div>
+
+<style is:global>
+  .cosy-block__tag:hover {
+    transform: scale(1.05);
+  }
+</style>
+
+<script>
+  // 处理 spotlight 鼠标跟踪效果
+  function initSpotlight(answerId: string) {
+    const container = document.querySelector(
+      `.cosy-reference-answer[data-reference-answer-id="${answerId}"][data-variant="spotlight"]`,
+    ) as HTMLElement | null;
+
+    if (!container) return;
+
+    if (container.hasAttribute('data-spotlight-initialized')) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = container.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      container.style.setProperty('--cosy-block-mouse-x', `${x}%`);
+      container.style.setProperty('--cosy-block-mouse-y', `${y}%`);
+    };
+
+    container.addEventListener('mousemove', handleMouseMove);
+    container.style.setProperty('--cosy-block-mouse-x', '50%');
+    container.style.setProperty('--cosy-block-mouse-y', '50%');
+    container.setAttribute('data-spotlight-initialized', 'true');
+  }
+
+  function initAllReferenceAnswers() {
+    const containers = document.querySelectorAll(
+      '.cosy-reference-answer[data-reference-answer-id]',
+    );
+    containers.forEach((container) => {
+      const answerId = container.getAttribute('data-reference-answer-id');
+      if (!answerId) return;
+
+      initSpotlight(answerId);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAllReferenceAnswers);
+  } else {
+    initAllReferenceAnswers();
+  }
+
+  document.addEventListener('astro:page-load', initAllReferenceAnswers);
+</script>

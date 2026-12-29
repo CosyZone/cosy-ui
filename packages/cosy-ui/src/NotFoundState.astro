@@ -1,0 +1,122 @@
+---
+/**
+ * @component NotFoundState
+ * @description 404 / 未找到状态面板。
+ */
+interface Props {
+  eyebrow: string;
+  title: string;
+  description: string;
+  id?: string;
+  idLabel?: string;
+  class?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  description,
+  id,
+  idLabel,
+  class: className = '',
+} = Astro.props as Props;
+---
+
+<div class={['cosy-not-found', className].filter(Boolean).join(' ')}>
+  <div class="cosy-not-found__inner">
+    <div class="cosy-not-found__illustration">
+      <slot name="illustration" />
+    </div>
+    <div class="cosy-not-found__copy">
+      <p class="cosy-not-found__eyebrow">{eyebrow}</p>
+      <h1 class="cosy-not-found__title">{title}</h1>
+      <p class="cosy-not-found__description">{description}</p>
+      {
+        id && idLabel && (
+          <p class="cosy-not-found__id">
+            {idLabel} <code>{id}</code>
+          </p>
+        )
+      }
+    </div>
+    <div class="cosy-not-found__actions">
+      <slot name="actions" />
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .cosy-not-found {
+    width: 100%;
+    margin-inline: auto;
+    max-width: none;
+    padding: 2rem;
+  }
+
+  .cosy-not-found__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    padding-block: 3rem;
+    text-align: center;
+  }
+
+  .cosy-not-found__illustration {
+    width: 100%;
+    max-width: var(--cosy-container-2xl);
+  }
+
+  .cosy-not-found__copy > :not(:last-child) {
+    margin-block-start: 0;
+    margin-block-end: 0.75rem;
+  }
+
+  .cosy-not-found__eyebrow {
+    font-size: var(--cosy-text-sm);
+    line-height: var(--cosy-text-sm--line-height);
+    font-weight: var(--cosy-font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    color: var(--color-primary);
+  }
+
+  .cosy-not-found__title {
+    font-size: var(--cosy-text-2xl);
+    line-height: var(--cosy-text-2xl--line-height);
+    font-weight: var(--cosy-font-weight-bold);
+    color: var(--color-base-content);
+  }
+
+  @media (min-width: 1024px) {
+    .cosy-not-found__title {
+      font-size: var(--cosy-text-3xl);
+      line-height: var(--cosy-text-3xl--line-height);
+    }
+  }
+
+  .cosy-not-found__description {
+    max-width: var(--cosy-container-xl);
+    margin-inline: auto;
+    color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+  }
+
+  .cosy-not-found__id {
+    display: inline-block;
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    border-radius: var(--cosy-radius-md);
+    background-color: color-mix(in oklab, var(--color-base-200) 50%, transparent);
+    font-family: var(--cosy-font-mono);
+    font-size: var(--cosy-text-xs);
+    line-height: var(--cosy-text-xs--line-height);
+    color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+  }
+
+  .cosy-not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+/**
+ * @component Shell
+ * @description 媒体卡片外壳（图标 + 封面插槽）。
+ */
+interface Props {
+  as?: 'a' | 'div';
+  href?: string;
+  interactive?: boolean;
+  class?: string;
+}
+
+const {
+  as = 'a',
+  href,
+  interactive = true,
+  class: className = '',
+} = Astro.props as Props;
+
+const Tag = as;
+---
+
+<Tag
+  href={href}
+  class={[
+    'cosy-media-card-shell',
+    interactive && 'cosy-media-card-shell--interactive',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ')}>
+  <slot />
+</Tag>
+
+<style is:global>
+  .cosy-media-card-shell {
+    display: block;
+    height: 100%;
+    /* 圆角与内阴影取面试卡片的观感（Card rounding="xl" + shadow="inner"）：
+       内阴影必须落在卡片自身，放在外层容器会被卡片底色盖住。 */
+    border-radius: 0.75rem;
+    box-shadow: inset 0 2px 4px 0 #0000000d;
+    border-style: solid;
+    border-width: 1px;
+    border-color: color-mix(in oklab, var(--color-base-300) 80%, transparent);
+    /* 迁移前的 bg-gradient-to-br from-base-100 to-base-200/30。 */
+    background-image: linear-gradient(
+      to bottom right in oklab,
+      var(--color-base-100) 0%,
+      color-mix(in oklab, var(--color-base-200) 30%, transparent) 100%
+    );
+    -webkit-backdrop-filter: blur(var(--cosy-blur-sm));
+    backdrop-filter: blur(var(--cosy-blur-sm));
+    padding: 1.5rem;
+    transition-property: box-shadow;
+    transition-timing-function: var(--cosy-ease-in-out);
+    transition-duration: 0.15s;
+  }
+
+  .cosy-media-card-shell:hover {
+    /* 迁移前的 hover:shadow-lg，无对应令牌；内阴影段保留，悬停只叠加外阴影。 */
+    box-shadow:
+      inset 0 2px 4px 0 #0000000d,
+      0 10px 15px -3px #0000001a,
+      0 4px 6px -4px #0000001a;
+  }
+
+  .cosy-media-card-shell--interactive {
+    cursor: pointer;
+    text-decoration-line: none;
+  }
+</style>

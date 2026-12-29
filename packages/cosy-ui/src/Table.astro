@@ -1,0 +1,48 @@
+---
+/**
+ * @component Table
+ * @description 表格容器。
+ */
+const { class: className = '', children: _children, ...rest } = Astro.props;
+---
+
+<div class="cosy-prose-exclude cosy-mdx-table">
+  <table class={`cosy-table cosy-mdx-table__table ${className}`} {...rest}>
+    <slot />
+  </table>
+</div>
+
+<style is:global>
+  .cosy-mdx-table {
+    margin-block: 1.5rem;
+    overflow-x: auto;
+    border-radius: var(--cosy-radius-lg);
+    /* 迁移前的 shadow-inner：inset 0 2px 4px 0 #0000000d，无对应令牌。 */
+    box-shadow: inset 0 2px 4px 0 #0000000d;
+    border-style: solid;
+    border-width: 1px;
+    border-color: color-mix(in oklab, var(--color-base-300) 80%, transparent);
+    background-color: color-mix(in oklab, var(--color-base-100) 60%, transparent);
+  }
+
+  .cosy-mdx-table__table {
+    /*
+     * DaisyUI 的 .table 把 border-spacing 归零，共享的 cosy-table 没有这一条；
+     * 沿用浏览器默认的 2px 会让单元格之间多出缝隙，故在此补齐。
+     */
+    border-spacing: 0;
+  }
+
+  /* 迁移前的 table-zebra：偶数行铺 base-200 底色。 */
+  .cosy-mdx-table__table :global(tbody tr:nth-child(2n)) {
+    background-color: var(--color-base-200);
+  }
+
+  .cosy-mdx-table :global(thead) {
+    background-color: color-mix(in oklab, var(--color-primary) 7%, transparent);
+  }
+
+  .cosy-mdx-table :global(thead th) {
+    color: var(--color-base-content);
+  }
+</style>
