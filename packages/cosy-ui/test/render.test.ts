@@ -12,6 +12,7 @@ import Container from "../src/Container.astro";
 import DeckCard from "../src/DeckCard.astro";
 import AstroIcon from "../src/AstroIcon.astro";
 import Heading from "../src/Heading.astro";
+import HeroSection from "../src/HeroSection.astro";
 import MathFormula from "../src/MathFormula.astro";
 import TableOfContents from "../src/TableOfContents.astro";
 import Text from "../src/Text.astro";
@@ -175,6 +176,18 @@ describe("cosy-ui server rendering", () => {
 		});
 		expect(html).toContain("cosy-icon-illustration--xl");
 		expect(html).toContain("--cosy-icon-illustration-color:");
+	});
+
+	it("HeroSection split and centered constrain inner container to supported width", async () => {
+		const container = await AstroContainer.create();
+		for (const props of [{ heading: "站在巨人肩膀上" }, { heading: "开放平台", layout: "centered" }]) {
+			const html = await container.renderToString(HeroSection, { props });
+			expect(html).toContain("cosy-hero-container");
+			expect(html).toContain("cosy-container--width-2xl");
+			expect(html).not.toContain("cosy-container--width-7xl");
+			expect(html).toContain("cosy-container--pt-lg");
+			expect(html).toContain("cosy-container--pb-md");
+		}
 	});
 
 });
