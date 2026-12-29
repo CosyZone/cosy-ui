@@ -1,0 +1,128 @@
+---
+/**
+ * @component MilestoneCard
+ * @description 里程碑卡片：eyebrow + 标题 + 描述 + 技能徽章 + 行动按钮。
+ */
+import Badge from "./Badge.astro";
+import Container from "./Container.astro";
+import Heading from "./Heading.astro";
+import Icon from "./Icon.astro";
+import Text from "./Text.astro";
+import Button from "./Button.astro";
+import Flex from "./Flex.astro";
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  description?: string;
+  icon?: any;
+  href?: string;
+  actionLabel?: string;
+  skills?: string[];
+}
+
+const {
+  eyebrow,
+  title,
+  description = '',
+  icon,
+  href,
+  actionLabel = '',
+  skills = [],
+} = Astro.props as Props;
+---
+
+<Container
+  width="full"
+  centered={false}
+  background="base-100"
+  border="sm"
+  borderColor="primary"
+  shadow="sm"
+  rounded="2xl"
+  class="cosy-milestone-card"
+>
+  <Flex
+    direction="col"
+    gap="xl"
+    align="start"
+    responsiveDirection="row-at-md"
+    responsiveAlign="center-at-md"
+    justify="between"
+    class="cosy-milestone-card__layout"
+  >
+    <Flex direction="col" gap="md" class="cosy-milestone-card__content">
+      <Flex align="center" gap="sm" class="cosy-milestone-card__eyebrow">
+        {icon && <Icon icon={icon} size="md" tone="primary" />}
+        <Text as="span" size="xs" weight="semibold" color="primary">
+          {eyebrow}
+        </Text>
+      </Flex>
+
+      <Heading level={3} class="cosy-milestone-card__title">
+        {title}
+      </Heading>
+
+      {description && (
+        <Text as="p" size="sm" color="muted" class="cosy-milestone-card__description">
+          {description}
+        </Text>
+      )}
+
+      {skills.length > 0 && (
+        <Flex wrap gap="sm" class="cosy-milestone-card__skills">
+          {skills.map((skill) => <Badge outline size="sm">{skill}</Badge>)}
+        </Flex>
+      )}
+    </Flex>
+
+    {href && actionLabel && (
+      <Button href={href} size="md" class="cosy-milestone-card__action">
+        {actionLabel}
+        <span aria-hidden="true">↗</span>
+      </Button>
+    )}
+  </Flex>
+</Container>
+
+<style is:global>
+  .kui-milestone-card {
+    margin-block: 1.5rem;
+    background: linear-gradient(
+      125deg,
+      color-mix(in oklab, var(--color-primary) 10%, transparent),
+      var(--color-base-100),
+      color-mix(in oklab, var(--color-secondary) 10%, transparent)
+    );
+  }
+
+  @media (min-width: 48rem) {
+    .cosy-milestone-card__layout {
+      flex-direction: row !important;
+      align-items: center !important;
+    }
+  }
+
+  .cosy-milestone-card__layout {
+    width: 100%;
+  }
+
+  .cosy-milestone-card__content {
+    min-width: 0;
+  }
+
+  .cosy-milestone-card__title,
+  .cosy-milestone-card__description {
+    margin: 0;
+  }
+
+  .cosy-milestone-card__description {
+    max-width: 42rem;
+  }
+
+  .cosy-milestone-card__action {
+    flex-shrink: 0;
+    border-radius: 0.75rem;
+    text-decoration: none;
+  }
+</style>

@@ -1,0 +1,168 @@
+---
+/**
+ * @component LearningChecklist
+ * @description 学习清单：可展开的 checklist 卡片（含完成状态与进度提示）。
+ */
+import Button from "./Button.astro";
+import Container from "./Container.astro";
+import Flex from "./Flex.astro";
+import Text from "./Text.astro";
+
+interface Props {
+  id: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  lesson: string;
+  checklistLabel: string;
+  completionText: string;
+  completedStatus: string;
+  incompleteStatus: string;
+  hintText: string;
+  quizUrl?: string;
+  quizLabel?: string;
+  openChecklistLabel?: string;
+  closeChecklistLabel?: string;
+  statusWhen?: 'always' | 'expanded';
+  tone?: 'primary' | 'success';
+  spacing?: 'normal' | 'spacious';
+}
+
+const {
+  id,
+  eyebrow,
+  title,
+  description,
+  lesson,
+  checklistLabel,
+  completionText,
+  completedStatus,
+  incompleteStatus,
+  hintText,
+  quizUrl,
+  quizLabel,
+  openChecklistLabel,
+  closeChecklistLabel,
+  statusWhen = 'always',
+  tone = 'primary',
+  spacing = 'normal',
+} = Astro.props as Props;
+const checklistId = `${id}-checklist`;
+const titleId = `${id}-title`;
+---
+
+<div data-learning-checklist data-tone={tone} data-spacing={spacing}>
+<Container
+  width="full"
+  centered={false}
+  background="base-200"
+  shadow="sm"
+  rounded="2xl"
+  aria-labelledby={titleId}
+  class="cosy-learning-checklist"
+>
+  <Flex direction="col" gap="lg" justify="between" class="cosy-learning-checklist__intro">
+    <div class="cosy-learning-checklist__copy">
+      <Text as="p" size="xs" weight="semibold" color="primary" class="cosy-learning-checklist__eyebrow">{eyebrow}</Text>
+      <h2 id={titleId} class="cosy-learning-checklist__title cosy-text--xl cosy-text--weight-bold">{title}</h2>
+      <Text as="p" size="sm" color="muted" class="cosy-learning-checklist__description">{description}</Text>
+      <p
+        class="cosy-learning-checklist__status cosy-text--xs cosy-text--muted"
+        aria-live="polite"
+        data-status
+        data-completed-status={completedStatus}
+        data-incomplete-status={incompleteStatus}
+        hidden={statusWhen === 'expanded'}
+      >{incompleteStatus}</p>
+    </div>
+
+    {quizUrl && quizLabel && (
+      <Button class="cosy-learning-checklist__quiz-link" href={quizUrl} target="_blank" rel="noreferrer">
+        {quizLabel}<span aria-hidden="true">↗</span>
+      </Button>
+    )}
+  </Flex>
+
+  <div class="cosy-learning-checklist__details">
+    <Button
+      variant="ghost"
+      class="cosy-learning-checklist__toggle"
+      aria-expanded="false"
+      aria-controls={checklistId}
+      data-toggle
+      data-open-label={openChecklistLabel ?? checklistLabel}
+      data-close-label={closeChecklistLabel ?? checklistLabel}
+    >
+      <span data-toggle-label>{openChecklistLabel ?? checklistLabel}：{lesson}</span>
+      <span aria-hidden="true" class="cosy-learning-checklist__toggle-icon" data-toggle-icon>+</span>
+    </Button>
+
+    <div id={checklistId} class="cosy-learning-checklist__body cosy-flex cosy-flex--col cosy-flex--gap-sm" data-body hidden>
+      <label class="cosy-learning-checklist__completion">
+        <input type="checkbox" class="cosy-learning-checklist__checkbox" data-completion />
+        <Text as="span" size="sm" color="muted">{completionText}</Text>
+      </label>
+      <Text as="p" size="xs" color="muted" class="cosy-learning-checklist__hint">{hintText}</Text>
+    </div>
+  </div>
+</Container>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-learning-checklist]')) {
+    const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]');
+    const body = root.querySelector<HTMLElement>('[data-body]');
+    const status = root.querySelector<HTMLElement>('[data-status]');
+    const checkbox = root.querySelector<HTMLInputElement>('[data-completion]');
+    const label = root.querySelector<HTMLElement>('[data-toggle-label]');
+    const icon = root.querySelector<HTMLElement>('[data-toggle-icon]');
+
+    if (!toggle || !body || !status || !checkbox || !label || !icon) continue;
+
+    const updateStatus = () => {
+      status.textContent = checkbox.checked
+        ? status.dataset.completedStatus ?? ''
+        : status.dataset.incompleteStatus ?? '';
+    };
+    const updateExpanded = (expanded: boolean) => {
+      body.hidden = !expanded;
+      toggle.setAttribute('aria-expanded', String(expanded));
+      label.textContent = `${expanded ? toggle.dataset.closeLabel : toggle.dataset.openLabel}：${label.dataset.lesson ?? label.textContent?.split('：').at(-1) ?? ''}`;
+      icon.textContent = expanded ? '−' : '+';
+      if (status.hidden !== false) status.hidden = !expanded;
+    };
+
+    label.dataset.lesson = label.textContent?.split('：').slice(1).join('：') ?? '';
+    updateStatus();
+    toggle.addEventListener('click', () => updateExpanded(body.hidden));
+    checkbox.addEventListener('change', updateStatus);
+  }
+</script>
+
+<style is:global>
+  @media (min-width: 48rem) {
+    .cosy-learning-checklist__intro {
+      flex-direction: row !important;
+      align-items: center !important;
+    }
+  }
+
+  .cosy-learning-checklist { margin-block: 2.5rem; }
+  .cosy-learning-checklist[data-spacing='spacious'] { margin-block: 3rem; }
+  .cosy-learning-checklist[data-tone='success'] { border-color: color-mix(in oklab, var(--color-success) 25%, transparent); background: color-mix(in oklab, var(--color-success) 5%, var(--color-base-100)); }
+  .cosy-learning-checklist[data-tone='success'] .cosy-learning-checklist__eyebrow { color: var(--color-success); }
+  .cosy-learning-checklist__intro { padding: 1.5rem; }
+  .cosy-learning-checklist__copy { min-width: 0; }
+  .cosy-learning-checklist__eyebrow { margin: 0 0 .5rem; text-transform: uppercase; letter-spacing: .16em; }
+  .cosy-learning-checklist__title, .cosy-learning-checklist__description, .cosy-learning-checklist__status, .cosy-learning-checklist__hint { margin: 0; }
+  .cosy-learning-checklist__description, .cosy-learning-checklist__status { margin-top: .5rem; }
+  .cosy-learning-checklist__quiz-link { flex-shrink: 0; align-self: flex-start; border-radius: .75rem; text-decoration: none; }
+  .cosy-learning-checklist__details { padding: 1rem 1.5rem; border-top: 1px solid color-mix(in oklab, var(--color-base-300) 80%, transparent); }
+  .cosy-learning-checklist[data-tone='success'] .cosy-learning-checklist__details { border-color: color-mix(in oklab, var(--color-success) 15%, transparent); }
+  .cosy-learning-checklist__toggle { display: flex; width: 100%; justify-content: space-between; gap: 1rem; text-align: left; font-size: .875rem; font-weight: 600; }
+  .cosy-learning-checklist__toggle-icon { font-size: 1.125rem; }
+  .cosy-learning-checklist__body { margin-top: 1rem; }
+  .cosy-learning-checklist__completion { display: flex; align-items: flex-start; gap: .75rem; }
+  .cosy-learning-checklist__checkbox { width: 1rem; height: 1rem; flex: 0 0 auto; margin-top: .125rem; accent-color: var(--color-primary); }
+  .cosy-learning-checklist[data-tone='success'] .cosy-learning-checklist__checkbox { accent-color: var(--color-success); }
+</style>

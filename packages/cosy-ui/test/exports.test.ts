@@ -90,6 +90,9 @@ describe("cosy-ui public exports", () => {
 			"FlowStep",
 			"ReadingRoadmap",
 			"UserFeedback",
+			"MilestoneCard",
+			"LearningChecklist",
+			"LearningPathGrid",
 		];
 		for (const name of components) {
 			expect(Cosy, `missing export: ${name}`).toHaveProperty(name);
