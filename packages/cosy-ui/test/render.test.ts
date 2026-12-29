@@ -6,6 +6,7 @@ import Button from "../src/Button.astro";
 import Card from "../src/Card.astro";
 import Container from "../src/Container.astro";
 import DeckCard from "../src/DeckCard.astro";
+import AstroIcon from "../src/AstroIcon.astro";
 import Heading from "../src/Heading.astro";
 import MathFormula from "../src/MathFormula.astro";
 import TableOfContents from "../src/TableOfContents.astro";
@@ -112,5 +113,11 @@ describe("cosy-ui server rendering", () => {
 		expect(html).toContain("cosy-deck-card");
 		expect(html).toContain("拼音 b p m f");
 		expect(html).toContain("--cosy-deck-accent: #33689e");
+	});
+	it("renders newly added stroke icons through AstroIcon", async () => {
+		const container = await AstroContainer.create();
+		const html = await container.renderToString(AstroIcon, { props: { name: "quote" } });
+		expect(html).toContain("<svg");
+		expect(html).toContain('stroke="currentColor"');
 	});
 });
