@@ -35,6 +35,8 @@ export { default as Avatar } from "./src/Avatar.astro";
 export type { AvatarSize, AvatarProps } from "./src/Avatar.astro";
 export { default as Badge } from "./src/Badge.astro";
 export type { IBadgePropsBase, IBadgeProps } from "./src/Badge.astro";
+export { getBadgeClassName, renderBadgeHtml } from "./internal/badge";
+export type { BadgeExtraAttrs, BadgeOptions, BadgeRenderOptions, BadgeShape, BadgeSize, BadgeVariant } from "./internal/badge";
 export { default as Banner } from "./src/Banner.astro";
 export { default as BlockQuote } from "./src/BlockQuote.astro";
 export { default as BreadcrumbBar } from "./src/BreadcrumbBar.astro";

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
 import BadgeWithCss from "../src/Badge.astro?container";
@@ -85,8 +86,9 @@ describe("InteractiveDeck, FlowStep and Badge customization props for kyz", () =
 		expect(badgeTag).toContain("--cosy-badge-font-size: .7rem");
 		expect(markup).toContain("<b>标签</b>");
 
-		expect(html).toContain("var(--cosy-badge-font-size,");
-		expect(html).toContain("var(--cosy-badge-gap,");
+		const css = readFileSync(new URL("../badge.css", import.meta.url), "utf8");
+		expect(css).toContain("var(--cosy-badge-font-size,");
+		expect(css).toContain("var(--cosy-badge-gap,");
 
 		const bare = await container.renderComponent(BadgeWithCss, {
 			props: { size: "xs" },

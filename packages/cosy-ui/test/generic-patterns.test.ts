@@ -122,6 +122,36 @@ describe("FilterChips", () => {
 		expect(html).toContain('style="--cosy-chip-active-bg: #000"');
 	});
 
+	it("renders variant, size, scrollOnMobile, disabled and per-option attrs", () => {
+		const html = renderFilterChipsHtml({
+			options: [
+				{ value: "a", label: "A", disabled: true, title: "不可选", attrs: { "data-extra": "1" } },
+				{ value: "b", label: "B" },
+			],
+			activeValue: "b",
+			variant: "outlined",
+			size: "sm",
+			scrollOnMobile: true,
+			label: "筛选",
+			labelWidth: "auto",
+			id: "chips-1",
+			attrs: { "data-root": "yes" },
+		});
+		expect(html).toContain("cosy-filter-chips--outlined");
+		expect(html).toContain("cosy-filter-chips--sm");
+		expect(html).toContain("cosy-filter-chips--scroll-mobile");
+		expect(html).toContain("--cosy-chip-label-width: auto");
+		expect(html).toContain('id="chips-1"');
+		expect(html).toContain('data-root="yes"');
+		expect(html).toContain('disabled aria-disabled="true"');
+		expect(html).toContain('title="不可选"');
+		expect(html).toContain('data-extra="1"');
+		const css = readFileSync(new URL("../filter-chips.css", import.meta.url), "utf8");
+		expect(css).toContain(".cosy-filter-chips--soft");
+		expect(css).toContain(".cosy-filter-chips--outlined");
+		expect(css).toContain(".cosy-filter-chips--scroll-mobile");
+	});
+
 	it("FilterChips.astro matches HTML builder body and forwards class/style", async () => {
 		const container = await AstroContainer.create();
 		const opts = { options: [{ value: "a", label: "A", count: 3 }], activeValue: "a", className: "extra", style: "--cosy-chip-gap: 1rem" };
