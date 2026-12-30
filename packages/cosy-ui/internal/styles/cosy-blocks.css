@@ -106,7 +106,7 @@
 /* panel：整圈描边 + 淡底（参考答案 / 启发式问题） */
 .cosy-block[data-variant="panel"] {
 	background-color: var(--color-base-200);
-	border: 1px solid var(--color-base-300);
+	border: var(--cosy-block-border, 1px solid var(--color-base-300));
 	box-shadow: 0 1px 2px 0 #0000000d;
 }
 @media (hover: hover) {
@@ -138,14 +138,14 @@
 		color-mix(in oklab, var(--color-base-200) 80%, transparent) 50%,
 		color-mix(in oklab, var(--cosy-block-tone-2) 10%, transparent) 100%
 	);
-	border: 1px solid color-mix(in oklab, var(--cosy-block-tone) 30%, transparent);
+	border: var(--cosy-block-border, 1px solid color-mix(in oklab, var(--cosy-block-tone) 30%, transparent));
 	box-shadow: inset 0 2px 4px 0 #0000000d;
 	backdrop-filter: blur(8px);
 	-webkit-backdrop-filter: blur(8px);
 }
 @media (hover: hover) {
 	.cosy-block[data-variant="gradient"]:hover {
-		border-color: color-mix(in oklab, var(--cosy-block-tone) 50%, transparent);
+		border-color: var(--cosy-block-hover-border-color, color-mix(in oklab, var(--cosy-block-tone) 50%, transparent));
 	}
 }
 
@@ -581,9 +581,10 @@ details[open] > .cosy-block__summary .cosy-block__summary-icon--rotating {
 .cosy-block__collapse-title {
 	display: flex;
 	align-items: center;
-	gap: calc(var(--cosy-spacing, 0.25rem) * 2);
-	font-weight: var(--cosy-font-weight-semibold, 600);
-	color: var(--color-base-content);
+	gap: var(--cosy-collapse-title-gap, calc(var(--cosy-spacing, 0.25rem) * 2));
+	font-weight: var(--cosy-collapse-title-font-weight, var(--cosy-font-weight-semibold, 600));
+	font-size: var(--cosy-collapse-title-font-size, inherit);
+	color: var(--cosy-collapse-title-color, var(--color-base-content));
 }
 /*
  * 标题内层承载图标与文字。基础样式里 svg 是 display: block，
@@ -591,8 +592,9 @@ details[open] > .cosy-block__summary .cosy-block__summary-icon--rotating {
  */
 .cosy-block__collapse-title-inner {
 	display: flex;
-	align-items: flex-start;
-	gap: calc(var(--cosy-spacing, 0.25rem) * 2);
+	align-items: var(--cosy-collapse-title-inner-align, flex-start);
+	flex: var(--cosy-collapse-title-inner-flex, initial);
+	gap: var(--cosy-collapse-title-inner-gap, calc(var(--cosy-spacing, 0.25rem) * 2));
 	min-width: 0;
 }
 /* 启发式问题的标题用中等字重（迁移前的 font-medium） */
@@ -600,55 +602,59 @@ details[open] > .cosy-block__summary .cosy-block__summary-icon--rotating {
 	font-weight: var(--cosy-font-weight-medium, 500);
 }
 .cosy-block__collapse-content {
-	font-size: var(--cosy-text-sm, 0.875rem);
+	font-size: var(--cosy-collapse-content-font-size, var(--cosy-text-sm, 0.875rem));
+	color: var(--cosy-collapse-content-color, inherit);
 }
 /* 折叠内容的半透明底色随视觉风格变化 */
 .cosy-block[data-variant="gradient"] .cosy-block__collapse-content {
-	background-color: color-mix(in oklab, var(--color-base-100) 50%, transparent);
+	background-color: var(--cosy-collapse-content-bg, color-mix(in oklab, var(--color-base-100) 50%, transparent));
 }
 .cosy-block[data-variant="glass"] .cosy-block__collapse-content,
 .cosy-block[data-variant="spotlight"] .cosy-block__collapse-content {
-	background-color: color-mix(in oklab, var(--color-base-100) 30%, transparent);
+	background-color: var(--cosy-collapse-content-bg, color-mix(in oklab, var(--color-base-100) 30%, transparent));
 }
 .cosy-block[data-variant="neon"] .cosy-block__collapse-content {
-	background-color: color-mix(in oklab, var(--color-base-200) 30%, transparent);
+	background-color: var(--cosy-collapse-content-bg, color-mix(in oklab, var(--color-base-200) 30%, transparent));
 }
 .cosy-block__tags {
 	display: flex;
 	flex-wrap: wrap;
-	gap: calc(var(--cosy-spacing, 0.25rem) * 2);
-	margin-top: calc(var(--cosy-spacing, 0.25rem) * 3);
-	margin-bottom: calc(var(--cosy-spacing, 0.25rem) * 3);
+	gap: var(--cosy-block-tags-gap, calc(var(--cosy-spacing, 0.25rem) * 2));
+	margin-top: var(--cosy-block-tags-margin-top, calc(var(--cosy-spacing, 0.25rem) * 3));
+	margin-bottom: var(--cosy-block-tags-margin-bottom, calc(var(--cosy-spacing, 0.25rem) * 3));
+	margin-inline: var(--cosy-block-tags-margin-inline, 0);
 }
 .cosy-block__tag {
 	display: inline-block;
-	padding-inline: calc(var(--cosy-spacing, 0.25rem) * 2);
-	padding-block: 0.125rem;
-	border-radius: 2147483647px;
-	font-size: var(--cosy-text-xs, 0.75rem);
+	padding-inline: var(--cosy-block-tag-padding-x, calc(var(--cosy-spacing, 0.25rem) * 2));
+	padding-block: var(--cosy-block-tag-padding-y, 0.125rem);
+	border-radius: var(--cosy-block-tag-radius, 2147483647px);
+	font-size: var(--cosy-block-tag-font-size, var(--cosy-text-xs, 0.75rem));
+	font-weight: var(--cosy-block-tag-font-weight, inherit);
 	line-height: var(--cosy-text-xs--line-height, calc(1 / 0.75));
 	transition: all 0.2s var(--cosy-ease-in-out, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .cosy-block__tag--primary {
-	background-color: color-mix(in oklab, var(--color-primary) 10%, transparent);
-	color: var(--color-primary-ink, var(--color-primary));
+	background-color: var(--cosy-block-tag-bg, color-mix(in oklab, var(--color-primary) 10%, transparent));
+	color: var(--cosy-block-tag-color, var(--color-primary-ink, var(--color-primary)));
+	border: var(--cosy-block-tag-border, none);
 }
 .cosy-block__tag--tone {
-	background-color: color-mix(in oklab, var(--cosy-block-tone) 20%, transparent);
-	color: var(--cosy-block-tone);
-	border: 1px solid color-mix(in oklab, var(--cosy-block-tone) 30%, transparent);
+	background-color: var(--cosy-block-tag-bg, color-mix(in oklab, var(--cosy-block-tone) 20%, transparent));
+	color: var(--cosy-block-tag-color, var(--cosy-block-tone));
+	border: var(--cosy-block-tag-border, 1px solid color-mix(in oklab, var(--cosy-block-tone) 30%, transparent));
 }
 .cosy-block__tag--tone-soft {
-	background-color: color-mix(in oklab, var(--cosy-block-tone) 15%, transparent);
-	color: var(--cosy-block-tone);
-	border: 1px solid color-mix(in oklab, var(--cosy-block-tone) 20%, transparent);
+	background-color: var(--cosy-block-tag-bg, color-mix(in oklab, var(--cosy-block-tone) 15%, transparent));
+	color: var(--cosy-block-tag-color, var(--cosy-block-tone));
+	border: var(--cosy-block-tag-border, 1px solid color-mix(in oklab, var(--cosy-block-tone) 20%, transparent));
 	backdrop-filter: blur(8px);
 	-webkit-backdrop-filter: blur(8px);
 }
 .cosy-block__tag--tone-strong {
-	background-color: color-mix(in oklab, var(--cosy-block-tone) 20%, transparent);
-	color: var(--cosy-block-tone);
-	border: 1px solid color-mix(in oklab, var(--cosy-block-tone) 40%, transparent);
+	background-color: var(--cosy-block-tag-bg, color-mix(in oklab, var(--cosy-block-tone) 20%, transparent));
+	color: var(--cosy-block-tag-color, var(--cosy-block-tone));
+	border: var(--cosy-block-tag-border, 1px solid color-mix(in oklab, var(--cosy-block-tone) 40%, transparent));
 }
 
 
@@ -677,9 +683,9 @@ details[open] > .cosy-block__summary .cosy-block__summary-icon--rotating {
 	grid-row-start: 1;
 	grid-column-start: 1;
 	width: 100%;
-	min-height: 1lh;
-	padding: 1rem;
-	padding-inline-end: 3rem;
+	min-height: var(--cosy-collapse-title-min-height, 1lh);
+	padding: var(--cosy-collapse-title-padding, 1rem);
+	padding-inline-end: var(--cosy-collapse-title-padding-end, 3rem);
 	transition: background-color 0.2s ease-out;
 }
 
@@ -727,16 +733,16 @@ details[open] > .cosy-block__summary .cosy-block__summary-icon--rotating {
 	> .cosy-collapse__content,
 .cosy-collapse:has(> input:is([type="checkbox"], [type="radio"]):checked)
 	> .cosy-collapse__content {
-	padding-bottom: 1rem;
+	padding-bottom: var(--cosy-collapse-content-padding-bottom, 1rem);
 }
 
 .cosy-collapse__title {
 	grid-row-start: 1;
 	grid-column-start: 1;
 	width: 100%;
-	min-height: 1lh;
-	padding: 1rem;
-	padding-inline-end: 3rem;
+	min-height: var(--cosy-collapse-title-min-height, 1lh);
+	padding: var(--cosy-collapse-title-padding, 1rem);
+	padding-inline-end: var(--cosy-collapse-title-padding-end, 3rem);
 	transition: background-color 0.2s ease-out;
 	position: relative;
 }
@@ -747,8 +753,14 @@ details[open] > .cosy-block__summary .cosy-block__summary-icon--rotating {
 	cursor: unset;
 	grid-row-start: 2;
 	grid-column-start: 1;
-	padding-left: 1rem;
-	padding-right: 1rem;
+	padding-left: var(--cosy-collapse-content-padding-x, 1rem);
+	padding-right: var(--cosy-collapse-content-padding-x, 1rem);
+	padding-top: var(--cosy-collapse-content-padding-top, 0);
+	background-color: var(--cosy-collapse-content-bg, transparent);
+}
+
+.cosy-collapse__content:has(.cosy-block__tags) {
+	padding-top: var(--cosy-collapse-content-padding-top-tags, var(--cosy-collapse-content-padding-top, 0));
 }
 
 @supports not (content-visibility: hidden) {
@@ -765,5 +777,48 @@ details[open] > .cosy-block__summary .cosy-block__summary-icon--rotating {
 			min-height 0.2s ease-out allow-discrete,
 			padding 0.1s ease-out 20ms,
 			background-color 0.2s ease-out;
+	}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   参考答案 / 启发式问题 内置展开指示箭头（默认关闭）
+   通过 --cosy-collapse-indicator-display 等 --cosy-collapse-* 令牌开启，
+   或在宿主的 :root / 布局类上统一定义令牌（自定义属性可继承，无需组件选择器）。
+   ═══════════════════════════════════════════════════════════════ */
+
+.cosy-reference-answer:not(:has(.kpp-answer-chevron)) > .cosy-block__collapse-title::after,
+.cosy-reflective-question:not(:has(.kpp-answer-chevron)) > .cosy-block__collapse-title::after {
+	content: "";
+	display: var(--cosy-collapse-indicator-display, none);
+	position: absolute;
+	top: var(--cosy-collapse-indicator-top, 50%);
+	right: var(--cosy-collapse-indicator-right, 1.25rem);
+	width: var(--cosy-collapse-indicator-width, 0.45rem);
+	height: var(--cosy-collapse-indicator-height, 0.45rem);
+	border-top: var(--cosy-collapse-indicator-border-top, 1.5px solid currentColor);
+	border-right: var(--cosy-collapse-indicator-border-right, 1.5px solid currentColor);
+	translate: var(--cosy-collapse-indicator-translate, 0 -50%);
+	transform: var(--cosy-collapse-indicator-transform, rotate(45deg));
+	color: var(--cosy-collapse-indicator-color, color-mix(in oklab, var(--cosy-block-tone, var(--color-primary)) 65%, var(--color-base-content)));
+	pointer-events: none;
+	transition: transform var(--cosy-collapse-indicator-transition-duration, 0.2s) var(--cosy-ease-in-out, ease);
+}
+
+.cosy-reference-answer:has(> input[type="checkbox"]:checked) > .cosy-block__collapse-title::after,
+.cosy-reflective-question:has(> input[type="checkbox"]:checked) > .cosy-block__collapse-title::after {
+	transform: var(--cosy-collapse-indicator-open-transform, rotate(135deg));
+}
+
+@media (hover: hover) {
+	.cosy-reference-answer:hover > .cosy-block__collapse-title,
+	.cosy-reflective-question:hover > .cosy-block__collapse-title {
+		background-color: var(--cosy-collapse-title-hover-bg, transparent);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cosy-reference-answer > .cosy-block__collapse-title::after,
+	.cosy-reflective-question > .cosy-block__collapse-title::after {
+		transition: none;
 	}
 }

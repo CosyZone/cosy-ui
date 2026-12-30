@@ -35,6 +35,7 @@
  * @prop {boolean} [truncate=false] - 是否截断文本并显示省略号
  * @prop {string} [class] - 自定义 CSS 类名
  * @prop {string} [style] - 自定义内联样式
+ * @prop {string|number} [leading] - 行高（line-height），如 1.6、'1.5rem' 或 'relaxed'
  *
  * @slots
  * @slot default - 文本内容
@@ -56,6 +57,7 @@ export interface ITextProps {
 	truncate?: boolean;
 	class?: string;
 	style?: string;
+	leading?: string | number;
 }
 
 const {
@@ -69,6 +71,7 @@ const {
 	truncate = false,
 	class: className = "",
 	style = "",
+	leading,
 } = Astro.props as ITextProps;
 
 const sizeClassMap: Record<TextSize, string> = {
@@ -121,9 +124,14 @@ const textClass = [
 ]
 	.filter(Boolean)
 	.join(" ");
+
+const leadingCss = leading !== undefined && leading !== ""
+	? `line-height: ${typeof leading === "number" ? String(leading) : leading};`
+	: "";
+const inlineStyle = [leadingCss, style].filter(Boolean).join(" ").replace(/"/g, "&quot;");
 ---
 
-<Fragment set:html={`<${tagName} class="${textClass}"${style ? ` style="${style}"` : ""}>`} />
+<Fragment set:html={`<${tagName} class="${textClass}"${inlineStyle ? ` style="${inlineStyle}"` : ""}>`} />
 <slot />
 <Fragment set:html={`</${tagName}>`} />
 

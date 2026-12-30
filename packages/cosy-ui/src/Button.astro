@@ -42,6 +42,7 @@
  * @props
  * @prop {boolean} [block=false] - 是否为块级显示，设置为 true 时按钮占满容器宽度
  * @prop {string} [class] - 自定义 CSS 类名，用于覆盖默认样式
+ * @prop {string} [style] - 自定义内联样式（支持 --cosy-btn-* CSS 变量定制外观）
  * @prop {boolean} [disabled=false] - 是否禁用按钮，设置为 true 时按钮不可点击
  * @prop {string} [formmethod] - 表单提交方法，支持 dialog 等特殊值
  * @prop {string} [href] - 链接地址，设置后按钮变为链接形式
@@ -220,6 +221,7 @@ const {
 	type = "button",
 	variant = "primary",
 	class: className,
+	style,
 	"aria-label": ariaLabel,
 	...rest
 } = props;
@@ -238,6 +240,7 @@ const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined
 			onclick={onClickAttr}
 			data-variant={variant}
 			aria-label={ariaLabel}
+			style={style}
 			{...rest}>
 			<span class="cosy-btn__content">
 				<slot name="icon-left" />
@@ -254,6 +257,7 @@ const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined
 			formmethod={formmethod}
 			data-variant={variant}
 			aria-label={ariaLabel || "按钮"}
+			style={style}
 			{...rest}>
 			<span class="cosy-btn__content">
 				<slot name="icon-left" />
@@ -280,30 +284,38 @@ const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined
         --cosy-btn-warning: var(--color-warning, #d97706);
         --cosy-btn-error: var(--color-error, #dc2626);
 
-        --cosy-btn-tone: var(--cosy-btn-base-content);
-        --cosy-btn-bg: transparent;
-        --cosy-btn-color: var(--cosy-btn-base-content);
-        --cosy-btn-border: transparent;
+        /* 私有变体默认值：公开 --cosy-btn-* 令牌可通过内联 style 或父级继承覆盖 */
+        --_cosy-btn-tone: var(--cosy-btn-base-content);
+        --_cosy-btn-bg: transparent;
+        --_cosy-btn-color: var(--cosy-btn-base-content);
+        --_cosy-btn-border: transparent;
+        --_cosy-btn-pad-x: 1rem;
 
         box-sizing: border-box;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        height: 2.5rem;
-        padding: 0 1rem;
-        border: 1px solid var(--cosy-btn-border);
-        border-radius: 0.5rem;
-        background: var(--cosy-btn-bg);
-        color: var(--cosy-btn-color);
-        font-size: 0.875rem;
-        font-weight: 600;
-        line-height: 1;
-        text-decoration: none;
+        width: var(--cosy-btn-width, auto);
+        min-width: var(--cosy-btn-min-width, auto);
+        height: var(--cosy-btn-height, 2.5rem);
+        padding: var(--cosy-btn-padding, 0 var(--_cosy-btn-pad-x));
+        border: var(--cosy-btn-border-width, 1px) solid var(--cosy-btn-border, var(--_cosy-btn-border));
+        border-radius: var(--cosy-btn-radius, 0.5rem);
+        background: var(--cosy-btn-bg, var(--_cosy-btn-bg));
+        color: var(--cosy-btn-color, var(--_cosy-btn-color));
+        font-size: var(--cosy-btn-font-size, 0.875rem);
+        font-weight: var(--cosy-btn-font-weight, 600);
+        line-height: var(--cosy-btn-line-height, 1);
+        letter-spacing: var(--cosy-btn-letter-spacing, normal);
+        text-decoration: var(--cosy-btn-text-decoration, none);
+        text-shadow: var(--cosy-btn-text-shadow, none);
+        box-shadow: var(--cosy-btn-shadow, none);
         white-space: nowrap;
         cursor: pointer;
         user-select: none;
-        transition: background-color 0.2s ease, color 0.2s ease,
-            border-color 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+        transition: var(--cosy-btn-transition, background-color 0.2s ease, color 0.2s ease,
+            border-color 0.2s ease, opacity 0.2s ease, filter 0.2s ease,
+            box-shadow 0.2s ease, transform 0.2s ease);
     }
 
     .cosy-btn__content {
@@ -313,118 +325,145 @@ const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined
     }
 
     /* 尺寸 */
-    .cosy-btn--xs { height: 1.5rem; padding: 0 0.5rem; font-size: 0.75rem; }
-    .cosy-btn--sm { height: 2rem; padding: 0 0.75rem; font-size: 0.875rem; }
-    .cosy-btn--md { height: 2.5rem; padding: 0 1rem; font-size: 0.875rem; }
-    .cosy-btn--lg { height: 3rem; padding: 0 1.25rem; font-size: 1.125rem; }
+    .cosy-btn--xs { --_cosy-btn-pad-x: 0.5rem; height: var(--cosy-btn-height, 1.5rem); padding: var(--cosy-btn-padding, 0 0.5rem); font-size: var(--cosy-btn-font-size, 0.75rem); }
+    .cosy-btn--sm { --_cosy-btn-pad-x: 0.75rem; height: var(--cosy-btn-height, 2rem); padding: var(--cosy-btn-padding, 0 0.75rem); font-size: var(--cosy-btn-font-size, 0.875rem); }
+    .cosy-btn--md { --_cosy-btn-pad-x: 1rem; height: var(--cosy-btn-height, 2.5rem); padding: var(--cosy-btn-padding, 0 1rem); font-size: var(--cosy-btn-font-size, 0.875rem); }
+    .cosy-btn--lg { --_cosy-btn-pad-x: 1.25rem; height: var(--cosy-btn-height, 3rem); padding: var(--cosy-btn-padding, 0 1.25rem); font-size: var(--cosy-btn-font-size, 1.125rem); }
+
+    /* 水平 padding 令牌覆盖 */
+    .cosy-btn { padding-inline: var(--cosy-btn-padding-inline, var(--_cosy-btn-pad-x)); }
 
     /* 形状 */
     .cosy-btn--circle,
-    .cosy-btn--square { padding: 0; aspect-ratio: 1 / 1; }
-    .cosy-btn--circle { border-radius: 9999px; }
+    .cosy-btn--square { padding: 0; padding-inline: var(--cosy-btn-padding-inline, 0); aspect-ratio: 1 / 1; }
+    .cosy-btn--circle { border-radius: var(--cosy-btn-radius, 9999px); }
 
     /* 宽 / 块级 */
-    .cosy-btn--wide { width: 16rem; }
-    .cosy-btn--block { width: 100%; }
+    .cosy-btn--wide { width: var(--cosy-btn-width, 16rem); }
+    .cosy-btn--block { width: var(--cosy-btn-width, 100%); }
 
-    /* 实心变体 */
+    /* 实心变体（仅声明私有默认值，背景/文字/边框由内联 --cosy-btn-* 令牌优先消费） */
     .cosy-btn--primary {
         --cosy-btn-tone: var(--cosy-btn-primary);
-        --cosy-btn-bg: var(--cosy-btn-primary);
-        --cosy-btn-color: var(--color-primary-content, #fff);
-        --cosy-btn-border: var(--cosy-btn-primary);
+        --_cosy-btn-tone: var(--cosy-btn-primary);
+        --_cosy-btn-bg: var(--cosy-btn-primary);
+        --_cosy-btn-color: var(--color-primary-content, #fff);
+        --_cosy-btn-border: var(--cosy-btn-primary);
+        --_cosy-btn-hover-filter: brightness(0.92);
     }
     .cosy-btn--secondary {
         --cosy-btn-tone: var(--cosy-btn-secondary);
-        --cosy-btn-bg: var(--cosy-btn-secondary);
-        --cosy-btn-color: var(--color-secondary-content, #fff);
-        --cosy-btn-border: var(--cosy-btn-secondary);
+        --_cosy-btn-tone: var(--cosy-btn-secondary);
+        --_cosy-btn-bg: var(--cosy-btn-secondary);
+        --_cosy-btn-color: var(--color-secondary-content, #fff);
+        --_cosy-btn-border: var(--cosy-btn-secondary);
+        --_cosy-btn-hover-filter: brightness(0.92);
     }
     .cosy-btn--accent {
         --cosy-btn-tone: var(--cosy-btn-accent);
-        --cosy-btn-bg: var(--cosy-btn-accent);
-        --cosy-btn-color: var(--color-accent-content, #1d1d1d);
-        --cosy-btn-border: var(--cosy-btn-accent);
+        --_cosy-btn-tone: var(--cosy-btn-accent);
+        --_cosy-btn-bg: var(--cosy-btn-accent);
+        --_cosy-btn-color: var(--color-accent-content, #1d1d1d);
+        --_cosy-btn-border: var(--cosy-btn-accent);
+        --_cosy-btn-hover-filter: brightness(0.92);
     }
     .cosy-btn--neutral {
         --cosy-btn-tone: var(--cosy-btn-neutral);
-        --cosy-btn-bg: var(--cosy-btn-neutral);
-        --cosy-btn-color: var(--color-neutral-content, #fff);
-        --cosy-btn-border: var(--cosy-btn-neutral);
+        --_cosy-btn-tone: var(--cosy-btn-neutral);
+        --_cosy-btn-bg: var(--cosy-btn-neutral);
+        --_cosy-btn-color: var(--color-neutral-content, #fff);
+        --_cosy-btn-border: var(--cosy-btn-neutral);
+        --_cosy-btn-hover-filter: brightness(0.92);
     }
     .cosy-btn--info {
         --cosy-btn-tone: var(--cosy-btn-info);
-        --cosy-btn-bg: var(--cosy-btn-info);
-        --cosy-btn-color: var(--color-info-content, #fff);
-        --cosy-btn-border: var(--cosy-btn-info);
+        --_cosy-btn-tone: var(--cosy-btn-info);
+        --_cosy-btn-bg: var(--cosy-btn-info);
+        --_cosy-btn-color: var(--color-info-content, #fff);
+        --_cosy-btn-border: var(--cosy-btn-info);
+        --_cosy-btn-hover-filter: brightness(0.92);
     }
     .cosy-btn--success {
         --cosy-btn-tone: var(--cosy-btn-success);
-        --cosy-btn-bg: var(--cosy-btn-success);
-        --cosy-btn-color: var(--color-success-content, #fff);
-        --cosy-btn-border: var(--cosy-btn-success);
+        --_cosy-btn-tone: var(--cosy-btn-success);
+        --_cosy-btn-bg: var(--cosy-btn-success);
+        --_cosy-btn-color: var(--color-success-content, #fff);
+        --_cosy-btn-border: var(--cosy-btn-success);
+        --_cosy-btn-hover-filter: brightness(0.92);
     }
     .cosy-btn--warning {
         --cosy-btn-tone: var(--cosy-btn-warning);
-        --cosy-btn-bg: var(--cosy-btn-warning);
-        --cosy-btn-color: var(--color-warning-content, #fff);
-        --cosy-btn-border: var(--cosy-btn-warning);
+        --_cosy-btn-tone: var(--cosy-btn-warning);
+        --_cosy-btn-bg: var(--cosy-btn-warning);
+        --_cosy-btn-color: var(--color-warning-content, #fff);
+        --_cosy-btn-border: var(--cosy-btn-warning);
+        --_cosy-btn-hover-filter: brightness(0.92);
     }
     .cosy-btn--error {
         --cosy-btn-tone: var(--cosy-btn-error);
-        --cosy-btn-bg: var(--cosy-btn-error);
-        --cosy-btn-color: var(--color-error-content, #fff);
-        --cosy-btn-border: var(--cosy-btn-error);
+        --_cosy-btn-tone: var(--cosy-btn-error);
+        --_cosy-btn-bg: var(--cosy-btn-error);
+        --_cosy-btn-color: var(--color-error-content, #fff);
+        --_cosy-btn-border: var(--cosy-btn-error);
+        --_cosy-btn-hover-filter: brightness(0.92);
     }
 
     /* ghost / link / outline */
     .cosy-btn--ghost {
-        --cosy-btn-bg: transparent;
-        --cosy-btn-border: transparent;
-        --cosy-btn-color: var(--cosy-btn-base-content);
-    }
-    .cosy-btn--ghost:hover {
-        background: color-mix(in srgb, currentColor 10%, transparent);
+        --_cosy-btn-bg: transparent;
+        --_cosy-btn-border: transparent;
+        --_cosy-btn-color: var(--cosy-btn-base-content);
+        --_cosy-btn-hover-bg: color-mix(in srgb, currentColor 10%, transparent);
     }
     .cosy-btn--link {
-        --cosy-btn-bg: transparent;
-        --cosy-btn-border: transparent;
-        --cosy-btn-color: var(--cosy-btn-primary);
-        height: auto;
-        padding: 0;
+        --_cosy-btn-bg: transparent;
+        --_cosy-btn-border: transparent;
+        --_cosy-btn-color: var(--cosy-btn-primary);
+        --_cosy-btn-pad-x: 0;
+        --_cosy-btn-hover-text-decoration: underline;
+        height: var(--cosy-btn-height, auto);
+        padding: var(--cosy-btn-padding, 0);
+        padding-inline: var(--cosy-btn-padding-inline, 0);
     }
-    .cosy-btn--link:hover { text-decoration: underline; }
     .cosy-btn--outline {
-        --cosy-btn-bg: transparent;
-        --cosy-btn-border: var(--cosy-btn-tone);
-        --cosy-btn-color: var(--cosy-btn-tone);
-    }
-    .cosy-btn--outline:hover {
-        background: color-mix(in srgb, currentColor 10%, transparent);
+        --_cosy-btn-bg: transparent;
+        --_cosy-btn-border: var(--cosy-btn-tone);
+        --_cosy-btn-color: var(--cosy-btn-tone);
+        --_cosy-btn-hover-bg: color-mix(in srgb, currentColor 10%, transparent);
+        color: var(--cosy-btn-tone);
+        color: var(--cosy-btn-color, var(--cosy-btn-tone));
     }
     .cosy-btn--active {
-        --cosy-btn-bg: color-mix(in srgb, var(--cosy-btn-tone) 12%, transparent);
-        background-color: var(--cosy-btn-bg);
+        --_cosy-btn-bg: color-mix(in srgb, var(--cosy-btn-tone) 12%, transparent);
     }
 
-    /* 实心变体 hover 加深 */
-    .cosy-btn--primary:hover,
-    .cosy-btn--secondary:hover,
-    .cosy-btn--accent:hover,
-    .cosy-btn--neutral:hover,
-    .cosy-btn--info:hover,
-    .cosy-btn--success:hover,
-    .cosy-btn--warning:hover,
-    .cosy-btn--error:hover {
-        filter: brightness(0.92);
+    /* 统一的 hover / active / focus-visible：令牌优先，缺省回退到原变体表现 */
+    .cosy-btn:hover {
+        background: var(--cosy-btn-hover-bg, var(--_cosy-btn-hover-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg))));
+        color: var(--cosy-btn-hover-color, var(--_cosy-btn-hover-color, var(--cosy-btn-color, var(--_cosy-btn-color))));
+        border-color: var(--cosy-btn-hover-border, var(--cosy-btn-border, var(--_cosy-btn-border)));
+        box-shadow: var(--cosy-btn-hover-shadow, var(--cosy-btn-shadow, none));
+        transform: var(--cosy-btn-hover-transform, none);
+        filter: var(--cosy-btn-hover-filter, var(--_cosy-btn-hover-filter, none));
+        text-decoration: var(--cosy-btn-hover-text-decoration, var(--_cosy-btn-hover-text-decoration, var(--cosy-btn-text-decoration, none)));
+    }
+    .cosy-btn:active {
+        background: var(--cosy-btn-active-bg, var(--cosy-btn-hover-bg, var(--_cosy-btn-hover-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)))));
+        color: var(--cosy-btn-active-color, var(--cosy-btn-hover-color, var(--cosy-btn-color, var(--_cosy-btn-color))));
+        border-color: var(--cosy-btn-active-border, var(--cosy-btn-hover-border, var(--cosy-btn-border, var(--_cosy-btn-border))));
+        transform: var(--cosy-btn-active-transform, none);
+    }
+    .cosy-btn:focus-visible {
+        outline: var(--cosy-btn-focus-outline, revert);
+        outline-offset: var(--cosy-btn-focus-outline-offset, revert);
     }
 
     /* 禁用 */
     .cosy-btn--disabled,
     .cosy-btn:disabled {
-        cursor: not-allowed;
-        opacity: 0.5;
-        pointer-events: none;
+        cursor: var(--cosy-btn-disabled-cursor, not-allowed);
+        opacity: var(--cosy-btn-disabled-opacity, 0.5);
+        pointer-events: var(--cosy-btn-disabled-pointer-events, none);
     }
 
     /* 加载态旋转圈 */
@@ -444,107 +483,81 @@ const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined
 
     /* 渐变变体（水平渐变） */
     .cosy-btn--gradient-sky {
-        background: linear-gradient(to right, #38bdf8, #6366f1);
-        color: #fff;
-        border-color: transparent;
-    }
-    .cosy-btn--gradient-sky:hover {
-        background: linear-gradient(to right, #0ea5e9, #4f46e5);
+        --_cosy-btn-bg: linear-gradient(to right, #38bdf8, #6366f1);
+        --_cosy-btn-color: #fff;
+        --_cosy-btn-border: transparent;
+        --_cosy-btn-hover-bg: linear-gradient(to right, #0ea5e9, #4f46e5);
     }
     .cosy-btn--gradient-watermelon {
-        background: linear-gradient(to right, #86efac, #f472b6, #ef4444);
-        color: #fff;
-        border-color: transparent;
-    }
-    .cosy-btn--gradient-watermelon:hover {
-        background: linear-gradient(to right, #4ade80, #f472b6, #dc2626);
+        --_cosy-btn-bg: linear-gradient(to right, #86efac, #f472b6, #ef4444);
+        --_cosy-btn-color: #fff;
+        --_cosy-btn-border: transparent;
+        --_cosy-btn-hover-bg: linear-gradient(to right, #4ade80, #f472b6, #dc2626);
     }
     .cosy-btn--gradient-lemon {
-        background: linear-gradient(to right, #fef08a, #facc15, #ca8a04);
-        color: #1d1d1d;
-        border-color: transparent;
-    }
-    .cosy-btn--gradient-lemon:hover {
-        background: linear-gradient(to right, #fde047, #facc15, #a16207);
+        --_cosy-btn-bg: linear-gradient(to right, #fef08a, #facc15, #ca8a04);
+        --_cosy-btn-color: #1d1d1d;
+        --_cosy-btn-border: transparent;
+        --_cosy-btn-hover-bg: linear-gradient(to right, #fde047, #facc15, #a16207);
     }
     .cosy-btn--gradient-grape {
-        background: linear-gradient(to right, #c084fc, #6366f1, #7e22ce);
-        color: #fff;
-        border-color: transparent;
-    }
-    .cosy-btn--gradient-grape:hover {
-        background: linear-gradient(to right, #a855f7, #6366f1, #6b21a8);
+        --_cosy-btn-bg: linear-gradient(to right, #c084fc, #6366f1, #7e22ce);
+        --_cosy-btn-color: #fff;
+        --_cosy-btn-border: transparent;
+        --_cosy-btn-hover-bg: linear-gradient(to right, #a855f7, #6366f1, #6b21a8);
     }
     .cosy-btn--gradient-mango {
-        background: linear-gradient(to right, #fde047, #fb923c, #ea580c);
-        color: #fff;
-        border-color: transparent;
-    }
-    .cosy-btn--gradient-mango:hover {
-        background: linear-gradient(to right, #facc15, #fb923c, #c2410c);
+        --_cosy-btn-bg: linear-gradient(to right, #fde047, #fb923c, #ea580c);
+        --_cosy-btn-color: #fff;
+        --_cosy-btn-border: transparent;
+        --_cosy-btn-hover-bg: linear-gradient(to right, #facc15, #fb923c, #c2410c);
     }
     .cosy-btn--gradient-forest {
-        background: linear-gradient(to right, #15803d, #bef264);
-        color: #fff;
-        border-color: transparent;
-    }
-    .cosy-btn--gradient-forest:hover {
-        background: linear-gradient(to right, #166534, #a3e635);
+        --_cosy-btn-bg: linear-gradient(to right, #15803d, #bef264);
+        --_cosy-btn-color: #fff;
+        --_cosy-btn-border: transparent;
+        --_cosy-btn-hover-bg: linear-gradient(to right, #166534, #a3e635);
     }
     .cosy-btn--gradient-ocean {
-        background: linear-gradient(to right, #22d3ee, #1d4ed8);
-        color: #fff;
-        border-color: transparent;
-    }
-    .cosy-btn--gradient-ocean:hover {
-        background: linear-gradient(to right, #06b6d4, #1e40af);
+        --_cosy-btn-bg: linear-gradient(to right, #22d3ee, #1d4ed8);
+        --_cosy-btn-color: #fff;
+        --_cosy-btn-border: transparent;
+        --_cosy-btn-hover-bg: linear-gradient(to right, #06b6d4, #1e40af);
     }
     .cosy-btn--gradient-sunset {
-        background: linear-gradient(to right, #fb923c, #ec4899, #ef4444);
-        color: #fff;
-        border-color: transparent;
-    }
-    .cosy-btn--gradient-sunset:hover {
-        background: linear-gradient(to right, #f97316, #ec4899, #dc2626);
+        --_cosy-btn-bg: linear-gradient(to right, #fb923c, #ec4899, #ef4444);
+        --_cosy-btn-color: #fff;
+        --_cosy-btn-border: transparent;
+        --_cosy-btn-hover-bg: linear-gradient(to right, #f97316, #ec4899, #dc2626);
     }
     .cosy-btn--gradient-flower {
-        background: linear-gradient(to right, #f9a8d4, #c084fc, #d946ef);
-        color: #fff;
-        border-color: transparent;
-    }
-    .cosy-btn--gradient-flower:hover {
-        background: linear-gradient(to right, #f472b6, #c084fc, #c026d3);
+        --_cosy-btn-bg: linear-gradient(to right, #f9a8d4, #c084fc, #d946ef);
+        --_cosy-btn-color: #fff;
+        --_cosy-btn-border: transparent;
+        --_cosy-btn-hover-bg: linear-gradient(to right, #f472b6, #c084fc, #c026d3);
     }
     .cosy-btn--gradient-pitaya {
-        background: linear-gradient(to right, #fbcfe8, #e879f9, #bef264);
-        color: #fff;
-        border-color: transparent;
-    }
-    .cosy-btn--gradient-pitaya:hover {
-        background: linear-gradient(to right, #f9a8d4, #e879f9, #a3e635);
+        --_cosy-btn-bg: linear-gradient(to right, #fbcfe8, #e879f9, #bef264);
+        --_cosy-btn-color: #fff;
+        --_cosy-btn-border: transparent;
+        --_cosy-btn-hover-bg: linear-gradient(to right, #f9a8d4, #e879f9, #a3e635);
     }
     .cosy-btn--gradient-banana {
-        background: linear-gradient(to right, #fef9c3, #fde047, #eab308);
-        color: #1d1d1d;
-        border-color: transparent;
-    }
-    .cosy-btn--gradient-banana:hover {
-        background: linear-gradient(to right, #fef08a, #fde047, #ca8a04);
+        --_cosy-btn-bg: linear-gradient(to right, #fef9c3, #fde047, #eab308);
+        --_cosy-btn-color: #1d1d1d;
+        --_cosy-btn-border: transparent;
+        --_cosy-btn-hover-bg: linear-gradient(to right, #fef08a, #fde047, #ca8a04);
     }
     .cosy-btn--gradient-blueberry {
-        background: linear-gradient(to right, #60a5fa, #2563eb, #4338ca);
-        color: #fff;
-        border-color: transparent;
-    }
-    .cosy-btn--gradient-blueberry:hover {
-        background: linear-gradient(to right, #3b82f6, #2563eb, #3730a3);
+        --_cosy-btn-bg: linear-gradient(to right, #60a5fa, #2563eb, #4338ca);
+        --_cosy-btn-color: #fff;
+        --_cosy-btn-border: transparent;
+        --_cosy-btn-hover-bg: linear-gradient(to right, #3b82f6, #2563eb, #3730a3);
     }
     .cosy-btn--gradient-kiwi {
-        background: linear-gradient(to right, #d9f99d, #4ade80, #15803d);
-        color: #fff;
-        border-color: transparent;
-    }
-    .cosy-btn--gradient-kiwi:hover {
-        background: linear-gradient(to right, #bef264, #4ade80, #166534);
+        --_cosy-btn-bg: linear-gradient(to right, #d9f99d, #4ade80, #15803d);
+        --_cosy-btn-color: #fff;
+        --_cosy-btn-border: transparent;
+        --_cosy-btn-hover-bg: linear-gradient(to right, #bef264, #4ade80, #166534);
     }
 </style>

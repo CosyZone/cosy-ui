@@ -12,16 +12,46 @@ interface Props {
   lang: string;
   crumbs: readonly BreadcrumbCrumb[];
   actions?: readonly { component: any }[];
+  class?: string;
+  style?: string;
+  /** 背景表面：glass（默认毛玻璃）| solid（实色）| transparent（透明） */
+  surface?: 'glass' | 'solid' | 'transparent';
+  /** 密度：default | compact（收紧上下内边距） */
+  density?: 'default' | 'compact';
+  /** 在 <=40rem 小屏下隐藏整条粘性面包屑 */
+  hideOnMobile?: boolean;
+  /** 追加到右侧操作区容器 .site-sticky-crumbs__actions 的自定义类名 */
+  actionsClass?: string;
 }
 
-const { lang, crumbs, actions = [] } = Astro.props as Props;
+const {
+  lang,
+  crumbs,
+  actions = [],
+  class: className,
+  style,
+  surface = 'glass',
+  density = 'default',
+  hideOnMobile = false,
+  actionsClass,
+} = Astro.props as Props;
 const showBreadcrumb = crumbs.length > 2 || actions.length > 0;
 const ariaLabel = siteText(lang, 'site.breadcrumb.label');
 ---
 
 {
   showBreadcrumb && (
-    <div class="site-sticky-crumbs" data-app-chrome>
+    <div
+      class:list={[
+        'site-sticky-crumbs',
+        `site-sticky-crumbs--${surface}`,
+        density !== 'default' && `site-sticky-crumbs--${density}`,
+        hideOnMobile && 'site-sticky-crumbs--hide-mobile',
+        className,
+      ]}
+      style={style}
+      data-app-chrome
+    >
       <div class="site-sticky-crumbs__inner">
         <nav class="site-sticky-crumbs__nav" aria-label={ariaLabel}>
           {crumbs.map((crumb, index) => {
@@ -76,7 +106,7 @@ const ariaLabel = siteText(lang, 'site.breadcrumb.label');
           })}
         </nav>
         {actions.length > 0 && (
-          <div class="site-sticky-crumbs__actions" data-site-sticky-actions>
+          <div class:list={['site-sticky-crumbs__actions', actionsClass]} data-site-sticky-actions>
             {actions.map((view) => (
               <view.component lang={lang} />
             ))}
@@ -171,70 +201,94 @@ const ariaLabel = siteText(lang, 'site.breadcrumb.label');
 	--site-sticky-bar-height: 0rem;
  }
 
-.site-sticky-crumbs { 
-	position: sticky;
-	top: 4rem;
-	z-index: 40;
+.site-sticky-crumbs {
+	position: var(--cosy-sticky-position, sticky);
+	top: var(--cosy-sticky-top, 4rem);
+	z-index: var(--cosy-sticky-z-index, 40);
 	flex: 0 0 auto;
-	border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+	border-bottom: 1px solid var(--cosy-sticky-border-color, rgba(0, 0, 0, 0.06));
  }
 
 /* 毛玻璃放在伪元素上，避免 backdrop-filter 成为固定定位弹层的包含块。 */
-.site-sticky-crumbs::before { 
+.site-sticky-crumbs::before {
 	content: "";
 	position: absolute;
 	inset: 0;
 	z-index: -1;
-	background: rgba(255, 255, 255, 0.8);
-	backdrop-filter: saturate(180%) blur(20px);
-	-webkit-backdrop-filter: saturate(180%) blur(20px);
+	background: var(--cosy-sticky-bg, rgba(255, 255, 255, 0.8));
+	backdrop-filter: var(--cosy-sticky-blur, saturate(180%) blur(20px));
+	-webkit-backdrop-filter: var(--cosy-sticky-blur, saturate(180%) blur(20px));
 	pointer-events: none;
  }
 
-html.dark .site-sticky-crumbs { 
-	border-bottom-color: rgba(255, 255, 255, 0.08);
+html.dark .site-sticky-crumbs {
+	border-bottom-color: var(--cosy-sticky-border-color, var(--cosy-sticky-border-color-dark, rgba(255, 255, 255, 0.08)));
  }
 
-html.dark .site-sticky-crumbs::before { 
-	background: rgba(22, 22, 24, 0.82);
+html.dark .site-sticky-crumbs::before {
+	background: var(--cosy-sticky-bg, var(--cosy-sticky-bg-dark, rgba(22, 22, 24, 0.82)));
  }
 
-.site-sticky-crumbs__inner { 
+/* 语义表面变体：通过局部 token 覆盖实现，行内 style 中的同名 token 仍可覆盖它们。 */
+.site-sticky-crumbs--solid {
+	--cosy-sticky-blur: none;
+	--cosy-sticky-bg: var(--color-base-100);
+ }
+
+.site-sticky-crumbs--transparent {
+	--cosy-sticky-blur: none;
+	--cosy-sticky-bg: transparent;
+	--cosy-sticky-border-color: transparent;
+ }
+
+.site-sticky-crumbs--compact {
+	--cosy-sticky-padding-block: 0.35rem;
+	--cosy-sticky-padding-block-actions: 0.15rem;
+ }
+
+@media (max-width: 40rem) {
+	.site-sticky-crumbs--hide-mobile {
+		display: none;
+	}
+}
+
+.site-sticky-crumbs__inner {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 1rem;
-	max-width: 80rem;
-	margin-inline: auto;
-	padding-block: 0.55rem;
-	padding-inline: 1rem;
+	gap: var(--cosy-sticky-gap, 1rem);
+	max-width: var(--cosy-sticky-max-width, 80rem);
+	margin-inline: var(--cosy-sticky-margin-inline, auto);
+	padding-block: var(--cosy-sticky-padding-block, 0.55rem);
+	padding-inline: var(--cosy-sticky-padding-inline, 1rem);
  }
 
-.site-sticky-crumbs__inner:has(.site-sticky-crumbs__actions) { 
-	padding-block: 0.25rem;
+.site-sticky-crumbs__inner:has(.site-sticky-crumbs__actions) {
+	padding-block: var(--cosy-sticky-padding-block, var(--cosy-sticky-padding-block-actions, 0.25rem));
  }
 
-.site-sticky-crumbs__nav { 
+.site-sticky-crumbs__nav {
 	display: inline-flex;
 	flex: 1 1 auto;
 	align-items: center;
-	gap: 0.375rem;
+	gap: var(--cosy-sticky-nav-gap, 0.375rem);
 	min-width: 0;
 	overflow: visible;
-	color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
-	font-size: 0.875rem;
-	line-height: 1.5;
+	color: var(--cosy-sticky-color, color-mix(in oklab, var(--color-base-content) 65%, transparent));
+	font-size: var(--cosy-sticky-font-size, 0.875rem);
+	line-height: var(--cosy-sticky-line-height, 1.5);
 	white-space: nowrap;
  }
 
-.site-sticky-crumbs__actions { 
+.site-sticky-crumbs__actions {
 	display: flex;
-	flex: 0 1 auto;
+	flex: var(--cosy-sticky-actions-flex, 0 1 auto);
 	align-items: center;
-	gap: 0.45rem;
+	justify-content: var(--cosy-sticky-actions-justify, initial);
+	gap: var(--cosy-sticky-actions-gap, 0.45rem);
 	min-width: 0;
 	max-width: 100%;
-	margin-left: auto;
+	margin-left: var(--cosy-sticky-actions-margin-left, auto);
 	overflow-x: auto;
 	scrollbar-width: none;
 	overscroll-behavior-inline: contain;
@@ -248,48 +302,48 @@ html.dark .site-sticky-crumbs::before {
 	flex: none;
  }
 
-.site-sticky-crumbs__link { 
+.site-sticky-crumbs__link {
 	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	color: inherit;
+	color: var(--cosy-sticky-link-color, inherit);
 	text-decoration: none;
 	transition: color 160ms ease;
  }
 
-.site-sticky-crumbs__link:hover { 
-	color: var(--color-primary);
+.site-sticky-crumbs__link:hover {
+	color: var(--cosy-sticky-link-hover-color, var(--color-primary));
  }
 
-.site-sticky-crumbs__sep { 
+.site-sticky-crumbs__sep {
 	flex: none;
-	color: color-mix(in oklab, var(--color-base-content) 30%, transparent);
+	color: var(--cosy-sticky-sep-color, color-mix(in oklab, var(--color-base-content) 30%, transparent));
  }
 
 .site-sticky-crumbs__static,
-.site-sticky-crumbs__current { 
+.site-sticky-crumbs__current {
 	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
  }
 
-.site-sticky-crumbs__current { 
-	color: color-mix(in oklab, var(--color-base-content) 85%, transparent);
+.site-sticky-crumbs__current {
+	color: var(--cosy-sticky-current-color, color-mix(in oklab, var(--color-base-content) 85%, transparent));
  }
 
 /* 最后一级可下拉切换同层兄弟节点，与页脚面包屑保持一致。 */
-.site-sticky-crumbs__dropdown { 
+.site-sticky-crumbs__dropdown {
 	position: relative;
 	display: inline-flex;
 	min-width: 0;
  }
 
-.site-sticky-crumbs__summary { 
+.site-sticky-crumbs__summary {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.25rem;
 	min-width: 0;
-	border-radius: 0.375rem;
+	border-radius: var(--cosy-sticky-summary-radius, 0.375rem);
 	cursor: pointer;
 	list-style: none;
 	user-select: none;
@@ -307,8 +361,8 @@ html.dark .site-sticky-crumbs::before {
  }
 
 .site-sticky-crumbs__summary:hover,
-.site-sticky-crumbs__summary:focus-visible { 
-	color: var(--color-primary);
+.site-sticky-crumbs__summary:focus-visible {
+	color: var(--cosy-sticky-link-hover-color, var(--color-primary));
  }
 
 .site-sticky-crumbs__summary:focus-visible { 
@@ -327,27 +381,27 @@ html.dark .site-sticky-crumbs::before {
 	transform: rotate(180deg);
  }
 
-.site-sticky-crumbs__menu { 
+.site-sticky-crumbs__menu {
 	position: absolute;
 	top: calc(100% + 0.375rem);
 	left: 0;
 	z-index: 60;
 	display: grid;
-	gap: 0.125rem;
-	min-width: 11rem;
-	max-width: min(22rem, calc(100vw - 2rem));
-	max-height: 16rem;
+	gap: var(--cosy-sticky-menu-gap, 0.125rem);
+	min-width: var(--cosy-sticky-menu-min-width, 11rem);
+	max-width: var(--cosy-sticky-menu-max-width, min(22rem, calc(100vw - 2rem)));
+	max-height: var(--cosy-sticky-menu-max-height, 16rem);
 	margin: 0;
-	padding: 0.35rem;
+	padding: var(--cosy-sticky-menu-padding, 0.35rem);
 	overflow-y: auto;
 	list-style: none;
-	border: 1px solid color-mix(in oklab, var(--color-base-content) 12%, transparent);
-	border-radius: 0.75rem;
-	background: var(--color-base-100);
-	color: var(--color-base-content);
-	font-size: 0.8125rem;
+	border: var(--cosy-sticky-menu-border, 1px solid color-mix(in oklab, var(--color-base-content) 12%, transparent));
+	border-radius: var(--cosy-sticky-menu-radius, 0.75rem);
+	background: var(--cosy-sticky-menu-bg, var(--color-base-100));
+	color: var(--cosy-sticky-menu-color, var(--color-base-content));
+	font-size: var(--cosy-sticky-menu-font-size, 0.8125rem);
 	line-height: 1.4;
-	box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.35);
+	box-shadow: var(--cosy-sticky-menu-shadow, 0 12px 30px -12px rgb(0 0 0 / 0.35));
  }
 
 .site-sticky-crumbs__dropdown:not([open]) .site-sticky-crumbs__menu { 
@@ -362,30 +416,30 @@ html.dark .site-sticky-crumbs::before {
  }
 
 .site-sticky-crumbs__menu-link,
-.site-sticky-crumbs__menu-current { 
+.site-sticky-crumbs__menu-current {
 	display: block;
-	padding: 0.4rem 0.55rem;
-	border-radius: 0.5rem;
+	padding: var(--cosy-sticky-menu-item-padding, 0.4rem 0.55rem);
+	border-radius: var(--cosy-sticky-menu-item-radius, 0.5rem);
 	white-space: nowrap;
 	text-decoration: none;
  }
 
-.site-sticky-crumbs__menu-link { 
-	color: color-mix(in oklab, var(--color-base-content) 78%, transparent);
+.site-sticky-crumbs__menu-link {
+	color: var(--cosy-sticky-menu-link-color, color-mix(in oklab, var(--color-base-content) 78%, transparent));
 	transition:
 		background-color 160ms ease,
 		color 160ms ease;
  }
 
 .site-sticky-crumbs__menu-link:hover,
-.site-sticky-crumbs__menu-link:focus-visible { 
-	background: color-mix(in oklab, var(--color-primary) 12%, transparent);
-	color: var(--color-primary);
+.site-sticky-crumbs__menu-link:focus-visible {
+	background: var(--cosy-sticky-menu-link-hover-bg, color-mix(in oklab, var(--color-primary) 12%, transparent));
+	color: var(--cosy-sticky-menu-link-hover-color, var(--color-primary));
  }
 
-.site-sticky-crumbs__menu-current { 
-	background: color-mix(in oklab, var(--color-primary) 10%, transparent);
-	color: var(--color-primary);
+.site-sticky-crumbs__menu-current {
+	background: var(--cosy-sticky-menu-current-bg, color-mix(in oklab, var(--color-primary) 10%, transparent));
+	color: var(--cosy-sticky-menu-current-color, var(--color-primary));
 	font-weight: 600;
  }
 
@@ -398,14 +452,14 @@ html.dark .site-sticky-crumbs::before {
 }
 
 @media (min-width: 40rem) {
-.site-sticky-crumbs__inner { 
-		padding-inline: 1.5rem;
+.site-sticky-crumbs__inner {
+		padding-inline: var(--cosy-sticky-padding-inline, 1.5rem);
 	 }
 }
 
 @media (min-width: 56rem) {
-.site-sticky-crumbs__inner { 
-		padding-inline: 2rem;
+.site-sticky-crumbs__inner {
+		padding-inline: var(--cosy-sticky-padding-inline, 2rem);
 	 }
 }
 </style>

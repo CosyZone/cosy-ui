@@ -27,6 +27,8 @@ interface Props {
   width?: 'sm' | 'md' | 'lg';
   icon?: any;
   iconTone?: Exclude<Tone, 'neutral'>;
+  /** 根元素内联样式，可用于覆盖 --cosy-flow-step-* 自定义属性 */
+  style?: string;
 }
 
 const {
@@ -38,10 +40,11 @@ const {
   width = 'md',
   icon,
   iconTone = tone === 'neutral' ? 'primary' : tone,
+  style,
 } = Astro.props as Props;
 ---
 
-<article class:list={['cosy-flow-step', `cosy-flow-step--${tone}`, `cosy-flow-step--width-${width}`]}>
+<article class:list={['cosy-flow-step', `cosy-flow-step--${tone}`, `cosy-flow-step--width-${width}`]} style={style}>
   <Container width="full" centered={false} padding="md" shadow="sm" border="sm" class="cosy-flow-step__card">
     <Flex direction="col" gap="sm" class:list={['cosy-flow-step__content', `cosy-flow-step__content--${align}`]}>
       {icon && <Icon icon={icon} size="lg" tone={iconTone} class="cosy-flow-step__icon" />}
@@ -71,8 +74,14 @@ const {
   .cosy-flow-step--success { --cosy-flow-step-tone: var(--color-success); }
   .cosy-flow-step--warning { --cosy-flow-step-tone: var(--color-warning); }
   .cosy-flow-step--error { --cosy-flow-step-tone: var(--color-error); }
-  .cosy-flow-step__card { border-left-color: var(--cosy-flow-step-tone); }
+  .cosy-flow-step .cosy-flow-step__card {
+    background: var(--cosy-flow-step-card-bg, var(--cosy-container-bg));
+    border-color: var(--cosy-flow-step-card-border-color, var(--cosy-container-border-color));
+    border-left-color: var(--cosy-flow-step-card-border-left-color, var(--cosy-flow-step-card-border-color, var(--cosy-flow-step-tone)));
+  }
   .cosy-flow-step__content--center { align-items: center; text-align: center; }
   .cosy-flow-step__content--start { align-items: flex-start; text-align: left; }
   .cosy-flow-step__title { margin: 0; }
+  .cosy-flow-step .cosy-flow-step__title { color: var(--cosy-flow-step-title-color, inherit); }
+  .cosy-flow-step .cosy-flow-step__description { color: var(--cosy-flow-step-description-color, var(--cosy-text-secondary)); }
 </style>

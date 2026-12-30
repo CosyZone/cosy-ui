@@ -30,6 +30,7 @@ interface Props {
   illustrationSrc: string;
   illustrationAlt: string;
   class?: string;
+  style?: string;
 }
 
 const {
@@ -47,10 +48,11 @@ const {
   illustrationSrc,
   illustrationAlt,
   class: className = '',
+  style,
 } = Astro.props as Props;
 ---
 
-<section class={['cosy-cta', className].filter(Boolean).join(' ')} aria-labelledby={headingId}>
+<section class={['cosy-cta', className].filter(Boolean).join(' ')} style={style} aria-labelledby={headingId}>
 	<div class="cosy-cta__inner">
 		<div class="cosy-cta__copy">
 			<span class="cosy-cta__kicker">

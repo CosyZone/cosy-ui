@@ -65,6 +65,8 @@ export interface IBadgePropsBase {
 	soft?: boolean;
 	/** 自定义 CSS 类名，用于覆盖默认样式 */
 	class?: string;
+	/** 内联样式（可覆盖 margin、gap、font-size 或 --cosy-badge-font-size 等） */
+	style?: string;
 }
 
 /**
@@ -131,7 +133,7 @@ const slotContent = await Astro.slots.render("default");
 const badgeClass = getBadgeClasses(props);
 ---
 
-<Fragment set:html={`<span class="${badgeClass}">${slotContent}</span>`} />
+<span class={badgeClass} style={props.style} set:html={slotContent} />
 
 <style is:global>
     /* Badge - 原生 CSS 实现（daisyUI corporate 主题色） */
@@ -155,14 +157,14 @@ const badgeClass = getBadgeClasses(props);
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 0.25rem;
+        gap: var(--cosy-badge-gap, 0.25rem);
         height: 2rem;
         padding: 0 0.5rem;
         border: 1px solid var(--cosy-badge-border);
         border-radius: 0.25rem;
         background: var(--cosy-badge-bg);
         color: var(--cosy-badge-color);
-        font-size: 0.875rem;
+        font-size: var(--cosy-badge-font-size, 0.875rem);
         font-weight: 600;
         line-height: 1;
         white-space: nowrap;
@@ -170,10 +172,10 @@ const badgeClass = getBadgeClasses(props);
     }
 
     /* 尺寸 */
-    .cosy-badge--xs { height: 1rem; padding: 0 0.25rem; font-size: 0.6875rem; }
-    .cosy-badge--sm { height: 1.5rem; padding: 0 0.375rem; font-size: 0.75rem; }
-    .cosy-badge--md { height: 2rem; padding: 0 0.5rem; font-size: 0.875rem; }
-    .cosy-badge--lg { height: 2.5rem; padding: 0 0.75rem; font-size: 1rem; }
+    .cosy-badge--xs { height: 1rem; padding: 0 0.25rem; font-size: var(--cosy-badge-font-size, 0.6875rem); }
+    .cosy-badge--sm { height: 1.5rem; padding: 0 0.375rem; font-size: var(--cosy-badge-font-size, 0.75rem); }
+    .cosy-badge--md { height: 2rem; padding: 0 0.5rem; font-size: var(--cosy-badge-font-size, 0.875rem); }
+    .cosy-badge--lg { height: 2.5rem; padding: 0 0.75rem; font-size: var(--cosy-badge-font-size, 1rem); }
 
     /* 实心变体 */
     .cosy-badge--primary {

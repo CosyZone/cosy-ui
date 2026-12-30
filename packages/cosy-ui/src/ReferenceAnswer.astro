@@ -42,6 +42,7 @@ interface Props {
   tags?: string[] | string;
   variant?: 'default' | 'gradient' | 'glass' | 'neon' | 'card' | 'spotlight';
   class?: string;
+  style?: string;
   showChevron?: boolean;
 }
 
@@ -50,6 +51,7 @@ const {
   tags = [],
   variant = 'gradient',
   class: className,
+  style,
   showChevron = false,
 } = Astro.props;
 const normalizedTags = Array.isArray(tags)
@@ -86,6 +88,7 @@ const styleVariant = variant === 'default' ? 'panel' : variant;
     'cosy-collapse cosy-reference-answer',
     className,
   ]}
+  style={style}
   data-reference-answer-id={componentId}
   data-variant={styleVariant}>
   <!-- Spotlight 效果的光斑（仅在 spotlight variant 时显示） -->
@@ -129,7 +132,7 @@ const styleVariant = variant === 'default' ? 'panel' : variant;
 
 <style is:global>
   .cosy-block__tag:hover {
-    transform: scale(1.05);
+    transform: var(--cosy-block-tag-hover-transform, scale(1.05));
   }
 </style>
 

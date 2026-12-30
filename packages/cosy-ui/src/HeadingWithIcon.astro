@@ -23,6 +23,7 @@ interface Props {
   iconWrapperClass?: string;
   id?: string;
   class?: string;
+  style?: string;
   [key: string]: unknown;
 }
 
@@ -127,12 +128,12 @@ const HeadingTag = tag;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--cosy-radius-sm);
+    border-radius: var(--cosy-heading-icon-radius, var(--cosy-radius-sm));
     border-style: solid;
     border-width: 1px;
     border-color: color-mix(in oklab, var(--color-primary) 30%, transparent);
-    background-color: color-mix(in oklab, var(--color-primary) 10%, transparent);
-    color: var(--color-primary);
+    background-color: var(--cosy-heading-icon-bg, color-mix(in oklab, var(--color-primary) 10%, transparent));
+    color: var(--cosy-heading-icon-color, var(--color-primary));
     /*
      * 迁移前的 shadow-inner + shadow-primary/20：
      * inset 0 2px 4px 0 color-mix(in oklab, var(--color-primary) 20%, transparent)。
@@ -149,26 +150,32 @@ const HeadingTag = tag;
 
   /* 图标底板尺寸：迁移前由 iconWrapperClass 传入 h-7 w-7 / h-9 w-9 / h-10 w-10。 */
   .cosy-heading-with-icon__icon--sm {
-    width: 1.75rem;
-    height: 1.75rem;
+    width: var(--cosy-heading-icon-width, var(--cosy-heading-icon-size, 1.75rem));
+    height: var(--cosy-heading-icon-height, var(--cosy-heading-icon-size, 1.75rem));
   }
 
   .cosy-heading-with-icon__icon--md {
-    width: 2.25rem;
-    height: 2.25rem;
+    width: var(--cosy-heading-icon-width, var(--cosy-heading-icon-size, 2.25rem));
+    height: var(--cosy-heading-icon-height, var(--cosy-heading-icon-size, 2.25rem));
   }
 
   .cosy-heading-with-icon__icon--lg {
-    width: 2.5rem;
-    height: 2.5rem;
+    width: var(--cosy-heading-icon-width, var(--cosy-heading-icon-size, 2.5rem));
+    height: var(--cosy-heading-icon-height, var(--cosy-heading-icon-size, 2.5rem));
+  }
+
+  .cosy-heading-with-icon__icon svg {
+    width: var(--cosy-heading-icon-svg-size, 1.25rem);
+    height: var(--cosy-heading-icon-svg-size, 1.25rem);
   }
 
   .cosy-heading-with-icon:hover .cosy-heading-with-icon__icon {
-    background-color: var(--color-primary);
-    color: var(--color-primary-content);
+    background-color: var(--cosy-heading-icon-hover-bg, var(--color-primary));
+    color: var(--cosy-heading-icon-hover-color, var(--color-primary-content));
   }
 
   .cosy-heading-with-icon__text {
     flex: 1;
+    min-width: var(--cosy-heading-text-min-width, auto);
   }
 </style>

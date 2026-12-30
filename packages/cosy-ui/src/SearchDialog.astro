@@ -20,15 +20,18 @@ interface Props {
   };
   /** 搜索索引 JSON 的地址（由站点侧提供） */
   indexUrl: string;
+  class?: string;
+  style?: string;
 }
 
-const { lang = 'zh-cn', labels, indexUrl } = Astro.props as Props;
+const { lang = 'zh-cn', labels, indexUrl, class: className, style } = Astro.props as Props;
 ---
 
 
 <dialog
 	id="site-search"
-	class="search-dialog"
+	class:list={['search-dialog', className]}
+	style={style}
 	data-lang={lang}
 	data-index-url={indexUrl}
 	data-labels={JSON.stringify(labels)}
@@ -346,53 +349,51 @@ const { lang = 'zh-cn', labels, indexUrl } = Astro.props as Props;
 
 <style is:global>
 .search-dialog { 
-	width: min(40rem, calc(100vw - 2rem));
-	max-height: min(34rem, calc(100dvh - 6rem));
-	margin: 4.5rem auto auto;
-	border: 1px solid
-		color-mix(in oklab, var(--color-base-content) 16%, transparent);
-	border-radius: 1rem;
-	padding: 0;
-	background: var(--color-base-100);
-	color: var(--color-base-content);
-	box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.45);
+	width: var(--cosy-search-width, min(40rem, calc(100vw - 2rem)));
+	max-height: var(--cosy-search-max-height, min(34rem, calc(100dvh - 6rem)));
+	margin: var(--cosy-search-margin, 4.5rem auto auto);
+	border: var(--cosy-search-border, 1px solid color-mix(in oklab, var(--color-base-content) 16%, transparent));
+	border-radius: var(--cosy-search-radius, 1rem);
+	padding: var(--cosy-search-padding, 0);
+	background: var(--cosy-search-bg, var(--color-base-100));
+	color: var(--cosy-search-fg, var(--color-base-content));
+	box-shadow: var(--cosy-search-shadow, 0 24px 60px -20px rgb(0 0 0 / 0.45));
  }
 
 .search-dialog::backdrop { 
-	background: rgb(0 0 0 / 0.45);
-	backdrop-filter: blur(2px);
+	background: var(--cosy-search-backdrop-bg, rgb(0 0 0 / 0.45));
+	backdrop-filter: var(--cosy-search-backdrop-filter, blur(2px));
  }
 
 .search-dialog__panel { 
 	display: flex;
 	max-height: inherit;
 	flex-direction: column;
-	gap: 0.5rem;
-	padding: 0.75rem;
+	gap: var(--cosy-search-panel-gap, 0.5rem);
+	padding: var(--cosy-search-panel-padding, 0.75rem);
  }
 
 .search-dialog__field { 
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
-	border: 1px solid
-		color-mix(in oklab, var(--color-base-content) 16%, transparent);
-	border-radius: 0.75rem;
-	padding: 0.5rem 0.625rem;
-	background: var(--color-base-200);
+	gap: var(--cosy-search-field-gap, 0.5rem);
+	border: var(--cosy-search-field-border, 1px solid color-mix(in oklab, var(--color-base-content) 16%, transparent));
+	border-radius: var(--cosy-search-field-radius, 0.75rem);
+	padding: var(--cosy-search-field-padding, 0.5rem 0.625rem);
+	background: var(--cosy-search-field-bg, var(--color-base-200));
  }
 
 .search-dialog__field:focus-within { 
-	border-color: var(--color-primary-ink, var(--color-primary));
-	outline: 2px solid color-mix(in oklab, var(--color-primary) 28%, transparent);
-	outline-offset: 1px;
+	border-color: var(--cosy-search-field-focus-border-color, var(--color-primary-ink, var(--color-primary)));
+	outline: var(--cosy-search-field-focus-outline, 2px solid color-mix(in oklab, var(--color-primary) 28%, transparent));
+	outline-offset: var(--cosy-search-field-focus-outline-offset, 1px);
  }
 
 .search-dialog__field-icon { 
-	width: 1.125rem;
-	height: 1.125rem;
+	width: var(--cosy-search-icon-size, 1.125rem);
+	height: var(--cosy-search-icon-size, 1.125rem);
 	flex: 0 0 auto;
-	color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+	color: var(--cosy-search-icon-color, color-mix(in oklab, var(--color-base-content) 60%, transparent));
  }
 
 .search-dialog__input { 
@@ -400,15 +401,15 @@ const { lang = 'zh-cn', labels, indexUrl } = Astro.props as Props;
 	min-width: 0;
 	border: 0;
 	background: transparent;
-	color: inherit;
+	color: var(--cosy-search-input-color, inherit);
 	font: inherit;
-	font-size: 1rem;
+	font-size: var(--cosy-search-input-font-size, 1rem);
 	outline: none;
 	appearance: none;
  }
 
 .search-dialog__input::placeholder { 
-	color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+	color: var(--cosy-search-placeholder-color, color-mix(in oklab, var(--color-base-content) 55%, transparent));
  }
 
 .search-dialog__input::-webkit-search-cancel-button { 
@@ -424,10 +425,10 @@ const { lang = 'zh-cn', labels, indexUrl } = Astro.props as Props;
 	width: auto;
 	height: auto;
 	border: 0;
-	border-radius: 0.5rem;
-	padding: 0.25rem;
-	background: transparent;
-	color: inherit;
+	border-radius: var(--cosy-search-close-radius, 0.5rem);
+	padding: var(--cosy-search-close-padding, 0.25rem);
+	background: var(--cosy-search-close-bg, transparent);
+	color: var(--cosy-search-close-color, inherit);
 	text-shadow: none;
 	box-shadow: none;
 	cursor: pointer;
@@ -435,7 +436,7 @@ const { lang = 'zh-cn', labels, indexUrl } = Astro.props as Props;
 
 .search-dialog__close:hover,
 .search-dialog__close.cosy-button:hover { 
-	background: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+	background: var(--cosy-search-close-hover-bg, color-mix(in oklab, var(--color-base-content) 10%, transparent));
 	transform: none;
  }
 
@@ -444,15 +445,15 @@ const { lang = 'zh-cn', labels, indexUrl } = Astro.props as Props;
  }
 
 .search-dialog__close-icon { 
-	width: 1rem;
-	height: 1rem;
+	width: var(--cosy-search-close-icon-size, 1rem);
+	height: var(--cosy-search-close-icon-size, 1rem);
  }
 
 .search-dialog__status { 
 	margin: 0;
 	padding-inline: 0.25rem;
-	color: color-mix(in oklab, var(--color-base-content) 62%, transparent);
-	font-size: 0.8125rem;
+	color: var(--cosy-search-status-color, var(--cosy-search-muted-color, color-mix(in oklab, var(--color-base-content) 62%, transparent)));
+	font-size: var(--cosy-search-status-font-size, 0.8125rem);
 	min-height: 1.125rem;
  }
 
@@ -462,7 +463,7 @@ const { lang = 'zh-cn', labels, indexUrl } = Astro.props as Props;
 	margin: 0;
 	padding: 0;
 	flex-direction: column;
-	gap: 0.125rem;
+	gap: var(--cosy-search-results-gap, 0.125rem);
 	list-style: none;
 	overscroll-behavior: contain;
  }
@@ -471,50 +472,49 @@ const { lang = 'zh-cn', labels, indexUrl } = Astro.props as Props;
 	display: flex;
 	flex-direction: column;
 	gap: 0.125rem;
-	border-radius: 0.5rem;
-	padding: 0.5rem 0.625rem;
+	border-radius: var(--cosy-search-item-radius, 0.5rem);
+	padding: var(--cosy-search-item-padding, 0.5rem 0.625rem);
 	color: inherit;
 	text-decoration: none;
  }
 
 .search-dialog__item-link:hover,
 .search-dialog__item-link[data-active="true"] { 
-	background: color-mix(in oklab, var(--color-primary) 12%, transparent);
+	background: var(--cosy-search-item-active-bg, color-mix(in oklab, var(--color-primary) 12%, transparent));
  }
 
 .search-dialog__item-title { 
-	font-size: 0.9375rem;
-	font-weight: 600;
+	font-size: var(--cosy-search-item-title-font-size, 0.9375rem);
+	font-weight: var(--cosy-search-item-title-font-weight, 600);
  }
 
 .search-dialog__item-title mark { 
-	border-radius: 0.2rem;
+	border-radius: var(--cosy-search-mark-radius, 0.2rem);
 	padding: 0 0.0625rem;
-	background: color-mix(in oklab, var(--color-primary) 24%, transparent);
-	color: inherit;
+	background: var(--cosy-search-mark-bg, color-mix(in oklab, var(--color-primary) 24%, transparent));
+	color: var(--cosy-search-mark-color, inherit);
  }
 
 .search-dialog__item-description { 
 	overflow: hidden;
-	color: color-mix(in oklab, var(--color-base-content) 62%, transparent);
-	font-size: 0.8125rem;
+	color: var(--cosy-search-item-description-color, var(--cosy-search-muted-color, color-mix(in oklab, var(--color-base-content) 62%, transparent)));
+	font-size: var(--cosy-search-item-description-font-size, 0.8125rem);
 	text-overflow: ellipsis;
 	white-space: nowrap;
  }
 
 .search-dialog__empty { 
 	margin: 0;
-	padding: 0.75rem 0.5rem 1rem;
-	color: color-mix(in oklab, var(--color-base-content) 62%, transparent);
-	font-size: 0.875rem;
+	padding: var(--cosy-search-empty-padding, 0.75rem 0.5rem 1rem);
+	color: var(--cosy-search-empty-color, var(--cosy-search-muted-color, color-mix(in oklab, var(--color-base-content) 62%, transparent)));
+	font-size: var(--cosy-search-empty-font-size, 0.875rem);
  }
 
 .search-dialog__hint { 
 	margin: 0;
-	border-top: 1px solid
-		color-mix(in oklab, var(--color-base-content) 12%, transparent);
-	padding: 0.5rem 0.25rem 0;
-	color: color-mix(in oklab, var(--color-base-content) 52%, transparent);
-	font-size: 0.75rem;
+	border-top: var(--cosy-search-hint-border, 1px solid color-mix(in oklab, var(--color-base-content) 12%, transparent));
+	padding: var(--cosy-search-hint-padding, 0.5rem 0.25rem 0);
+	color: var(--cosy-search-hint-color, color-mix(in oklab, var(--color-base-content) 52%, transparent));
+	font-size: var(--cosy-search-hint-font-size, 0.75rem);
  }
 </style>

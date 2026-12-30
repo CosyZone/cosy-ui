@@ -8,8 +8,10 @@ interface Props {
   menuId?: string;
   align?: 'start' | 'end';
   menuClass?: string;
+  menuStyle?: string;
   label?: string;
   class?: string;
+  style?: string;
 }
 
 const {
@@ -17,16 +19,19 @@ const {
   menuId = `${id}-menu`,
   align = 'end',
   menuClass = '',
+  menuStyle,
   label,
   class: className = '',
+  style,
 } = Astro.props as Props;
 ---
 
-<div id={`${id}-root`} class:list={['cosy-dropdown', className]} data-cosy-dropdown-root data-open="false">
+<div id={`${id}-root`} class:list={['cosy-dropdown', className]} style={style} data-cosy-dropdown-root data-open="false">
   <slot name="trigger" />
   <div
     id={menuId}
     class:list={['cosy-dropdown__menu', `cosy-dropdown__menu--${align}`, menuClass]}
+    style={menuStyle}
     data-cosy-dropdown-menu
     role="menu"
     aria-hidden="true"
@@ -102,7 +107,7 @@ const {
 
 <style is:global>
   .cosy-dropdown { position: relative; display: inline-flex; }
-  .cosy-dropdown__menu { position: absolute; z-index: 30; top: calc(100% + .5rem); display: flex; min-width: 11rem; max-width: min(20rem, calc(100vw - 2rem)); flex-direction: column; gap: .125rem; overflow: hidden; border: 1px solid var(--color-base-300); border-radius: 1rem; background: var(--color-base-100); padding: .5rem; box-shadow: 0 12px 28px rgb(0 0 0 / .16); }
+  .cosy-dropdown__menu { position: absolute; z-index: 30; top: calc(100% + .5rem); display: flex; min-width: var(--cosy-dropdown-menu-min-width, 11rem); max-width: min(20rem, calc(100vw - 2rem)); flex-direction: column; gap: .125rem; overflow: hidden; border: 1px solid var(--cosy-dropdown-menu-border-color, var(--color-base-300)); border-radius: var(--cosy-dropdown-menu-radius, 1rem); background: var(--cosy-dropdown-menu-bg, var(--color-base-100)); padding: var(--cosy-dropdown-menu-padding, .5rem); box-shadow: var(--cosy-dropdown-menu-shadow, 0 12px 28px rgb(0 0 0 / .16)); }
   .cosy-dropdown__menu[hidden] { display: none; }
   .cosy-dropdown__menu--start { left: 0; }
   .cosy-dropdown__menu--end { right: 0; }

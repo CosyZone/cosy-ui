@@ -11,9 +11,22 @@ import type { BreadcrumbCrumb } from "../internal/common/breadcrumb.ts";
 interface Props {
   lang: string;
   crumbs: readonly BreadcrumbCrumb[];
+  class?: string;
+  style?: string;
+  /** 背景表面：default（默认半透明底色+顶边线）| glass（毛玻璃）| solid（实色）| transparent（透明） */
+  surface?: 'default' | 'glass' | 'solid' | 'transparent';
+  /** 尺寸：md（默认）| sm（紧凑字号与间距） */
+  size?: 'sm' | 'md';
 }
 
-const { lang, crumbs } = Astro.props as Props;
+const {
+  lang,
+  crumbs,
+  class: className,
+  style,
+  surface = 'default',
+  size = 'md',
+} = Astro.props as Props;
 const parentHref = crumbs.slice(0, -1).reverse().find((crumb) => crumb.href)?.href;
 const breadcrumbLabel = siteText(lang, 'site.breadcrumb.label');
 const backToParentLabel = siteText(lang, 'site.breadcrumb.backToParent');
@@ -21,7 +34,16 @@ const backToParentLabel = siteText(lang, 'site.breadcrumb.backToParent');
 
 {
   crumbs.length > 1 && (
-    <div class="site-breadcrumb" data-app-chrome>
+    <div
+      class:list={[
+        'site-breadcrumb',
+        `site-breadcrumb--${surface}`,
+        size !== 'md' && `site-breadcrumb--${size}`,
+        className,
+      ]}
+      style={style}
+      data-app-chrome
+    >
       <div class="site-breadcrumb__container">
         <nav class="site-breadcrumb__bar" aria-label={breadcrumbLabel}>
           <ol class="site-breadcrumb__list">
@@ -101,41 +123,62 @@ const backToParentLabel = siteText(lang, 'site.breadcrumb.backToParent');
 	);
  }
 
-.site-breadcrumb { 
-	border-top: 1px solid
-		color-mix(in oklab, var(--color-base-content) 10%, transparent);
-	background: color-mix(in oklab, var(--color-base-300) 70%, transparent);
+.site-breadcrumb {
+	border-top: 1px solid var(--cosy-breadcrumb-border-color, color-mix(in oklab, var(--color-base-content) 10%, transparent));
+	background: var(--cosy-breadcrumb-bg, color-mix(in oklab, var(--color-base-300) 70%, transparent));
+	backdrop-filter: var(--cosy-breadcrumb-blur, none);
+	-webkit-backdrop-filter: var(--cosy-breadcrumb-blur, none);
  }
 
-.site-breadcrumb__container { 
-	max-width: 80rem;
-	margin-inline: auto;
-	padding-inline: 1rem;
+/* 语义表面与尺寸变体：通过局部 token 覆盖实现，行内 style 中的同名 token 优先。 */
+.site-breadcrumb--glass {
+	--cosy-breadcrumb-bg: color-mix(in oklab, var(--color-base-100) 80%, transparent);
+	--cosy-breadcrumb-blur: saturate(180%) blur(12px);
+ }
+
+.site-breadcrumb--solid {
+	--cosy-breadcrumb-bg: var(--color-base-100);
+ }
+
+.site-breadcrumb--transparent {
+	--cosy-breadcrumb-bg: transparent;
+	--cosy-breadcrumb-border-color: transparent;
+ }
+
+.site-breadcrumb--sm {
+	--cosy-breadcrumb-font-size: 0.8125rem;
+	--cosy-breadcrumb-bar-padding: 0.5rem 0;
+ }
+
+.site-breadcrumb__container {
+	max-width: var(--cosy-breadcrumb-container-max, 80rem);
+	margin-inline: var(--cosy-breadcrumb-container-margin-inline, auto);
+	padding-inline: var(--cosy-breadcrumb-container-padding-inline, 1rem);
  }
 
 /* 底部面包屑条：位于页脚上方的独立区块，由面包屑模块自行决定是否渲染。 */
-.site-breadcrumb__bar { 
+.site-breadcrumb__bar {
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: space-between;
 	align-items: center;
-	gap: 0.5rem 0.75rem;
-	padding: 0.75rem 0;
-	line-height: 1.5;
+	gap: var(--cosy-breadcrumb-bar-gap, 0.5rem 0.75rem);
+	padding: var(--cosy-breadcrumb-bar-padding, 0.75rem 0);
+	line-height: var(--cosy-breadcrumb-line-height, 1.5);
  }
 
-.site-breadcrumb__back { 
+.site-breadcrumb__back {
 	display: inline-flex;
 	flex: none;
 	align-items: center;
 	justify-content: center;
 	gap: 0.3rem;
-	height: 1.9375rem;
+	height: var(--cosy-breadcrumb-back-height, 1.9375rem);
 	margin-left: auto;
-	padding: 0 0.5rem;
-	border-radius: 999px;
-	color: var(--color-primary);
-	font-size: 0.8125rem;
+	padding: var(--cosy-breadcrumb-back-padding, 0 0.5rem);
+	border-radius: var(--cosy-breadcrumb-back-radius, 999px);
+	color: var(--cosy-breadcrumb-back-color, var(--color-primary));
+	font-size: var(--cosy-breadcrumb-back-font-size, 0.8125rem);
 	font-weight: 600;
 	line-height: 1;
 	text-decoration: none;
@@ -145,8 +188,8 @@ const backToParentLabel = siteText(lang, 'site.breadcrumb.backToParent');
 		color 0.16s ease;
  }
 
-.site-breadcrumb__back:hover { 
-	background: color-mix(in oklab, var(--color-primary) 10%, transparent);
+.site-breadcrumb__back:hover {
+	background: var(--cosy-breadcrumb-back-hover-bg, color-mix(in oklab, var(--color-primary) 10%, transparent));
  }
 
 .site-breadcrumb__back:focus-visible { 
@@ -160,48 +203,48 @@ const backToParentLabel = siteText(lang, 'site.breadcrumb.backToParent');
 	flex: none;
  }
 
-.site-breadcrumb__list { 
+.site-breadcrumb__list {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.375rem;
+	gap: var(--cosy-breadcrumb-list-gap, 0.375rem);
 	margin: 0;
 	padding: 0;
 	list-style: none;
-	font-size: 0.875rem;
-	line-height: 1.5;
+	font-size: var(--cosy-breadcrumb-font-size, 0.875rem);
+	line-height: var(--cosy-breadcrumb-line-height, 1.5);
  }
 
-.site-breadcrumb__item { 
+.site-breadcrumb__item {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.375rem;
+	gap: var(--cosy-breadcrumb-item-gap, 0.375rem);
  }
 
-.site-breadcrumb__link { 
-	color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+.site-breadcrumb__link {
+	color: var(--cosy-breadcrumb-link-color, color-mix(in oklab, var(--color-base-content) 65%, transparent));
 	text-decoration: none;
 	transition: color 160ms ease;
-	line-height: 1.5;
+	line-height: var(--cosy-breadcrumb-line-height, 1.5);
  }
 
-.site-breadcrumb__link:hover { 
-	color: var(--color-primary);
+.site-breadcrumb__link:hover {
+	color: var(--cosy-breadcrumb-link-hover-color, var(--color-primary));
  }
 
-.site-breadcrumb__current { 
-	color: color-mix(in oklab, var(--color-base-content) 85%, transparent);
-	line-height: 1.5;
+.site-breadcrumb__current {
+	color: var(--cosy-breadcrumb-current-color, color-mix(in oklab, var(--color-base-content) 85%, transparent));
+	line-height: var(--cosy-breadcrumb-line-height, 1.5);
  }
 
-.site-breadcrumb__static { 
-	color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
-	line-height: 1.5;
+.site-breadcrumb__static {
+	color: var(--cosy-breadcrumb-static-color, var(--cosy-breadcrumb-link-color, color-mix(in oklab, var(--color-base-content) 65%, transparent)));
+	line-height: var(--cosy-breadcrumb-line-height, 1.5);
  }
 
-.site-breadcrumb__sep { 
-	color: color-mix(in oklab, var(--color-base-content) 30%, transparent);
-	line-height: 1.5;
+.site-breadcrumb__sep {
+	color: var(--cosy-breadcrumb-sep-color, color-mix(in oklab, var(--color-base-content) 30%, transparent));
+	line-height: var(--cosy-breadcrumb-line-height, 1.5);
  }
 
 /* 最后一级可下拉切换同层兄弟节点。 */
@@ -210,24 +253,24 @@ const backToParentLabel = siteText(lang, 'site.breadcrumb.backToParent');
 	display: inline-flex;
  }
 
-.site-breadcrumb__summary { 
+.site-breadcrumb__summary {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.25rem;
-	border-radius: 0.375rem;
+	border-radius: var(--cosy-breadcrumb-summary-radius, 0.375rem);
 	cursor: pointer;
 	list-style: none;
 	user-select: none;
 	transition: color 160ms ease;
  }
 
-.site-breadcrumb__summary::-webkit-details-marker { 
+.site-breadcrumb__summary::-webkit-details-marker {
 	display: none;
  }
 
 .site-breadcrumb__summary:hover,
-.site-breadcrumb__summary:focus-visible { 
-	color: var(--color-primary);
+.site-breadcrumb__summary:focus-visible {
+	color: var(--cosy-breadcrumb-link-hover-color, var(--color-primary));
  }
 
 .site-breadcrumb__summary:focus-visible { 
@@ -246,27 +289,27 @@ const backToParentLabel = siteText(lang, 'site.breadcrumb.backToParent');
 	transform: rotate(180deg);
  }
 
-.site-breadcrumb__menu { 
+.site-breadcrumb__menu {
 	position: absolute;
 	top: calc(100% + 0.375rem);
 	left: 0;
 	z-index: 50;
 	display: grid;
-	gap: 0.125rem;
-	min-width: 11rem;
-	max-width: min(22rem, calc(100vw - 2rem));
-	max-height: 16rem;
+	gap: var(--cosy-breadcrumb-menu-gap, 0.125rem);
+	min-width: var(--cosy-breadcrumb-menu-min-width, 11rem);
+	max-width: var(--cosy-breadcrumb-menu-max-width, min(22rem, calc(100vw - 2rem)));
+	max-height: var(--cosy-breadcrumb-menu-max-height, 16rem);
 	margin: 0;
-	padding: 0.35rem;
+	padding: var(--cosy-breadcrumb-menu-padding, 0.35rem);
 	overflow-y: auto;
 	list-style: none;
-	border: 1px solid color-mix(in oklab, var(--color-base-content) 12%, transparent);
-	border-radius: 0.75rem;
-	background: var(--color-base-100);
-	color: var(--color-base-content);
-	font-size: 0.8125rem;
+	border: var(--cosy-breadcrumb-menu-border, 1px solid color-mix(in oklab, var(--color-base-content) 12%, transparent));
+	border-radius: var(--cosy-breadcrumb-menu-radius, 0.75rem);
+	background: var(--cosy-breadcrumb-menu-bg, var(--color-base-100));
+	color: var(--cosy-breadcrumb-menu-color, var(--color-base-content));
+	font-size: var(--cosy-breadcrumb-menu-font-size, 0.8125rem);
 	line-height: 1.4;
-	box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.35);
+	box-shadow: var(--cosy-breadcrumb-menu-shadow, 0 12px 30px -12px rgb(0 0 0 / 0.35));
  }
 
 .site-breadcrumb__dropdown:not([open]) .site-breadcrumb__menu { 
@@ -274,30 +317,30 @@ const backToParentLabel = siteText(lang, 'site.breadcrumb.backToParent');
  }
 
 .site-breadcrumb__menu-link,
-.site-breadcrumb__menu-current { 
+.site-breadcrumb__menu-current {
 	display: block;
-	padding: 0.4rem 0.55rem;
-	border-radius: 0.5rem;
+	padding: var(--cosy-breadcrumb-menu-item-padding, 0.4rem 0.55rem);
+	border-radius: var(--cosy-breadcrumb-menu-item-radius, 0.5rem);
 	white-space: nowrap;
 	text-decoration: none;
  }
 
-.site-breadcrumb__menu-link { 
-	color: color-mix(in oklab, var(--color-base-content) 78%, transparent);
+.site-breadcrumb__menu-link {
+	color: var(--cosy-breadcrumb-menu-link-color, color-mix(in oklab, var(--color-base-content) 78%, transparent));
 	transition:
 		background-color 160ms ease,
 		color 160ms ease;
  }
 
 .site-breadcrumb__menu-link:hover,
-.site-breadcrumb__menu-link:focus-visible { 
-	background: color-mix(in oklab, var(--color-primary) 12%, transparent);
-	color: var(--color-primary);
+.site-breadcrumb__menu-link:focus-visible {
+	background: var(--cosy-breadcrumb-menu-link-hover-bg, color-mix(in oklab, var(--color-primary) 12%, transparent));
+	color: var(--cosy-breadcrumb-menu-link-hover-color, var(--color-primary));
  }
 
-.site-breadcrumb__menu-current { 
-	background: color-mix(in oklab, var(--color-primary) 10%, transparent);
-	color: var(--color-primary);
+.site-breadcrumb__menu-current {
+	background: var(--cosy-breadcrumb-menu-current-bg, color-mix(in oklab, var(--color-primary) 10%, transparent));
+	color: var(--cosy-breadcrumb-menu-current-color, var(--color-primary));
 	font-weight: 600;
  }
 
@@ -326,8 +369,21 @@ const backToParentLabel = siteText(lang, 'site.breadcrumb.backToParent');
 @media (min-width: 56rem) {
 .site-header__container,
 	.site-footer__container,
-	.site-breadcrumb__container { 
+	.site-breadcrumb__container {
 		padding-inline: 2rem;
+	 }
+}
+
+/* 行内 --cosy-breadcrumb-container-padding-inline 优先于上方断点默认 padding-inline。 */
+@media (min-width: 40rem) {
+	.site-breadcrumb .site-breadcrumb__container {
+		padding-inline: var(--cosy-breadcrumb-container-padding-inline, 1.5rem);
+	 }
+}
+
+@media (min-width: 56rem) {
+	.site-breadcrumb .site-breadcrumb__container {
+		padding-inline: var(--cosy-breadcrumb-container-padding-inline, 2rem);
 	 }
 }
 </style>

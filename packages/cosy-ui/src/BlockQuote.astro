@@ -24,10 +24,15 @@ import AstroIcon from "./AstroIcon.astro";
 */
 
 
-const { class: className = '' } = Astro.props;
+interface Props {
+  class?: string;
+  style?: string;
+}
+
+const { class: className = '', style } = Astro.props as Props;
 ---
 
-<blockquote class={`cosy-blockquote cosy-flex ${className}`}>
+<blockquote class={`cosy-blockquote cosy-flex ${className}`} style={style}>
   <AstroIcon name="quote" class="cosy-blockquote__icon" />
   <div class="cosy-blockquote__content">
     <slot />
@@ -35,20 +40,24 @@ const { class: className = '' } = Astro.props;
 </blockquote>
 
 <style is:global>
-  .cosy-blockquote {
+  .cosy-blockquote.cosy-blockquote {
     /* 正文排版（.cosy-prose :where(blockquote)）也会设置外边距，
        其特异度与共享工具类相同且来源更靠后，故外边距由组件私有样式接管。 */
-    margin-block: 1.5rem;
-    border-top-right-radius: var(--cosy-radius-lg);
-    border-bottom-right-radius: var(--cosy-radius-lg);
+    margin-block: var(--cosy-blockquote-margin-block, 1.5rem);
+    margin-inline: var(--cosy-blockquote-margin-inline, 0);
+    border: var(--cosy-blockquote-border, none);
+    border-top-left-radius: var(--cosy-blockquote-radius-left, var(--cosy-blockquote-radius, 0));
+    border-bottom-left-radius: var(--cosy-blockquote-radius-left, var(--cosy-blockquote-radius, 0));
+    border-top-right-radius: var(--cosy-blockquote-radius-right, var(--cosy-blockquote-radius, var(--cosy-radius-lg)));
+    border-bottom-right-radius: var(--cosy-blockquote-radius-right, var(--cosy-blockquote-radius, var(--cosy-radius-lg)));
     border-left-style: solid;
-    border-left-width: 4px;
-    border-color: color-mix(in oklab, var(--color-primary) 60%, transparent);
-    background-color: color-mix(in oklab, var(--color-base-200) 50%, transparent);
-    padding-inline: 1.25rem;
-    gap: 0.75rem;
-    padding-block: 1rem;
-    color: var(--color-base-content);
+    border-left-width: var(--cosy-blockquote-border-left-width, 4px);
+    border-left-color: var(--cosy-blockquote-border-color, color-mix(in oklab, var(--color-primary) 60%, transparent));
+    background: var(--cosy-blockquote-bg, color-mix(in oklab, var(--color-base-200) 50%, transparent));
+    gap: var(--cosy-blockquote-gap, 0.75rem);
+    padding: var(--cosy-blockquote-padding, 1rem 1.25rem);
+    color: var(--cosy-blockquote-fg, var(--color-base-content));
+    font-style: var(--cosy-blockquote-font-style, normal);
     /* 迁移前的 shadow-inner：inset 0 2px 4px 0 #0000000d，无对应令牌。 */
     box-shadow: inset 0 2px 4px 0 #0000000d;
     transition-property: color, background-color, border-color, outline-color,
@@ -58,7 +67,7 @@ const { class: className = '' } = Astro.props;
   }
 
   .cosy-blockquote:hover {
-    border-color: var(--color-primary);
+    border-color: var(--cosy-blockquote-hover-border-color, var(--color-primary));
   }
 
   .cosy-blockquote__icon {
@@ -86,13 +95,18 @@ const { class: className = '' } = Astro.props;
       content: none !important;
     }
 
-    .cosy-prose :where(blockquote.cosy-blockquote) p {
-      margin-top: 0;
-      margin-bottom: 0;
+    .cosy-prose :where(blockquote.cosy-blockquote) p,
+    .kui-prose :where(blockquote.cosy-blockquote) p {
+      margin-top: var(--cosy-blockquote-p-margin-top, 0);
+      margin-bottom: var(--cosy-blockquote-p-margin-bottom, 0);
+      color: var(--cosy-blockquote-p-color, inherit);
+      font-size: var(--cosy-blockquote-p-font-size, 1em);
+      line-height: var(--cosy-blockquote-p-line-height, inherit);
     }
 
-    .cosy-prose :where(blockquote.cosy-blockquote) p + p {
-      margin-top: 0.5em;
+    .cosy-prose :where(blockquote.cosy-blockquote) p + p,
+    .kui-prose :where(blockquote.cosy-blockquote) p + p {
+      margin-top: var(--cosy-blockquote-p-gap, 0.5em);
     }
 </style>
 

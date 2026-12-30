@@ -12,6 +12,8 @@ import type { HTMLAttributes } from "astro/types";
  * @prop {('ghost'|'primary'|'secondary'|'accent'|'info'|'success'|'warning'|'error')} [variant] - 语义色
  * @prop {string} [value] - 初始内容
  * @prop {string} [class] - 自定义类名
+ * @prop {string} [style] - 自定义内联样式
+ * @prop {string} [flex] - flex 属性值（如 '1 1 auto'），写入根元素内联样式
  */
 export interface ITextareaProps
 	extends Omit<HTMLAttributes<"textarea">, "class"> {
@@ -27,6 +29,8 @@ export interface ITextareaProps
 		| "error";
 	value?: string;
 	class?: string;
+	style?: string;
+	flex?: string;
 }
 
 const {
@@ -34,6 +38,8 @@ const {
 	variant,
 	value,
 	class: className = "",
+	style,
+	flex,
 	...rest
 } = Astro.props as ITextareaProps;
 
@@ -45,9 +51,10 @@ const classes = [
 ]
 	.filter(Boolean)
 	.join(" ");
----
 
-<textarea class={classes} {...rest}>{value}</textarea>
+const inlineStyle = [flex ? `flex: ${flex};` : "", style || ""].filter(Boolean).join(" ");
+---
+<textarea class={classes} style={inlineStyle || undefined} {...rest}>{value}</textarea>
 
 <style is:global>
 	.cosy-textarea {

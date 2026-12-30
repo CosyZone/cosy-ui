@@ -349,6 +349,7 @@ const {
 	height,
 	muted,
 	shadow = "none",
+	style: userStyle,
 	...rest
 } = props;
 
@@ -380,6 +381,7 @@ if (fitEnabled) {
 } else if (aspectRatio && !isHeightDrivenAspect) {
 	inlineStyleParts.push(`aspect-ratio: ${aspectRatio};`);
 }
+if (typeof userStyle === 'string') inlineStyleParts.push(userStyle);
 const rootStyle = inlineStyleParts.join(" ");
 
 // rounded 修饰类名（用于宽高比盒子内部）
@@ -421,7 +423,7 @@ type Size = string;
 
 {
 	!hasError && (
-		<section class={rootClass} style={rootStyle || undefined} {...rest}>
+		<section class={rootClass} style={[rootStyle, userStyle && typeof userStyle !== 'string' ? userStyle : undefined]} {...rest}>
 			<!-- 最底层背景图片 -->
 			{backgroundImage && (
 				<Image

@@ -41,9 +41,11 @@ import AstroIcon from "./AstroIcon.astro";
 interface Props {
   question: string;
   variant?: 'default' | 'gradient' | 'glass' | 'neon' | 'card' | 'spotlight';
+  class?: string;
+  style?: string;
 }
 
-const { question, variant = 'gradient' } = Astro.props;
+const { question, variant = 'gradient', class: className, style } = Astro.props as Props;
 
 // 折叠块的 default 变体是「整圈描边 + 淡底」，与概念块的「左侧色条」不同，
 // 因此在样式层用 panel 区分；data-variant 仍然保留 spotlight 的行为判断。
@@ -58,7 +60,9 @@ const componentId = `reflective-question-${Math.random().toString(36).substring(
     'cosy-block cosy-block--primary cosy-block--collapsible cosy-block--rounded',
     'cosy-collapse cosy-reflective-question',
     variant === 'default' ? 'cosy-block--panel-static' : '',
+    className,
   ]}
+  style={style}
   data-reflective-question-id={componentId}
   data-variant={styleVariant}>
   <!-- Spotlight 效果的光斑（仅在 spotlight variant 时显示） -->
