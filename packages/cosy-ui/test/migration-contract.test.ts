@@ -163,7 +163,8 @@ describe("upstream component contracts for out-of-the-box consumption", () => {
 		const css = readFileSync(new URL("../internal/styles/cosy-blocks.css", import.meta.url), "utf8");
 		expect(css).toContain(".cosy-block");
 		expect(css).toContain("--cosy-block-mouse-x");
-		expect(css).toContain("var(--kui-space-4, 1rem)");
+		expect(css).toContain("var(--cosy-spacing, 0.25rem)");
+		expect(css).not.toContain("--kui-");
 		for (const name of ["Definition", "Theorem", "ReferenceAnswer", "ReflectiveQuestion"]) {
 			const src = readFileSync(new URL(`../src/${name}.astro`, import.meta.url), "utf8");
 			expect(src).toContain("cosy-blocks.css");
