@@ -180,15 +180,52 @@ function getAlertClasses(props: IAlertProps): string {
  * @param options 渲染选项（包含已渲染的图标和 slot 内容）
  * @returns 完整的 Alert HTML 字符串
  */
+const OWN_ALERT_KEYS = new Set([
+	"type",
+	"title",
+	"description",
+	"class",
+	"closable",
+	"showIcon",
+	"variant",
+	"marginY",
+	"children",
+	"role",
+]);
+
+function escapeAttr(value: string): string {
+	return value
+		.replace(/&/g, "&amp;")
+		.replace(/"/g, "&quot;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;");
+}
+
+function serializeRestAttrs(props: IAlertProps): string {
+	const parts: string[] = [];
+	for (const [key, value] of Object.entries(props as Record<string, unknown>)) {
+		if (OWN_ALERT_KEYS.has(key) || /^on[A-Z]/.test(key)) continue;
+		if (value === undefined || value === null || value === false) continue;
+		if (value === true) {
+			parts.push(` ${key}`);
+		} else if (typeof value === "string" || typeof value === "number") {
+			parts.push(` ${key}="${escapeAttr(String(value))}"`);
+		}
+	}
+	return parts.join("");
+}
+
 function renderAlert(
 	props: IAlertProps,
 	options: { iconHtml?: string; defaultSlotHtml: string; actionSlotHtml?: string },
 ): string {
-	const { title, description, showIcon = true, closable = true } = props;
+	const { title, description, showIcon = true, closable = true, role = "alert" } = props;
 
 	const { iconHtml = "", defaultSlotHtml, actionSlotHtml = "" } = options;
 
 	const alertClass = getAlertClasses(props);
+	const restAttrs = serializeRestAttrs(props);
+	const roleAttr = escapeAttr(String(role));
 
 	// 构建 HTML
 	const iconSection = showIcon && iconHtml ? iconHtml : "";
@@ -212,7 +249,7 @@ function renderAlert(
 		: "";
 
 	return `
-<div class="${alertClass}" role="alert">
+<div class="${alertClass}" role="${roleAttr}"${restAttrs}>
   <div class="cosy-alert__container">
     ${iconSection}
     <div class="cosy-alert__content">
@@ -241,8 +278,8 @@ const iconHtml = showIcon
 	: undefined;
 
 // 渲染 slot 内容
-const defaultSlotHtml = await Astro.slots.render('default');
-const actionSlotHtml = await Astro.slots.render('action');
+const defaultSlotHtml = (await Astro.slots.render('default')) ?? '';
+const actionSlotHtml = (await Astro.slots.render('action')) ?? '';
 
 // 渲染完整 HTML
 const alertHtml = renderAlert(props, {
@@ -274,6 +311,10 @@ const alertHtml = renderAlert(props, {
         color: var(--cosy-alert-content, #fff);
         border: 1px solid transparent;
         background: var(--cosy-alert-bg);
+    }
+
+    .cosy-alert[hidden] {
+        display: none;
     }
 
     /* 类型色 */

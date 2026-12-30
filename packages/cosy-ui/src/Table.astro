@@ -2,15 +2,40 @@
 /**
  * @component Table
  * @description 表格容器：斑马纹、表头底色与单元格排版自包含，脱离外层 prose 或全局表格样式也能直接使用。
+ * size="sm" 紧凑字号与内边距；framed={false} 时只输出原生 table（不包 mdx 外框与斑马纹）。
  */
-const { class: className = '', children: _children, ...rest } = Astro.props;
+import type { HTMLAttributes } from 'astro/types';
+
+export interface ITableProps extends HTMLAttributes<'table'> {
+  size?: 'sm' | 'md';
+  framed?: boolean;
+}
+
+const {
+  class: className = '',
+  size = 'md',
+  framed = true,
+  children: _children,
+  ...rest
+} = Astro.props as ITableProps;
 ---
 
-<div class="cosy-prose-exclude cosy-mdx-table">
-  <table class:list={['cosy-table', 'cosy-mdx-table__table', className]} {...rest}>
-    <slot />
-  </table>
-</div>
+{
+  framed ? (
+    <div class="cosy-prose-exclude cosy-mdx-table">
+      <table
+        class:list={['cosy-table', 'cosy-mdx-table__table', size === 'sm' && 'cosy-table--sm', className]}
+        {...rest}
+      >
+        <slot />
+      </table>
+    </div>
+  ) : (
+    <table class:list={['cosy-table', size === 'sm' && 'cosy-table--sm', className]} {...rest}>
+      <slot />
+    </table>
+  )
+}
 
 <style is:global>
   .cosy-mdx-table {
