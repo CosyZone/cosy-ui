@@ -1,9 +1,16 @@
 ---
+import {
+	buildFormAppearanceTokens,
+	buildTokenStyle,
+	type FormTokenKind,
+} from "../internal/utils/form-appearance.ts";
+
 /**
  * @component Field
  *
  * @description
  * 表单字段容器：标签 + 控件插槽 + 提示 / 错误文案。
+ * 外观可通过参数化 props（gap、labelColor、hintColor、errorColor 等）定制为内联 --cosy-field-* 令牌。
  *
  * @props
  * @prop {string} [label] - 标签文本
@@ -23,7 +30,42 @@ export interface IFieldProps {
 	for?: string;
 	required?: boolean;
 	class?: string;
+	style?: string;
+	gap?: string | number;
+	labelColor?: string;
+	labelFontSize?: string | number;
+	labelFontWeight?: string | number;
+	labelLineHeight?: string | number;
+	labelLetterSpacing?: string | number;
+	hintColor?: string;
+	hintFontSize?: string | number;
+	hintLineHeight?: string | number;
+	hintOpacity?: string | number;
+	errorColor?: string;
+	errorFontSize?: string | number;
+	errorLineHeight?: string | number;
+	requiredColor?: string;
 }
+
+const FIELD_APPEARANCE_TOKEN_MAP: Record<
+	string,
+	[string, FormTokenKind]
+> = {
+	gap: ["gap", "length"],
+	labelColor: ["label-color", "raw"],
+	labelFontSize: ["label-font-size", "length"],
+	labelFontWeight: ["label-font-weight", "unitless"],
+	labelLineHeight: ["label-line-height", "unitless"],
+	labelLetterSpacing: ["label-letter-spacing", "length"],
+	hintColor: ["hint-color", "raw"],
+	hintFontSize: ["hint-font-size", "length"],
+	hintLineHeight: ["hint-line-height", "unitless"],
+	hintOpacity: ["hint-opacity", "unitless"],
+	errorColor: ["error-color", "raw"],
+	errorFontSize: ["error-font-size", "length"],
+	errorLineHeight: ["error-line-height", "unitless"],
+	requiredColor: ["required-color", "raw"],
+};
 
 const {
 	label,
@@ -32,12 +74,48 @@ const {
 	for: htmlFor,
 	required = false,
 	class: className = "",
+	style: userStyle,
+	gap,
+	labelColor,
+	labelFontSize,
+	labelFontWeight,
+	labelLineHeight,
+	labelLetterSpacing,
+	hintColor,
+	hintFontSize,
+	hintLineHeight,
+	hintOpacity,
+	errorColor,
+	errorFontSize,
+	errorLineHeight,
+	requiredColor,
 } = Astro.props as IFieldProps;
 
+const tokens = buildFormAppearanceTokens(
+	"field",
+	{
+		gap,
+		labelColor,
+		labelFontSize,
+		labelFontWeight,
+		labelLineHeight,
+		labelLetterSpacing,
+		hintColor,
+		hintFontSize,
+		hintLineHeight,
+		hintOpacity,
+		errorColor,
+		errorFontSize,
+		errorLineHeight,
+		requiredColor,
+	},
+	FIELD_APPEARANCE_TOKEN_MAP,
+);
+const inlineStyle = buildTokenStyle(tokens, userStyle);
 const wrapperClass = ["cosy-field", className].filter(Boolean).join(" ");
 ---
 
-<div class={wrapperClass}>
+<div class={wrapperClass} style={inlineStyle}>
 	{
 		label && (
 			<label class="cosy-field__label" for={htmlFor}>
@@ -55,29 +133,34 @@ const wrapperClass = ["cosy-field", className].filter(Boolean).join(" ");
 	.cosy-field {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--cosy-field-gap, 0.25rem);
 		min-width: 0;
 	}
 
 	.cosy-field__label {
-		font-size: 0.8125rem;
-		font-weight: 600;
-		color: var(--color-base-content, #1d1d1d);
+		font-size: var(--cosy-field-label-font-size, 0.8125rem);
+		font-weight: var(--cosy-field-label-font-weight, 600);
+		line-height: var(--cosy-field-label-line-height, normal);
+		letter-spacing: var(--cosy-field-label-letter-spacing, normal);
+		color: var(--cosy-field-label-color, var(--color-base-content, #1d1d1d));
 	}
 
 	.cosy-field__required {
-		color: var(--color-error, #dc2626);
+		color: var(--cosy-field-required-color, var(--color-error, #dc2626));
 	}
 
 	.cosy-field__hint {
 		margin: 0;
-		font-size: 0.75rem;
-		opacity: 0.7;
+		font-size: var(--cosy-field-hint-font-size, 0.75rem);
+		line-height: var(--cosy-field-hint-line-height, normal);
+		color: var(--cosy-field-hint-color, inherit);
+		opacity: var(--cosy-field-hint-opacity, 0.7);
 	}
 
 	.cosy-field__error {
 		margin: 0;
-		font-size: 0.75rem;
-		color: var(--color-error, #dc2626);
+		font-size: var(--cosy-field-error-font-size, 0.75rem);
+		line-height: var(--cosy-field-error-line-height, normal);
+		color: var(--cosy-field-error-color, var(--color-error, #dc2626));
 	}
 </style>

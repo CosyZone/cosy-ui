@@ -1,19 +1,31 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import {
+	buildFormAppearanceTokens,
+	buildTokenStyle,
+	splitFormAppearanceProps,
+	type FormAppearanceProps,
+} from "../internal/utils/form-appearance.ts";
 
 /**
  * @component Input
  *
  * @description
  * 单行文本输入框，原生 CSS 实现，样式随组件内联，宿主无需 Tailwind。
+ * 外观可通过参数化 props（bg、border、radius、focusBorder 等）定制为内联 --cosy-input-* 令牌。
  *
  * @props
  * @prop {('xs'|'sm'|'md'|'lg')} [size='md'] - 尺寸
  * @prop {('ghost'|'primary'|'secondary'|'accent'|'info'|'success'|'warning'|'error')} [variant] - 语义色
  * @prop {string} [class] - 自定义类名
+ * @prop {string} [style] - 自定义内联样式
  */
 export interface IInputProps
-	extends Omit<HTMLAttributes<"input">, "size" | "class"> {
+	extends Omit<
+			HTMLAttributes<"input">,
+			"size" | "class" | "style" | "color" | "width" | "height"
+		>,
+		FormAppearanceProps {
 	size?: "xs" | "sm" | "md" | "lg";
 	variant?:
 		| "ghost"
@@ -25,14 +37,22 @@ export interface IInputProps
 		| "warning"
 		| "error";
 	class?: string;
+	style?: string;
 }
 
 const {
 	size = "md",
 	variant,
 	class: className = "",
-	...rest
+	style: userStyle,
+	...rawRest
 } = Astro.props as IInputProps;
+
+const { appearance, rest } = splitFormAppearanceProps(
+	rawRest as Record<string, unknown>,
+);
+const tokens = buildFormAppearanceTokens("input", appearance);
+const inlineStyle = buildTokenStyle(tokens, userStyle);
 
 const classes = [
 	"cosy-input",
@@ -44,74 +64,251 @@ const classes = [
 	.join(" ");
 ---
 
-<input class={classes} {...rest} />
+<input class={classes} style={inlineStyle} {...rest} />
 
 <style is:global>
 	.cosy-input {
-		--cosy-input-border: var(--color-base-300, #d7d7d7);
-		--cosy-input-bg: var(--color-base-100, #ffffff);
-		--cosy-input-color: var(--color-base-content, #1d1d1d);
-		--cosy-input-focus: var(--color-primary, #4b6bfb);
+		--_cosy-input-border: var(--color-base-300, #d7d7d7);
+		--_cosy-input-bg: var(--color-base-100, #ffffff);
+		--_cosy-input-color: var(--color-base-content, #1d1d1d);
+		--_cosy-input-font-size: 0.875rem;
+		--_cosy-input-padding: 0.5rem 0.75rem;
 
+		box-sizing: border-box;
 		display: block;
-		width: 100%;
-		border: 1px solid var(--cosy-input-border);
-		border-radius: 0.5rem;
-		background-color: var(--cosy-input-bg);
-		color: var(--cosy-input-color);
-		font-size: 0.875rem;
-		line-height: 1.5;
-		padding: 0.5rem 0.75rem;
-		transition: border-color 0.15s ease, box-shadow 0.15s ease;
+		width: var(--cosy-input-width, 100%);
+		min-width: var(--cosy-input-min-width, auto);
+		max-width: var(--cosy-input-max-width, none);
+		height: var(--cosy-input-height, auto);
+		min-height: var(--cosy-input-min-height, auto);
+		border: var(--cosy-input-border-width, 1px) solid
+			var(--cosy-input-border, var(--_cosy-input-border));
+		border-radius: var(--cosy-input-radius, 0.5rem);
+		background: var(--cosy-input-bg, var(--_cosy-input-bg));
+		color: var(--cosy-input-color, var(--_cosy-input-color));
+		font-family: var(--cosy-input-font-family, inherit);
+		font-size: var(--cosy-input-font-size, var(--_cosy-input-font-size));
+		font-weight: var(--cosy-input-font-weight, normal);
+		line-height: var(--cosy-input-line-height, 1.5);
+		letter-spacing: var(--cosy-input-letter-spacing, normal);
+		text-align: var(--cosy-input-text-align, start);
+		text-transform: var(--cosy-input-text-transform, none);
+		font-variant-numeric: var(--cosy-input-font-variant-numeric, normal);
+		padding: var(--cosy-input-padding, var(--_cosy-input-padding));
+		box-shadow: var(--cosy-input-shadow, none);
+		cursor: var(--cosy-input-cursor, text);
+		transition: var(
+			--cosy-input-transition,
+			border-color 0.15s ease,
+			box-shadow 0.15s ease
+		);
+	}
+
+	.cosy-input::placeholder {
+		color: var(--cosy-input-placeholder, revert);
+		opacity: var(--cosy-input-placeholder-opacity, revert);
+	}
+
+	.cosy-input:hover {
+		background: var(
+			--cosy-input-hover-bg,
+			var(--cosy-input-bg, var(--_cosy-input-bg))
+		);
+		color: var(
+			--cosy-input-hover-color,
+			var(--cosy-input-color, var(--_cosy-input-color))
+		);
+		border-color: var(
+			--cosy-input-hover-border,
+			var(--cosy-input-border, var(--_cosy-input-border))
+		);
+		box-shadow: var(
+			--cosy-input-hover-shadow,
+			var(--cosy-input-shadow, none)
+		);
 	}
 
 	.cosy-input:focus {
-		outline: none;
-		border-color: var(--cosy-input-focus);
-		box-shadow: 0 0 0 3px color-mix(in oklab, var(--cosy-input-focus) 25%, transparent);
+		outline: var(--cosy-input-focus-outline, none);
+		outline-offset: var(--cosy-input-focus-outline-offset, 0);
+		border-color: var(
+			--cosy-input-focus,
+			var(--color-primary, #4b6bfb)
+		);
+		background: var(
+			--cosy-input-focus-bg,
+			var(--cosy-input-bg, var(--_cosy-input-bg))
+		);
+		color: var(
+			--cosy-input-focus-color,
+			var(--cosy-input-color, var(--_cosy-input-color))
+		);
+		box-shadow: var(
+			--cosy-input-focus-shadow,
+			0 0 0 3px
+				color-mix(
+					in oklab,
+					var(--cosy-input-focus, var(--color-primary, #4b6bfb)) 25%,
+					transparent
+				)
+		);
 	}
 
 	.cosy-input:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
+		opacity: var(--cosy-input-disabled-opacity, 0.6);
+		cursor: var(--cosy-input-disabled-cursor, not-allowed);
+		background: var(
+			--cosy-input-disabled-bg,
+			var(--cosy-input-bg, var(--_cosy-input-bg))
+		);
+		color: var(
+			--cosy-input-disabled-color,
+			var(--cosy-input-color, var(--_cosy-input-color))
+		);
+		border-color: var(
+			--cosy-input-disabled-border,
+			var(--cosy-input-border, var(--_cosy-input-border))
+		);
+	}
+
+	.cosy-input[readonly] {
+		opacity: var(--cosy-input-readonly-opacity, 1);
+		background: var(
+			--cosy-input-readonly-bg,
+			var(--cosy-input-bg, var(--_cosy-input-bg))
+		);
+		color: var(
+			--cosy-input-readonly-color,
+			var(--cosy-input-color, var(--_cosy-input-color))
+		);
+	}
+
+	.cosy-input[aria-invalid="true"],
+	.cosy-input.is-invalid,
+	.cosy-input[data-invalid] {
+		border-color: var(
+			--cosy-input-invalid-border,
+			var(--cosy-input-border, var(--_cosy-input-border))
+		);
+		background: var(
+			--cosy-input-invalid-bg,
+			var(--cosy-input-bg, var(--_cosy-input-bg))
+		);
+		box-shadow: var(--cosy-input-invalid-shadow, none);
 	}
 
 	.cosy-input--xs {
-		font-size: 0.75rem;
-		padding: 0.25rem 0.5rem;
+		--_cosy-input-font-size: 0.75rem;
+		--_cosy-input-padding: 0.25rem 0.5rem;
 	}
 	.cosy-input--sm {
-		font-size: 0.8125rem;
-		padding: 0.375rem 0.625rem;
+		--_cosy-input-font-size: 0.8125rem;
+		--_cosy-input-padding: 0.375rem 0.625rem;
 	}
 	.cosy-input--lg {
-		font-size: 1rem;
-		padding: 0.625rem 0.875rem;
+		--_cosy-input-font-size: 1rem;
+		--_cosy-input-padding: 0.625rem 0.875rem;
 	}
 
 	.cosy-input--ghost {
-		border-color: transparent;
-		background-color: transparent;
+		--_cosy-input-border: transparent;
+		--_cosy-input-bg: transparent;
 	}
 	.cosy-input--primary {
-		border-color: var(--color-primary, #4b6bfb);
+		--_cosy-input-border: var(--color-primary, #4b6bfb);
 	}
 	.cosy-input--secondary {
-		border-color: var(--color-secondary, #7b92b2);
+		--_cosy-input-border: var(--color-secondary, #7b92b2);
 	}
 	.cosy-input--accent {
-		border-color: var(--color-accent, #67baa3);
+		--_cosy-input-border: var(--color-accent, #67baa3);
 	}
 	.cosy-input--info {
-		border-color: var(--color-info, #2563eb);
+		--_cosy-input-border: var(--color-info, #2563eb);
 	}
 	.cosy-input--success {
-		border-color: var(--color-success, #16a34a);
+		--_cosy-input-border: var(--color-success, #16a34a);
 	}
 	.cosy-input--warning {
-		border-color: var(--color-warning, #d97706);
+		--_cosy-input-border: var(--color-warning, #d97706);
 	}
 	.cosy-input--error {
-		border-color: var(--color-error, #dc2626);
+		--_cosy-input-border: var(--color-error, #dc2626);
+	}
+
+	:where(html.dark, html[data-theme="dark"], html[data-theme="business"])
+		.cosy-input {
+		background: var(
+			--cosy-input-dark-bg,
+			var(--cosy-input-bg, var(--_cosy-input-bg))
+		);
+		color: var(
+			--cosy-input-dark-color,
+			var(--cosy-input-color, var(--_cosy-input-color))
+		);
+		border-color: var(
+			--cosy-input-dark-border,
+			var(--cosy-input-border, var(--_cosy-input-border))
+		);
+	}
+
+	:where(html.dark, html[data-theme="dark"], html[data-theme="business"])
+		.cosy-input::placeholder {
+		color: var(
+			--cosy-input-dark-placeholder,
+			var(--cosy-input-placeholder, revert)
+		);
+	}
+
+	:where(html.dark, html[data-theme="dark"], html[data-theme="business"])
+		.cosy-input:focus {
+		border-color: var(
+			--cosy-input-dark-focus,
+			var(--cosy-input-focus, var(--color-primary, #4b6bfb))
+		);
+		box-shadow: var(
+			--cosy-input-dark-focus-shadow,
+			var(
+				--cosy-input-focus-shadow,
+				0 0 0 3px
+					color-mix(
+						in oklab,
+						var(--cosy-input-dark-focus, var(--cosy-input-focus, var(--color-primary, #4b6bfb)))
+							25%,
+						transparent
+					)
+			)
+		);
+	}
+
+	:where(html.dark, html[data-theme="dark"], html[data-theme="business"])
+		.cosy-input:disabled {
+		background: var(
+			--cosy-input-dark-disabled-bg,
+			var(
+				--cosy-input-disabled-bg,
+				var(--cosy-input-bg, var(--_cosy-input-bg))
+			)
+		);
+		color: var(
+			--cosy-input-dark-disabled-color,
+			var(
+				--cosy-input-disabled-color,
+				var(--cosy-input-color, var(--_cosy-input-color))
+			)
+		);
+		border-color: var(
+			--cosy-input-dark-disabled-border,
+			var(
+				--cosy-input-disabled-border,
+				var(--cosy-input-border, var(--_cosy-input-border))
+			)
+		);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cosy-input {
+			transition: none;
+		}
 	}
 </style>

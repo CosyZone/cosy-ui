@@ -1,11 +1,19 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import {
+	buildFormAppearanceTokens,
+	buildTokenStyle,
+	TEXTAREA_APPEARANCE_TOKEN_MAP,
+	splitFormAppearanceProps,
+	type FormAppearanceProps,
+} from "../internal/utils/form-appearance.ts";
 
 /**
  * @component Textarea
  *
  * @description
  * 多行文本输入框，原生 CSS 实现，样式随组件内联。
+ * 外观可通过参数化 props（bg、border、radius、resize 等）定制为内联 --cosy-textarea-* 令牌。
  *
  * @props
  * @prop {('xs'|'sm'|'md'|'lg')} [size='md'] - 尺寸
@@ -14,9 +22,14 @@ import type { HTMLAttributes } from "astro/types";
  * @prop {string} [class] - 自定义类名
  * @prop {string} [style] - 自定义内联样式
  * @prop {string} [flex] - flex 属性值（如 '1 1 auto'），写入根元素内联样式
+ * @prop {string} [resize] - 原生 resize 值
  */
 export interface ITextareaProps
-	extends Omit<HTMLAttributes<"textarea">, "class"> {
+	extends Omit<
+			HTMLAttributes<"textarea">,
+			"size" | "class" | "style" | "value" | "color" | "width" | "height"
+		>,
+		FormAppearanceProps {
 	size?: "xs" | "sm" | "md" | "lg";
 	variant?:
 		| "ghost"
@@ -31,6 +44,7 @@ export interface ITextareaProps
 	class?: string;
 	style?: string;
 	flex?: string;
+	resize?: string;
 }
 
 const {
@@ -38,10 +52,24 @@ const {
 	variant,
 	value,
 	class: className = "",
-	style,
+	style: userStyle,
 	flex,
-	...rest
+	...rawRest
 } = Astro.props as ITextareaProps;
+
+const { appearance, rest } = splitFormAppearanceProps(
+	rawRest as Record<string, unknown>,
+	TEXTAREA_APPEARANCE_TOKEN_MAP,
+);
+const tokens = buildFormAppearanceTokens(
+	"textarea",
+	appearance,
+	TEXTAREA_APPEARANCE_TOKEN_MAP,
+);
+const inlineStyle = buildTokenStyle(
+	tokens,
+	[flex ? `flex: ${flex};` : "", userStyle || ""].filter(Boolean).join(" "),
+);
 
 const classes = [
 	"cosy-textarea",
@@ -51,80 +79,253 @@ const classes = [
 ]
 	.filter(Boolean)
 	.join(" ");
-
-const inlineStyle = [flex ? `flex: ${flex};` : "", style || ""].filter(Boolean).join(" ");
 ---
-<textarea class={classes} style={inlineStyle || undefined} {...rest}>{value}</textarea>
+
+<textarea class={classes} style={inlineStyle} {...rest}>{value}</textarea>
 
 <style is:global>
 	.cosy-textarea {
-		--cosy-textarea-border: var(--color-base-300, #d7d7d7);
-		--cosy-textarea-bg: var(--color-base-100, #ffffff);
-		--cosy-textarea-color: var(--color-base-content, #1d1d1d);
-		--cosy-textarea-focus: var(--color-primary, #4b6bfb);
+		--_cosy-textarea-border: var(--color-base-300, #d7d7d7);
+		--_cosy-textarea-bg: var(--color-base-100, #ffffff);
+		--_cosy-textarea-color: var(--color-base-content, #1d1d1d);
+		--_cosy-textarea-font-size: 0.875rem;
+		--_cosy-textarea-padding: 0.5rem 0.75rem;
 
+		box-sizing: border-box;
 		display: block;
-		width: 100%;
-		min-height: 6rem;
-		border: 1px solid var(--cosy-textarea-border);
-		border-radius: 0.5rem;
-		background-color: var(--cosy-textarea-bg);
-		color: var(--cosy-textarea-color);
-		font-family: inherit;
-		font-size: 0.875rem;
-		line-height: 1.5;
-		padding: 0.5rem 0.75rem;
-		resize: vertical;
-		transition: border-color 0.15s ease, box-shadow 0.15s ease;
+		width: var(--cosy-textarea-width, 100%);
+		min-width: var(--cosy-textarea-min-width, auto);
+		max-width: var(--cosy-textarea-max-width, none);
+		height: var(--cosy-textarea-height, auto);
+		min-height: var(--cosy-textarea-min-height, 6rem);
+		border: var(--cosy-textarea-border-width, 1px) solid
+			var(--cosy-textarea-border, var(--_cosy-textarea-border));
+		border-radius: var(--cosy-textarea-radius, 0.5rem);
+		background: var(--cosy-textarea-bg, var(--_cosy-textarea-bg));
+		color: var(--cosy-textarea-color, var(--_cosy-textarea-color));
+		font-family: var(--cosy-textarea-font-family, inherit);
+		font-size: var(--cosy-textarea-font-size, var(--_cosy-textarea-font-size));
+		font-weight: var(--cosy-textarea-font-weight, normal);
+		line-height: var(--cosy-textarea-line-height, 1.5);
+		letter-spacing: var(--cosy-textarea-letter-spacing, normal);
+		text-align: var(--cosy-textarea-text-align, start);
+		text-transform: var(--cosy-textarea-text-transform, none);
+		padding: var(--cosy-textarea-padding, var(--_cosy-textarea-padding));
+		box-shadow: var(--cosy-textarea-shadow, none);
+		cursor: var(--cosy-textarea-cursor, text);
+		resize: var(--cosy-textarea-resize, vertical);
+		transition: var(
+			--cosy-textarea-transition,
+			border-color 0.15s ease,
+			box-shadow 0.15s ease
+		);
+	}
+
+	.cosy-textarea::placeholder {
+		color: var(--cosy-textarea-placeholder, revert);
+		opacity: var(--cosy-textarea-placeholder-opacity, revert);
+	}
+
+	.cosy-textarea:hover {
+		background: var(
+			--cosy-textarea-hover-bg,
+			var(--cosy-textarea-bg, var(--_cosy-textarea-bg))
+		);
+		color: var(
+			--cosy-textarea-hover-color,
+			var(--cosy-textarea-color, var(--_cosy-textarea-color))
+		);
+		border-color: var(
+			--cosy-textarea-hover-border,
+			var(--cosy-textarea-border, var(--_cosy-textarea-border))
+		);
+		box-shadow: var(
+			--cosy-textarea-hover-shadow,
+			var(--cosy-textarea-shadow, none)
+		);
 	}
 
 	.cosy-textarea:focus {
-		outline: none;
-		border-color: var(--cosy-textarea-focus);
-		box-shadow: 0 0 0 3px color-mix(in oklab, var(--cosy-textarea-focus) 25%, transparent);
+		outline: var(--cosy-textarea-focus-outline, none);
+		outline-offset: var(--cosy-textarea-focus-outline-offset, 0);
+		border-color: var(
+			--cosy-textarea-focus,
+			var(--color-primary, #4b6bfb)
+		);
+		background: var(
+			--cosy-textarea-focus-bg,
+			var(--cosy-textarea-bg, var(--_cosy-textarea-bg))
+		);
+		color: var(
+			--cosy-textarea-focus-color,
+			var(--cosy-textarea-color, var(--_cosy-textarea-color))
+		);
+		box-shadow: var(
+			--cosy-textarea-focus-shadow,
+			0 0 0 3px
+				color-mix(
+					in oklab,
+					var(--cosy-textarea-focus, var(--color-primary, #4b6bfb)) 25%,
+					transparent
+				)
+		);
 	}
 
-	.cosy-textarea:disabled,
+	.cosy-textarea:disabled {
+		opacity: var(--cosy-textarea-disabled-opacity, 0.85);
+		cursor: var(--cosy-textarea-disabled-cursor, not-allowed);
+		background: var(
+			--cosy-textarea-disabled-bg,
+			var(--cosy-textarea-bg, var(--_cosy-textarea-bg))
+		);
+		color: var(
+			--cosy-textarea-disabled-color,
+			var(--cosy-textarea-color, var(--_cosy-textarea-color))
+		);
+		border-color: var(
+			--cosy-textarea-disabled-border,
+			var(--cosy-textarea-border, var(--_cosy-textarea-border))
+		);
+	}
+
 	.cosy-textarea[readonly] {
-		opacity: 0.85;
+		opacity: var(--cosy-textarea-readonly-opacity, 0.85);
+		background: var(
+			--cosy-textarea-readonly-bg,
+			var(--cosy-textarea-bg, var(--_cosy-textarea-bg))
+		);
+		color: var(
+			--cosy-textarea-readonly-color,
+			var(--cosy-textarea-color, var(--_cosy-textarea-color))
+		);
+	}
+
+	.cosy-textarea[aria-invalid="true"],
+	.cosy-textarea.is-invalid,
+	.cosy-textarea[data-invalid] {
+		border-color: var(
+			--cosy-textarea-invalid-border,
+			var(--cosy-textarea-border, var(--_cosy-textarea-border))
+		);
+		background: var(
+			--cosy-textarea-invalid-bg,
+			var(--cosy-textarea-bg, var(--_cosy-textarea-bg))
+		);
+		box-shadow: var(--cosy-textarea-invalid-shadow, none);
 	}
 
 	.cosy-textarea--xs {
-		font-size: 0.75rem;
-		padding: 0.25rem 0.5rem;
+		--_cosy-textarea-font-size: 0.75rem;
+		--_cosy-textarea-padding: 0.25rem 0.5rem;
 	}
 	.cosy-textarea--sm {
-		font-size: 0.8125rem;
-		padding: 0.375rem 0.625rem;
+		--_cosy-textarea-font-size: 0.8125rem;
+		--_cosy-textarea-padding: 0.375rem 0.625rem;
 	}
 	.cosy-textarea--lg {
-		font-size: 1rem;
-		padding: 0.625rem 0.875rem;
+		--_cosy-textarea-font-size: 1rem;
+		--_cosy-textarea-padding: 0.625rem 0.875rem;
 	}
 
 	.cosy-textarea--ghost {
-		border-color: transparent;
-		background-color: transparent;
+		--_cosy-textarea-border: transparent;
+		--_cosy-textarea-bg: transparent;
 	}
 	.cosy-textarea--primary {
-		border-color: var(--color-primary, #4b6bfb);
+		--_cosy-textarea-border: var(--color-primary, #4b6bfb);
 	}
 	.cosy-textarea--secondary {
-		border-color: var(--color-secondary, #7b92b2);
+		--_cosy-textarea-border: var(--color-secondary, #7b92b2);
 	}
 	.cosy-textarea--accent {
-		border-color: var(--color-accent, #67baa3);
+		--_cosy-textarea-border: var(--color-accent, #67baa3);
 	}
 	.cosy-textarea--info {
-		border-color: var(--color-info, #2563eb);
+		--_cosy-textarea-border: var(--color-info, #2563eb);
 	}
 	.cosy-textarea--success {
-		border-color: var(--color-success, #16a34a);
+		--_cosy-textarea-border: var(--color-success, #16a34a);
 	}
 	.cosy-textarea--warning {
-		border-color: var(--color-warning, #d97706);
+		--_cosy-textarea-border: var(--color-warning, #d97706);
 	}
 	.cosy-textarea--error {
-		border-color: var(--color-error, #dc2626);
+		--_cosy-textarea-border: var(--color-error, #dc2626);
+	}
+
+	:where(html.dark, html[data-theme="dark"], html[data-theme="business"])
+		.cosy-textarea {
+		background: var(
+			--cosy-textarea-dark-bg,
+			var(--cosy-textarea-bg, var(--_cosy-textarea-bg))
+		);
+		color: var(
+			--cosy-textarea-dark-color,
+			var(--cosy-textarea-color, var(--_cosy-textarea-color))
+		);
+		border-color: var(
+			--cosy-textarea-dark-border,
+			var(--cosy-textarea-border, var(--_cosy-textarea-border))
+		);
+	}
+
+	:where(html.dark, html[data-theme="dark"], html[data-theme="business"])
+		.cosy-textarea::placeholder {
+		color: var(
+			--cosy-textarea-dark-placeholder,
+			var(--cosy-textarea-placeholder, revert)
+		);
+	}
+
+	:where(html.dark, html[data-theme="dark"], html[data-theme="business"])
+		.cosy-textarea:focus {
+		border-color: var(
+			--cosy-textarea-dark-focus,
+			var(--cosy-textarea-focus, var(--color-primary, #4b6bfb))
+		);
+		box-shadow: var(
+			--cosy-textarea-dark-focus-shadow,
+			var(
+				--cosy-textarea-focus-shadow,
+				0 0 0 3px
+					color-mix(
+						in oklab,
+						var(--cosy-textarea-dark-focus, var(--cosy-textarea-focus, var(--color-primary, #4b6bfb)))
+							25%,
+						transparent
+					)
+			)
+		);
+	}
+
+	:where(html.dark, html[data-theme="dark"], html[data-theme="business"])
+		.cosy-textarea:disabled {
+		background: var(
+			--cosy-textarea-dark-disabled-bg,
+			var(
+				--cosy-textarea-disabled-bg,
+				var(--cosy-textarea-bg, var(--_cosy-textarea-bg))
+			)
+		);
+		color: var(
+			--cosy-textarea-dark-disabled-color,
+			var(
+				--cosy-textarea-disabled-color,
+				var(--cosy-textarea-color, var(--_cosy-textarea-color))
+			)
+		);
+		border-color: var(
+			--cosy-textarea-dark-disabled-border,
+			var(
+				--cosy-textarea-disabled-border,
+				var(--cosy-textarea-border, var(--_cosy-textarea-border))
+			)
+		);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cosy-textarea {
+			transition: none;
+		}
 	}
 </style>
