@@ -280,6 +280,7 @@ const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined
         --cosy-btn-warning: var(--color-warning, #d97706);
         --cosy-btn-error: var(--color-error, #dc2626);
 
+        --cosy-btn-tone: var(--cosy-btn-base-content);
         --cosy-btn-bg: transparent;
         --cosy-btn-color: var(--cosy-btn-base-content);
         --cosy-btn-border: transparent;
@@ -328,41 +329,49 @@ const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined
 
     /* 实心变体 */
     .cosy-btn--primary {
+        --cosy-btn-tone: var(--cosy-btn-primary);
         --cosy-btn-bg: var(--cosy-btn-primary);
         --cosy-btn-color: var(--color-primary-content, #fff);
         --cosy-btn-border: var(--cosy-btn-primary);
     }
     .cosy-btn--secondary {
+        --cosy-btn-tone: var(--cosy-btn-secondary);
         --cosy-btn-bg: var(--cosy-btn-secondary);
         --cosy-btn-color: var(--color-secondary-content, #fff);
         --cosy-btn-border: var(--cosy-btn-secondary);
     }
     .cosy-btn--accent {
+        --cosy-btn-tone: var(--cosy-btn-accent);
         --cosy-btn-bg: var(--cosy-btn-accent);
         --cosy-btn-color: var(--color-accent-content, #1d1d1d);
         --cosy-btn-border: var(--cosy-btn-accent);
     }
     .cosy-btn--neutral {
+        --cosy-btn-tone: var(--cosy-btn-neutral);
         --cosy-btn-bg: var(--cosy-btn-neutral);
         --cosy-btn-color: var(--color-neutral-content, #fff);
         --cosy-btn-border: var(--cosy-btn-neutral);
     }
     .cosy-btn--info {
+        --cosy-btn-tone: var(--cosy-btn-info);
         --cosy-btn-bg: var(--cosy-btn-info);
         --cosy-btn-color: var(--color-info-content, #fff);
         --cosy-btn-border: var(--cosy-btn-info);
     }
     .cosy-btn--success {
+        --cosy-btn-tone: var(--cosy-btn-success);
         --cosy-btn-bg: var(--cosy-btn-success);
         --cosy-btn-color: var(--color-success-content, #fff);
         --cosy-btn-border: var(--cosy-btn-success);
     }
     .cosy-btn--warning {
+        --cosy-btn-tone: var(--cosy-btn-warning);
         --cosy-btn-bg: var(--cosy-btn-warning);
         --cosy-btn-color: var(--color-warning-content, #fff);
         --cosy-btn-border: var(--cosy-btn-warning);
     }
     .cosy-btn--error {
+        --cosy-btn-tone: var(--cosy-btn-error);
         --cosy-btn-bg: var(--cosy-btn-error);
         --cosy-btn-color: var(--color-error-content, #fff);
         --cosy-btn-border: var(--cosy-btn-error);
@@ -387,11 +396,15 @@ const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined
     .cosy-btn--link:hover { text-decoration: underline; }
     .cosy-btn--outline {
         --cosy-btn-bg: transparent;
-        --cosy-btn-border: currentColor;
-        --cosy-btn-color: var(--cosy-btn-base-content);
+        --cosy-btn-border: var(--cosy-btn-tone);
+        --cosy-btn-color: var(--cosy-btn-tone);
     }
     .cosy-btn--outline:hover {
         background: color-mix(in srgb, currentColor 10%, transparent);
+    }
+    .cosy-btn--active {
+        --cosy-btn-bg: color-mix(in srgb, var(--cosy-btn-tone) 12%, transparent);
+        background-color: var(--cosy-btn-bg);
     }
 
     /* 实心变体 hover 加深 */

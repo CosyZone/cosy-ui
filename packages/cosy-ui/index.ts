@@ -257,6 +257,8 @@ export { default as Sidebar } from "./src/Sidebar.astro";
 export type { ISidebarProps, ISidebarItem } from "./src/Sidebar.astro";
 export { default as Skeleton } from "./src/Skeleton.astro";
 export type { Props as SkeletonProps } from "./src/Skeleton.astro";
+export { default as SkeletonBar } from "./src/SkeletonBar.astro";
+export type { Props as SkeletonBarProps } from "./src/SkeletonBar.astro";
 export { default as SmartBg } from "./src/SmartBg.astro";
 export type { ISmartBgProps } from "./src/SmartBg.astro";
 export { default as SmartIcon } from "./src/SmartIcon.astro";

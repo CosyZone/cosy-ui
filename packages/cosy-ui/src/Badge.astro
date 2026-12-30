@@ -30,7 +30,8 @@
  * @prop {string} [class] - 自定义 CSS 类名，用于覆盖默认样式
  * @prop {boolean} [outline=false] - 徽章是否为描边样式，设置为 true 时显示为描边风格
  * @prop {('xs'|'sm'|'md'|'lg')} [size] - 徽章的尺寸，支持 xs、sm、md、lg 四种尺寸
- * @prop {('primary'|'secondary'|'accent'|'ghost'|'info'|'success'|'warning'|'error')} [variant] - 徽章的颜色变体，支持多种预设颜色主题
+ * @prop {('primary'|'secondary'|'accent'|'neutral'|'ghost'|'info'|'success'|'warning'|'error')} [variant] - 徽章的颜色变体，支持多种预设颜色主题
+ * @prop {boolean} [soft=false] - 柔和底色样式（语气色 14% 淡底 + 同色系文字），优先于实心背景
  *
  * @slots
  * @slot default - 徽章内容，支持任意文本内容
@@ -47,6 +48,7 @@ export interface IBadgePropsBase {
 		"primary"
 		| "secondary"
 		| "accent"
+		| "neutral"
 		| "ghost"
 		| "info"
 		| "success"
@@ -56,6 +58,8 @@ export interface IBadgePropsBase {
 	size?: "xs" | "sm" | "md" | "lg";
 	/** 徽章是否为描边样式 @default false */
 	outline?: boolean;
+	/** 是否为柔和淡底样式 @default false */
+	soft?: boolean;
 	/** 自定义 CSS 类名，用于覆盖默认样式 */
 	class?: string;
 }
@@ -72,6 +76,7 @@ const variantClassMap: Record<string, string> = {
 	primary: "cosy-badge--primary",
 	secondary: "cosy-badge--secondary",
 	accent: "cosy-badge--accent",
+	neutral: "cosy-badge--neutral",
 	ghost: "cosy-badge--ghost",
 	info: "cosy-badge--info",
 	success: "cosy-badge--success",
@@ -91,13 +96,20 @@ const sizeClassMap: Record<string, string> = {
  * 组合 Badge 类名
  */
 function getBadgeClasses(props: IBadgeProps): string {
-	const { variant, size, outline = false, class: className = "" } = props;
+	const {
+		variant,
+		size,
+		outline = false,
+		soft = false,
+		class: className = "",
+	} = props;
 
 	return [
 		"cosy-badge",
 		variant ? variantClassMap[variant] || "" : "",
 		size ? sizeClassMap[size] || "" : "",
 		outline ? "cosy-badge--outline" : "",
+		soft ? "cosy-badge--soft" : "",
 		className,
 	]
 		.filter(Boolean)
@@ -126,6 +138,7 @@ const badgeClass = getBadgeClasses(props);
         --cosy-badge-warning: var(--color-warning, #d97706);
         --cosy-badge-error: var(--color-error, #dc2626);
 
+        --cosy-badge-tone: var(--cosy-badge-base-content);
         --cosy-badge-bg: transparent;
         --cosy-badge-color: var(--cosy-badge-base-content);
         --cosy-badge-border: transparent;
@@ -156,36 +169,48 @@ const badgeClass = getBadgeClasses(props);
 
     /* 实心变体 */
     .cosy-badge--primary {
+        --cosy-badge-tone: var(--cosy-badge-primary);
         --cosy-badge-bg: var(--cosy-badge-primary);
         --cosy-badge-color: var(--color-primary-content, #fff);
         --cosy-badge-border: var(--cosy-badge-primary);
     }
     .cosy-badge--secondary {
+        --cosy-badge-tone: var(--cosy-badge-secondary);
         --cosy-badge-bg: var(--cosy-badge-secondary);
         --cosy-badge-color: var(--color-secondary-content, #fff);
         --cosy-badge-border: var(--cosy-badge-secondary);
     }
     .cosy-badge--accent {
+        --cosy-badge-tone: var(--cosy-badge-accent);
         --cosy-badge-bg: var(--cosy-badge-accent);
         --cosy-badge-color: var(--color-accent-content, #1d1d1d);
         --cosy-badge-border: var(--cosy-badge-accent);
     }
+    .cosy-badge--neutral {
+        --cosy-badge-bg: var(--cosy-badge-neutral);
+        --cosy-badge-color: var(--color-neutral-content, #fff);
+        --cosy-badge-border: var(--cosy-badge-neutral);
+    }
     .cosy-badge--info {
+        --cosy-badge-tone: var(--cosy-badge-info);
         --cosy-badge-bg: var(--cosy-badge-info);
         --cosy-badge-color: var(--color-info-content, #fff);
         --cosy-badge-border: var(--cosy-badge-info);
     }
     .cosy-badge--success {
+        --cosy-badge-tone: var(--cosy-badge-success);
         --cosy-badge-bg: var(--cosy-badge-success);
         --cosy-badge-color: var(--color-success-content, #fff);
         --cosy-badge-border: var(--cosy-badge-success);
     }
     .cosy-badge--warning {
+        --cosy-badge-tone: var(--cosy-badge-warning);
         --cosy-badge-bg: var(--cosy-badge-warning);
         --cosy-badge-color: var(--color-warning-content, #fff);
         --cosy-badge-border: var(--cosy-badge-warning);
     }
     .cosy-badge--error {
+        --cosy-badge-tone: var(--cosy-badge-error);
         --cosy-badge-bg: var(--cosy-badge-error);
         --cosy-badge-color: var(--color-error-content, #fff);
         --cosy-badge-border: var(--cosy-badge-error);
@@ -201,6 +226,14 @@ const badgeClass = getBadgeClasses(props);
     /* outline */
     .cosy-badge--outline {
         --cosy-badge-bg: transparent;
-        --cosy-badge-border: currentColor;
+        --cosy-badge-color: var(--cosy-badge-tone);
+        --cosy-badge-border: var(--cosy-badge-tone);
+    }
+
+    /* soft（放在变体与 outline 之后以覆盖实心底色） */
+    .cosy-badge--soft {
+        --cosy-badge-bg: color-mix(in oklab, var(--cosy-badge-tone) 14%, transparent);
+        --cosy-badge-color: var(--cosy-badge-tone);
+        --cosy-badge-border: color-mix(in oklab, var(--cosy-badge-tone) 24%, transparent);
     }
 </style>
