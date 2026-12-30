@@ -109,7 +109,7 @@ export function renderPaginationHtml(opts: PaginationRenderOptions): string {
 		if (!enabled) {
 			return `<span class="cosy-pagination__btn cosy-pagination__direction is-disabled" aria-disabled="true" aria-label="${escapeHtml(label)}"${extraAttr(rawExtra)}>${content}</span>`;
 		}
-		const dataAttr = mode === "button" && itemDataAttr ? ` ${itemDataAttr}="${targetPage}"` : "";
+		const dataAttr = itemDataAttr ? ` ${itemDataAttr}="${targetPage}"` : "";
 		const extra = extraAttr(rawExtra);
 		if (mode === "button") {
 			return `<button type="button" class="cosy-pagination__btn cosy-pagination__direction" aria-label="${escapeHtml(label)}"${dataAttr}${extra}>${content}</button>`;

@@ -381,7 +381,17 @@ if (fitEnabled) {
 } else if (aspectRatio && !isHeightDrivenAspect) {
 	inlineStyleParts.push(`aspect-ratio: ${aspectRatio};`);
 }
-if (typeof userStyle === 'string') inlineStyleParts.push(userStyle);
+if (typeof userStyle === 'string') {
+	inlineStyleParts.push(userStyle);
+} else if (userStyle && typeof userStyle === 'object') {
+	const objectParts = Object.entries(userStyle as Record<string, unknown>)
+		.filter(([, v]) => v !== undefined && v !== null && v !== false)
+		.map(([k, v]) => {
+			const prop = k.startsWith('--') ? k : k.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
+			return `${prop}: ${String(v)};`;
+		});
+	if (objectParts.length) inlineStyleParts.push(objectParts.join(' '));
+}
 const rootStyle = inlineStyleParts.join(" ");
 
 // rounded 修饰类名（用于宽高比盒子内部）

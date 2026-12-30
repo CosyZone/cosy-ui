@@ -175,3 +175,42 @@ describe("EmptyState.astro enhancements", () => {
 		expect(withSlot).toContain("<button>重试</button>");
 	});
 });
+
+import Container from "../src/Container.astro";
+
+describe("review follow-ups", () => {
+	it("FilterChips chipDataAttr emits attribute value equal to option value", () => {
+		const html = renderFilterChipsHtml({
+			options: [
+				{ value: "all", label: "全部" },
+				{ value: "jp", label: "日本" },
+			],
+			activeValue: "jp",
+			chipDataAttr: "data-ovu-chip",
+		});
+		expect(html).toContain('data-ovu-chip="all"');
+		expect(html).toContain('data-ovu-chip="jp"');
+	});
+
+	it("link-mode Pagination emits data-page on prev and next links", () => {
+		const html = renderPaginationHtml({
+			currentPage: 2,
+			totalPages: 5,
+			mode: "link",
+			baseUrl: "/books/",
+		});
+		expect(html).toMatch(/<a[^>]*class="[^"]*cosy-pagination__direction[^"]*"[^>]*data-page="1"/);
+		expect(html).toMatch(/<a[^>]*data-page="3"/);
+	});
+
+	it("Container preserves string and object style custom properties as CSS text", async () => {
+		const container = await AstroContainer.create();
+		const html = await container.renderToString(Container, {
+			props: { style: "--cosy-custom-a: 1px; color: rgb(1, 2, 3);" },
+			slots: { default: "body" },
+		});
+		expect(html).toContain("--cosy-custom-a: 1px");
+		expect(html).toContain("color: rgb(1, 2, 3)");
+		expect(html).not.toContain('style="0:');
+	});
+});

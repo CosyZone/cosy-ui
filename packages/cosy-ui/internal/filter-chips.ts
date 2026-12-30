@@ -53,7 +53,7 @@ export function renderFilterChipsHtml(opts: FilterChipsRenderOptions): string {
 				`class="cosy-filter-chips__chip${active ? " is-active" : ""}"`,
 				`data-value="${escapeHtml(option.value)}"`,
 				filterKey ? `data-filter="${escapeHtml(filterKey)}"` : "",
-				chipDataAttr ? escapeHtml(chipDataAttr) : "",
+				chipDataAttr ? `${escapeHtml(chipDataAttr)}="${escapeHtml(option.value)}"` : "",
 				`aria-pressed="${active ? "true" : "false"}"`,
 			].filter(Boolean).join(" ");
 			const countHtml = option.count !== undefined
