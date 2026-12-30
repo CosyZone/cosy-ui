@@ -3,37 +3,70 @@
  * @component ToastContainer
  *
  * @description
- * ToastContainer 是 toast 消息的容器组件，负责管理多个 toast 的显示、动画和生命周期。
- * 提供完整的 toast 管理系统，包括自动清理、事件监听和全局 API。
- * 本组件为自包含单文件组件，使用 BEM 命名与原生 CSS，不依赖 cn()/tailwind/daisyUI。
+ * 全局 Toast 容器：支持多种位置、外观变体、最大显示数量与层级配置。
+ * 通过 window.showToast/closeToast/clearAllToasts 或 show-toast 自定义事件管理消息。
  *
- * @usage
- * 通常由 DashboardLayout 或其他布局组件自动包含：
- * ```astro
- * <ToastContainer />
- * ```
- *
- * 提供的全局 API：
- * ```javascript
- * // 显示 toast
- * const id = showToast('消息内容');
- * const id = showToast({ message: '内容', type: 'success' });
- *
- * // 关闭特定 toast
- * closeToast(id);
- *
- * // 清除所有 toast
- * clearAllToasts();
- * ```
+ * @props
+ * @prop {string} [containerId='toast-container'] - 容器 DOM id，可同时挂载多个不同位置的容器
+ * @prop {('top-right'|'top-center'|'bottom-center')} [placement='top-right'] - 展示位置
+ * @prop {('solid'|'pill')} [variant='solid'] - 外观变体
+ * @prop {number} [duration=3000] - 默认自动关闭毫秒数，0 表示不自动关闭
+ * @prop {number} [maxVisible=0] - 最大同时显示数，0 表示不限制
+ * @prop {number} [zIndex] - 容器层级
+ * @prop {string} [offset] - 容器距离视口边缘的距离，如 1rem / 28px
+ * @prop {string} [class] - 附加类名
+ * @prop {string} [style] - 附加内联样式
  */
+interface Props {
+	containerId?: string;
+	placement?: "top-right" | "top-center" | "bottom-center";
+	variant?: "solid" | "pill";
+	duration?: number;
+	maxVisible?: number;
+	zIndex?: number;
+	offset?: string;
+	class?: string;
+	style?: string;
+}
+
+const {
+	containerId = "toast-container",
+	placement = "top-right",
+	variant = "solid",
+	duration = 3000,
+	maxVisible = 0,
+	zIndex,
+	offset,
+	class: className = "",
+	style: userStyle,
+} = Astro.props as Props;
+
+const containerStyle = [
+	zIndex !== undefined ? `--cosy-toast-z-index:${zIndex}` : "",
+	offset ? `--cosy-toast-offset:${offset}` : "",
+	userStyle || "",
+]
+	.filter(Boolean)
+	.join(";");
 ---
 
-<!-- Toast 容器 -->
 <div
-	id="toast-container"
-	class="cosy-toast-container"
+	id={containerId}
+	class:list={[
+		"cosy-toast-container",
+		`cosy-toast-container--${placement}`,
+		`cosy-toast-container--${variant}`,
+		className,
+	]}
+	style={containerStyle || undefined}
+	role="region"
 	aria-live="polite"
-	aria-label="通知消息区域">
+	aria-label="通知消息区域"
+	data-cosy-toast-container
+	data-placement={placement}
+	data-variant={variant}
+	data-duration={String(duration)}
+	data-max-visible={String(maxVisible)}>
 	<!-- Toast 项目将通过 JavaScript 动态添加 -->
 </div>
 
@@ -41,15 +74,35 @@
 	/* ToastContainer - 原生 CSS 实现（自包含） */
 	.cosy-toast-container {
 		position: fixed;
-		top: 1rem;
-		right: 1rem;
-		z-index: 50;
-		width: 20rem;
-		max-width: 100%;
+		z-index: var(--cosy-toast-z-index, 50);
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
+		width: 20rem;
+		max-width: calc(100vw - 2rem);
 		pointer-events: none;
+	}
+
+	.cosy-toast-container--top-right {
+		top: var(--cosy-toast-offset, 1rem);
+		right: 1rem;
+		align-items: stretch;
+	}
+
+	.cosy-toast-container--top-center {
+		top: var(--cosy-toast-offset, 1rem);
+		left: 50%;
+		width: auto;
+		align-items: center;
+		transform: translateX(-50%);
+	}
+
+	.cosy-toast-container--bottom-center {
+		bottom: var(--cosy-toast-offset, 1rem);
+		left: 50%;
+		width: auto;
+		align-items: center;
+		transform: translateX(-50%);
 	}
 
 	/* Toast 项（动态创建的元素同样使用以下样式） */
@@ -65,7 +118,7 @@
 		border-radius: 0.5rem;
 		font-size: 0.875rem;
 		line-height: 1.5;
-		color: #fff;
+		color: var(--color-info-content, #fff);
 		background: var(--cosy-toast-color);
 		border: 1px solid var(--cosy-toast-color);
 		box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
@@ -91,10 +144,50 @@
 		--cosy-toast-color: var(--color-error, #dc2626);
 	}
 
-	/* 入场/退场起始态：从右侧滑入 */
+	/* 胶囊变体：浅色浮层 + 状态圆点 */
+	.cosy-toast--pill {
+		width: auto;
+		max-width: min(92vw, 34rem);
+		justify-content: center;
+		gap: 0.5rem;
+		padding: 0.55rem 1.05rem;
+		border-radius: 999px;
+		background: var(--cosy-toast-pill-bg, var(--color-base-100, #ffffff));
+		color: var(--cosy-toast-pill-color, var(--color-base-content, #1f2937));
+		border: 1px solid var(--cosy-toast-pill-border, color-mix(in oklab, var(--color-base-content, #1f2937) 14%, transparent));
+		box-shadow: var(--cosy-toast-pill-shadow, 0 12px 32px -8px rgb(0 0 0 / 0.24));
+		font-size: 0.85rem;
+		font-weight: 500;
+	}
+
+	.cosy-toast--pill .cosy-toast__dot {
+		display: block;
+		flex: 0 0 auto;
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 999px;
+		background: var(--cosy-toast-color);
+	}
+
+	.cosy-toast--pill .cosy-toast__message {
+		flex: 0 1 auto;
+	}
+
+	.cosy-toast--pill .cosy-toast__close {
+		width: 1.25rem;
+		height: 1.25rem;
+		color: currentColor;
+	}
+
+	/* 入场/退场起始态 */
 	.cosy-toast--enter {
 		transform: translateX(100%);
 		opacity: 0;
+	}
+
+	.cosy-toast-container--top-center .cosy-toast--enter,
+	.cosy-toast-container--bottom-center .cosy-toast--enter {
+		transform: translateY(-0.5rem);
 	}
 
 	/* 内部结构 */
@@ -120,7 +213,7 @@
 		border: none;
 		border-radius: 9999px;
 		background: transparent;
-		color: #fff;
+		color: inherit;
 		cursor: pointer;
 		flex-shrink: 0;
 		opacity: 0.7;
@@ -132,16 +225,23 @@
 		opacity: 1;
 		background: rgb(255 255 255 / 0.15);
 	}
+	.cosy-toast--pill .cosy-toast__close:hover {
+		background: color-mix(in oklab, var(--color-base-content, #1f2937) 10%, transparent);
+	}
 	.cosy-toast__close svg {
 		width: 1rem;
 		height: 1rem;
 	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.cosy-toast {
+			transition: none;
+		}
+	}
 </style>
 
 <script is:inline>
-	// Toast 管理系统
 	(() => {
-		// 避免重复初始化
 		if (window.toastSystem) {
 			return;
 		}
@@ -149,143 +249,146 @@
 		let toastCounter = 0;
 		const activeToasts = new Map();
 
-		// 默认配置
 		const DEFAULT_CONFIG = {
-			type: 'info',
+			type: "info",
 			duration: 3000,
 		};
 
-		// 创建 toast 元素
-		function createToastElement(config) {
-			const id = config.id || `toast-${++toastCounter}`;
-			const type = config.type || DEFAULT_CONFIG.type;
-			const message = config.message;
+		const ICON_MAP = {
+			info: "M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
+			success: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
+			warning:
+				"M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z",
+			error: "M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z",
+		};
 
-			// 图标路径映射
-			const iconMap = {
-				info: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
-				success: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
-				warning:
-					'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z',
-				error: 'M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z',
-			};
+		const normalizeType = (type) => {
+			if (type === "warn") return "warning";
+			return ICON_MAP[type] ? type : DEFAULT_CONFIG.type;
+		};
 
-			const toastElement = document.createElement('div');
-			toastElement.className = `cosy-toast cosy-toast--${type} cosy-toast--enter`;
+		const findContainer = (config) => {
+			const requestedId = config && (config.containerId || config.container);
+			if (requestedId) {
+				const byId = document.getElementById(requestedId);
+				if (byId && byId.hasAttribute("data-cosy-toast-container")) return byId;
+			}
+			return document.querySelector("[data-cosy-toast-container]");
+		};
 
-			toastElement.setAttribute('data-toast-id', id);
-			toastElement.setAttribute('role', 'alert');
-			toastElement.setAttribute('aria-live', 'polite');
+		function createToastElement(config, container) {
+			const id = config.id || `toast-${toastCounter++}`;
+			const type = normalizeType(config.type);
+			const variant = config.variant || container.dataset.variant || "solid";
+			const message = config.message == null ? "" : String(config.message);
 
-			toastElement.innerHTML = `
-				<span class="cosy-toast__icon">
-					<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:1.25rem;height:1.25rem;">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${iconMap[type]}"></path>
-					</svg>
-				</span>
-				<span class="cosy-toast__message">${message}</span>
-				<button
-					class="cosy-toast__close"
-					onclick="window.closeToast?.('${id}')"
-					aria-label="关闭通知"
-					type="button"
-				>
-					<svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-					</svg>
-				</button>
-			`;
+			const toastElement = document.createElement("div");
+			toastElement.className = `cosy-toast cosy-toast--${type} cosy-toast--enter${variant === "pill" ? " cosy-toast--pill" : ""}`;
+			toastElement.setAttribute("data-toast-id", id);
+			toastElement.setAttribute("role", type === "error" ? "alert" : "status");
+
+			if (variant === "pill") {
+				const dot = document.createElement("span");
+				dot.className = "cosy-toast__dot";
+				dot.setAttribute("aria-hidden", "true");
+				toastElement.appendChild(dot);
+			} else {
+				const icon = document.createElement("span");
+				icon.className = "cosy-toast__icon";
+				icon.setAttribute("aria-hidden", "true");
+				icon.innerHTML = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:1.25rem;height:1.25rem;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${ICON_MAP[type]}"></path></svg>`;
+				toastElement.appendChild(icon);
+			}
+
+			const messageElement = document.createElement("span");
+			messageElement.className = "cosy-toast__message";
+			messageElement.textContent = message;
+			toastElement.appendChild(messageElement);
+
+			if (config.closable !== false) {
+				const closeButton = document.createElement("button");
+				closeButton.className = "cosy-toast__close";
+				closeButton.type = "button";
+				closeButton.setAttribute("aria-label", "关闭通知");
+				closeButton.innerHTML =
+					'<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>';
+				closeButton.addEventListener("click", () => closeToast(id));
+				toastElement.appendChild(closeButton);
+			}
 
 			return { element: toastElement, id };
 		}
 
-		// 显示 toast
-		function showToast(config) {
-			if (typeof config === 'string') {
-				config = { message: config };
-			}
-
-			// 合并默认配置
+		function showToast(input) {
+			let config = typeof input === "string" ? { message: input } : { ...(input || {}) };
 			config = { ...DEFAULT_CONFIG, ...config };
 
-			const container = document.getElementById('toast-container');
+			const container = findContainer(config);
 			if (!container) {
-				console.warn('Toast container not found');
-				return '';
+				console.warn("Toast container not found");
+				return "";
 			}
 
-			const { element, id } = createToastElement(config);
-			const duration = config.duration || DEFAULT_CONFIG.duration;
+			const maxVisible = Number.parseInt(container.dataset.maxVisible || "0", 10);
+			if (maxVisible > 0) {
+				while (container.children.length >= maxVisible && container.firstElementChild) {
+					container.firstElementChild.remove();
+				}
+			}
 
-			// 添加到容器
+			const { element, id } = createToastElement(config, container);
 			container.appendChild(element);
 
-			// 记录活跃的 toast
+			const containerDuration = Number.parseInt(container.dataset.duration || "", 10);
+			const fallbackDuration = Number.isFinite(containerDuration) ? containerDuration : DEFAULT_CONFIG.duration;
+			const duration = config.duration !== undefined ? Number(config.duration) : fallbackDuration;
+			const safeDuration = Number.isFinite(duration) ? duration : fallbackDuration;
+
 			activeToasts.set(id, {
 				element,
+				container,
 				timer: null,
 				config,
 			});
 
-			// 触发入场动画：移除起始态，过渡到可见态
 			requestAnimationFrame(() => {
-				element.classList.remove('cosy-toast--enter');
+				element.classList.remove("cosy-toast--enter");
 			});
 
-			// 设置自动关闭
-			if (duration > 0) {
-				const timer = setTimeout(() => {
-					closeToast(id);
-				}, duration);
-
+			if (safeDuration > 0) {
+				const timer = setTimeout(() => closeToast(id), safeDuration);
 				activeToasts.get(id).timer = timer;
 			}
 
 			return id;
 		}
 
-		// 关闭 toast
 		function closeToast(id) {
 			const toastData = activeToasts.get(id);
 			if (!toastData) return;
 
 			const { element, timer } = toastData;
+			if (timer) clearTimeout(timer);
 
-			// 清除定时器
-			if (timer) {
-				clearTimeout(timer);
-			}
-
-			// 触发退场动画：回到起始态（滑出）
-			element.classList.add('cosy-toast--enter');
-
-			// 动画结束后移除元素
+			element.classList.add("cosy-toast--enter");
 			setTimeout(() => {
-				if (element.parentNode) {
-					element.parentNode.removeChild(element);
-				}
+				if (element.parentNode) element.parentNode.removeChild(element);
 				activeToasts.delete(id);
 			}, 300);
 		}
 
-		// 关闭所有 toast
 		function clearAllToasts() {
-			activeToasts.forEach((_, id) => {
-				closeToast(id);
-			});
+			activeToasts.forEach((_, id) => closeToast(id));
 		}
 
-		// 获取活跃的 toast 数量
 		function getActiveToastCount() {
 			return activeToasts.size;
 		}
 
-		// 获取所有活跃的 toast ID
 		function getActiveToastIds() {
 			return Array.from(activeToasts.keys());
 		}
 
-		// 创建 toast 系统对象
 		const toastSystem = {
 			show: showToast,
 			close: closeToast,
@@ -294,30 +397,26 @@
 			getActiveIds: getActiveToastIds,
 		};
 
-		// 暴露到全局
 		window.showToast = showToast;
 		window.closeToast = closeToast;
 		window.clearAllToasts = clearAllToasts;
 		window.toastSystem = toastSystem;
 
-		// 监听自定义事件
-		document.addEventListener('show-toast', (event) => {
+		document.addEventListener("show-toast", (event) => {
 			showToast(event.detail);
 		});
 
-		document.addEventListener('close-toast', (event) => {
-			closeToast(event.detail.id);
+		document.addEventListener("close-toast", (event) => {
+			const detail = event.detail;
+			closeToast(typeof detail === "string" ? detail : detail && detail.id);
 		});
 
-		document.addEventListener('clear-all-toasts', () => {
+		document.addEventListener("clear-all-toasts", () => {
 			clearAllToasts();
 		});
 
-		// 页面卸载时清理
-		window.addEventListener('beforeunload', () => {
+		window.addEventListener("beforeunload", () => {
 			clearAllToasts();
 		});
-
-		console.log('Toast system initialized');
 	})();
 </script>
