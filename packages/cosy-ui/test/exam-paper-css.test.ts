@@ -26,6 +26,14 @@ describe("exam-paper.css export contract", () => {
 		expect(css).not.toContain("kui-hero-exam");
 	});
 
+	it("clamps answer overview grid to two visual rows while keeping items in DOM", () => {
+		const css = fs.readFileSync(path.join(pkgDir, "exam-paper.css"), "utf8");
+		const block = css.match(/\.exam-paper-answer-grid\s*\{[^}]*\}/)?.[0] ?? "";
+		expect(block).toContain("grid-auto-rows: 2.475rem");
+		expect(block).toContain("max-height: calc(2 * 2.475rem + 0.5rem)");
+		expect(block).toContain("overflow: hidden");
+	});
+
 	it("covers shared overview badge, answer preview chips and content link rules", () => {
 		const css = fs.readFileSync(path.join(pkgDir, "exam-paper.css"), "utf8");
 		for (const sel of [

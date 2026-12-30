@@ -540,10 +540,14 @@ html.dark .exam-paper-year-option.is-current {
 	line-height: 1.3;
 }
 
+/* 视觉上固定最多两行以节省首屏空间；全部条目保留在 DOM 中供搜索引擎抓取。 */
 .exam-paper-answer-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr));
+	grid-auto-rows: 2.475rem;
 	gap: 0.5rem;
+	max-height: calc(2 * 2.475rem + 0.5rem);
+	overflow: hidden;
 	margin: 0;
 	padding: 0;
 	list-style: none;
