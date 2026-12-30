@@ -4,7 +4,8 @@
  *
  * @description
  * Button 组件用于触发一个即时操作，如表单提交、打开对话框等。
- * 支持多种样式变体、尺寸和状态，可以满足不同场景的需求。
+ * 支持多种预设变体、尺寸、状态，并可通过语义化外观参数（bg/color/border/radius/
+ * hover / active / selected / dark 系列 等）定制外观，宿主无需编写按钮 CSS。
  *
  * @usage
  * 基本用法：
@@ -13,47 +14,140 @@
  * <Button variant="primary">主要按钮</Button>
  * ```
  *
- * 不同尺寸：
+ * 不同尺寸与形状：
  * ```astro
  * <Button size="sm">小型按钮</Button>
- * <Button size="lg">大型按钮</Button>
+ * <Button size="lg" shape="pill">胶囊按钮</Button>
  * ```
  *
- * 状态变化：
+ * 参数化外观（无需自定义 CSS）：
  * ```astro
- * <Button disabled>禁用按钮</Button>
- * <Button loading>加载中</Button>
- * ```
- *
- * 带图标：
- * ```astro
- * <Button>
- *   <span slot="icon-left">👈</span>
- *   左侧图标
+ * <Button variant="ghost" bg="transparent" color="var(--color-base-content)" border="var(--color-primary)" radius="999px" height={44}>
+ *   筛选
+ * </Button>
+ * <Button variant="chip" aria-pressed="true" selectedBg="color-mix(in oklab, var(--color-primary) 14%, transparent)" selectedBorder="var(--color-primary)">
+ *   已选中
  * </Button>
  * ```
  *
  * 链接按钮：
  * ```astro
- * <Button href="https://example.com">跳转链接</Button>
- * <Button href="https://example.com" target="_blank">新窗口打开</Button>
+ * <Button href="https://example.com" target="_blank">跳转链接</Button>
  * ```
  *
  * @props
  * @prop {boolean} [block=false] - 是否为块级显示，设置为 true 时按钮占满容器宽度
- * @prop {string} [class] - 自定义 CSS 类名，用于覆盖默认样式
- * @prop {string} [style] - 自定义内联样式（支持 --cosy-btn-* CSS 变量定制外观）
- * @prop {boolean} [disabled=false] - 是否禁用按钮，设置为 true 时按钮不可点击
+ * @prop {string} [class] - 自定义 CSS 类名（仅建议用于布局钩子/业务标识，外观请用参数）
+ * @prop {string} [style] - 自定义内联样式（仍可传 --cosy-btn-* 令牌，优先级高于外观参数）
+ * @prop {boolean} [disabled=false] - 是否禁用按钮
  * @prop {string} [formmethod] - 表单提交方法，支持 dialog 等特殊值
  * @prop {string} [href] - 链接地址，设置后按钮变为链接形式
- * @prop {boolean} [loading=false] - 是否显示加载状态，设置为 true 时显示加载动画
+ * @prop {boolean} [loading=false] - 是否显示加载状态
  * @prop {Function} [onClick] - 点击事件处理函数
- * @prop {('circle'|'square')} [shape] - 按钮形状，支持 circle（圆形）和 square（方形）
- * @prop {('lg'|'md'|'sm'|'xs')} [size='md'] - 按钮尺寸，支持 lg、md、sm、xs 四种尺寸
- * @prop {string} [target] - 链接目标，支持 _self、_blank、_parent、_top
- * @prop {('button'|'submit'|'reset')} [type='button'] - 按钮类型，支持 button、submit、reset
- * @prop {('primary'|'secondary'|'accent'|'info'|'success'|'warning'|'error'|'ghost'|'link'|'outline'|'neutral'|'gradient-sky'|'gradient-watermelon'|'gradient-lemon'|'gradient-grape'|'gradient-mango'|'gradient-forest'|'gradient-ocean'|'gradient-sunset'|'gradient-flower'|'gradient-pitaya'|'gradient-banana'|'gradient-blueberry'|'gradient-kiwi')} [variant='primary'] - 按钮样式变体，支持多种预设样式和渐变效果
- * @prop {boolean} [wide=false] - 是否为宽按钮，设置为 true 时按钮宽度增加
+ * @prop {('circle'|'square'|'pill')} [shape] - 按钮形状
+ * @prop {('lg'|'md'|'sm'|'xs')} [size='md'] - 按钮尺寸
+ * @prop {string} [target] - 链接目标
+ * @prop {('button'|'submit'|'reset')} [type='button'] - 按钮类型
+ * @prop {string} [variant='primary'] - 按钮样式变体，新增 surface / chip / deck 语义变体
+ * @prop {boolean} [wide=false] - 是否为宽按钮
+ * @prop {boolean} [selected] - 选中/按压态（输出 .cosy-btn--selected，button 上同时同步 aria-pressed）
+ * @prop {string|number} [bg] - 背景色（--cosy-btn-bg）
+ * @prop {string} [color] - 文字色（--cosy-btn-color）
+ * @prop {string} [border] - 边框颜色（--cosy-btn-border）
+ * @prop {string|number} [borderWidth] - 边框宽度（--cosy-btn-border-width）
+ * @prop {string|number} [radius] - 圆角（--cosy-btn-radius）
+ * @prop {string|number} [height] - 高度（--cosy-btn-height）
+ * @prop {string|number} [minHeight] - 最小高度（--cosy-btn-min-height）
+ * @prop {string|number} [width] - 宽度（--cosy-btn-width）
+ * @prop {string|number} [minWidth] - 最小宽度（--cosy-btn-min-width）
+ * @prop {string|number} [maxWidth] - 最大宽度（--cosy-btn-max-width）
+ * @prop {string|number} [padding] - 内边距简写（--cosy-btn-padding）
+ * @prop {string|number} [paddingInline] - 水平内边距（--cosy-btn-padding-inline）
+ * @prop {string|number} [gap] - 内容间距（--cosy-btn-gap）
+ * @prop {string} [whiteSpace] - white-space（--cosy-btn-white-space）
+ * @prop {string} [fontFamily] - 字体族（--cosy-btn-font-family）
+ * @prop {string|number} [fontSize] - 字号（--cosy-btn-font-size）
+ * @prop {string|number} [fontWeight] - 字重（--cosy-btn-font-weight）
+ * @prop {string|number} [lineHeight] - 行高（--cosy-btn-line-height）
+ * @prop {string|number} [letterSpacing] - 字距（--cosy-btn-letter-spacing）
+ * @prop {string} [textDecoration] - 文本装饰（--cosy-btn-text-decoration）
+ * @prop {string} [textShadow] - 文本阴影（--cosy-btn-text-shadow）
+ * @prop {string} [shadow] - 盒阴影（--cosy-btn-shadow）
+ * @prop {string} [transition] - 过渡（--cosy-btn-transition）
+ * @prop {string} [hoverBg] - hover 背景（--cosy-btn-hover-bg）
+ * @prop {string} [hoverColor] - hover 文字色（--cosy-btn-hover-color）
+ * @prop {string} [hoverBorder] - hover 边框色（--cosy-btn-hover-border）
+ * @prop {string} [hoverShadow] - hover 阴影（--cosy-btn-hover-shadow）
+ * @prop {string} [hoverTransform] - hover 变换（--cosy-btn-hover-transform）
+ * @prop {string} [hoverFilter] - hover 滤镜（--cosy-btn-hover-filter）
+ * @prop {string} [hoverTextDecoration] - hover 文本装饰（--cosy-btn-hover-text-decoration）
+ * @prop {string} [activeBg] - active 背景（--cosy-btn-active-bg）
+ * @prop {string} [activeColor] - active 文字色（--cosy-btn-active-color）
+ * @prop {string} [activeBorder] - active 边框色（--cosy-btn-active-border）
+ * @prop {string} [activeTransform] - active 变换（--cosy-btn-active-transform）
+ * @prop {string} [focusOutline] - 焦点轮廓（--cosy-btn-focus-outline）
+ * @prop {string|number} [focusOutlineOffset] - 焦点轮廓偏移（--cosy-btn-focus-outline-offset）
+ * @prop {string|number} [disabledOpacity] - 禁用透明度（--cosy-btn-disabled-opacity）
+ * @prop {string} [disabledCursor] - 禁用光标（--cosy-btn-disabled-cursor）
+ * @prop {string} [disabledPointerEvents] - 禁用 pointer-events（--cosy-btn-disabled-pointer-events）
+ * @prop {string} [disabledBg] - 禁用背景（--cosy-btn-disabled-bg）
+ * @prop {string} [disabledColor] - 禁用文字色（--cosy-btn-disabled-color）
+ * @prop {string} [disabledBorder] - 禁用边框色（--cosy-btn-disabled-border）
+ * @prop {string} [disabledShadow] - 禁用阴影（--cosy-btn-disabled-shadow）
+ * @prop {string} [selectedBg] - 选中态背景（--cosy-btn-selected-bg）
+ * @prop {string} [selectedColor] - 选中态文字色（--cosy-btn-selected-color）
+ * @prop {string} [selectedBorder] - 选中态边框色（--cosy-btn-selected-border）
+ * @prop {string} [selectedShadow] - 选中态阴影（--cosy-btn-selected-shadow）
+ * @prop {string} [selectedFilter] - 选中态滤镜（--cosy-btn-selected-filter）
+ * @prop {string} [selectedTextDecoration] - 选中态文本装饰（--cosy-btn-selected-text-decoration）
+ * @prop {string|number} [selectedFontWeight] - 选中态字重（--cosy-btn-selected-font-weight）
+ * @prop {string} [selectedHoverBg] - 选中态 hover 背景
+ * @prop {string} [selectedHoverColor] - 选中态 hover 文字色
+ * @prop {string} [selectedHoverBorder] - 选中态 hover 边框色
+ * @prop {string} [selectedHoverShadow] - 选中态 hover 阴影
+ * @prop {string} [selectedHoverFilter] - 选中态 hover 滤镜
+ * @prop {string} [selectedHoverTransform] - 选中态 hover 变换
+ * @prop {string} [selectedHoverTextDecoration] - 选中态 hover 文本装饰
+ * @prop {string} [selectedActiveBg] - 选中态 active 背景
+ * @prop {string} [selectedActiveColor] - 选中态 active 文字色
+ * @prop {string} [selectedActiveBorder] - 选中态 active 边框色
+ * @prop {string} [selectedActiveTransform] - 选中态 active 变换
+ * @prop {string} [correctBg] - 判定正确态背景（--cosy-btn-correct-bg）
+ * @prop {string} [correctColor] - 判定正确态文字色
+ * @prop {string} [correctBorder] - 判定正确态边框色
+ * @prop {string} [correctShadow] - 判定正确态阴影
+ * @prop {string} [correctHoverBg] - 判定正确态 hover 背景
+ * @prop {string} [correctHoverColor] - 判定正确态 hover 文字色
+ * @prop {string} [correctHoverBorder] - 判定正确态 hover 边框色
+ * @prop {string} [incorrectBg] - 判定错误态背景（--cosy-btn-incorrect-bg）
+ * @prop {string} [incorrectColor] - 判定错误态文字色
+ * @prop {string} [incorrectBorder] - 判定错误态边框色
+ * @prop {string} [incorrectShadow] - 判定错误态阴影
+ * @prop {string} [incorrectHoverBg] - 判定错误态 hover 背景
+ * @prop {string} [incorrectHoverColor] - 判定错误态 hover 文字色
+ * @prop {string} [incorrectHoverBorder] - 判定错误态 hover 边框色
+ * @prop {string} [darkBg] - 暗色主题背景（--cosy-btn-dark-bg）
+ * @prop {string} [darkColor] - 暗色主题文字色
+ * @prop {string} [darkBorder] - 暗色主题边框色
+ * @prop {string} [darkShadow] - 暗色主题阴影
+ * @prop {string} [darkHoverBg] - 暗色主题 hover 背景
+ * @prop {string} [darkHoverColor] - 暗色主题 hover 文字色
+ * @prop {string} [darkHoverBorder] - 暗色主题 hover 边框色
+ * @prop {string} [darkHoverShadow] - 暗色主题 hover 阴影
+ * @prop {string} [darkSelectedBg] - 暗色主题选中态背景
+ * @prop {string} [darkSelectedColor] - 暗色主题选中态文字色
+ * @prop {string} [darkSelectedBorder] - 暗色主题选中态边框色
+ * @prop {string} [darkSelectedShadow] - 暗色主题选中态阴影
+ * @prop {string|number} [darkSelectedFontWeight] - 暗色主题选中态字重
+ * @prop {string} [darkCorrectBg] - 暗色主题正确态背景
+ * @prop {string} [darkCorrectColor] - 暗色主题正确态文字色
+ * @prop {string} [darkCorrectBorder] - 暗色主题正确态边框色
+ * @prop {string} [darkIncorrectBg] - 暗色主题错误态背景
+ * @prop {string} [darkIncorrectColor] - 暗色主题错误态文字色
+ * @prop {string} [darkIncorrectBorder] - 暗色主题错误态边框色
+ * @prop {string} [darkDisabledBg] - 暗色主题禁用背景
+ * @prop {string} [darkDisabledColor] - 暗色主题禁用文字色
+ * @prop {string} [darkDisabledBorder] - 暗色主题禁用边框色
  *
  * @slots
  * @slot default - 按钮内容，支持任意文本内容
@@ -63,14 +157,49 @@
 
 import type { HTMLAttributes } from "astro/types";
 
+export type ButtonVariant =
+	| "primary"
+	| "secondary"
+	| "accent"
+	| "info"
+	| "success"
+	| "warning"
+	| "error"
+	| "ghost"
+	| "link"
+	| "outline"
+	| "neutral"
+	| "surface"
+	| "chip"
+	| "deck"
+	| "gradient-sky"
+	| "gradient-watermelon"
+	| "gradient-lemon"
+	| "gradient-grape"
+	| "gradient-mango"
+	| "gradient-forest"
+	| "gradient-ocean"
+	| "gradient-sunset"
+	| "gradient-flower"
+	| "gradient-pitaya"
+	| "gradient-banana"
+	| "gradient-blueberry"
+	| "gradient-kiwi";
+
+export type ButtonSize = "lg" | "md" | "sm" | "xs";
+export type ButtonShape = "circle" | "square" | "pill";
+
+type StyleValue = string | number;
+
 /**
  * Button 组件属性（组件自包含定义）
  */
 export interface IButtonProps
 	extends Omit<
 		HTMLAttributes<"button">,
-		"type"
+		| "type"
 		| "class"
+		| "style"
 		| "block"
 		| "disabled"
 		| "formmethod"
@@ -82,60 +211,173 @@ export interface IButtonProps
 		| "target"
 		| "variant"
 		| "wide"
+		| "bg"
+		| "color"
+		| "border"
+		| "borderWidth"
+		| "radius"
+		| "height"
+		| "minHeight"
+		| "width"
+		| "minWidth"
+		| "maxWidth"
+		| "padding"
+		| "paddingInline"
+		| "gap"
+		| "selected"
+		| "shadow"
 	> {
 	/** 是否为块级显示，占满容器宽度 @default false */
 	block?: boolean;
-	/** 自定义 CSS 类名，用于覆盖默认样式 */
+	/** 自定义 CSS 类名 */
 	class?: string;
+	/** 自定义内联样式；其中的 --cosy-btn-* 令牌优先于外观参数 */
+	style?: string;
 	/** 是否禁用按钮 @default false */
 	disabled?: boolean;
 	/** 表单提交方法，支持 dialog 等特殊值 */
 	formmethod?: string;
 	/** 链接地址，设置后按钮变为链接形式 */
 	href?: string;
+	/** 链接下载属性（href 模式） */
+	download?: string | boolean;
+	/** 链接 rel 属性（href 模式） */
+	rel?: string;
+	/** 链接 hreflang 属性（href 模式） */
+	hreflang?: string;
+	/** 链接 referrerpolicy 属性（href 模式） */
+	referrerpolicy?: string;
 	/** 是否显示加载状态 @default false */
 	loading?: boolean;
 	/** 点击事件处理函数 */
 	onClick?: () => void;
-	/** 按钮形状，支持 circle（圆形）和 square（方形） */
-	shape?: "circle" | "square";
+	/** 按钮形状 */
+	shape?: ButtonShape;
 	/** 按钮尺寸 @default "md" */
-	size?: "lg" | "md" | "sm" | "xs";
+	size?: ButtonSize;
 	/** 链接目标 */
 	target?: "_self" | "_blank" | "_parent" | "_top";
 	/** 按钮类型 @default "button" */
 	type?: "button" | "submit" | "reset";
 	/** 按钮样式变体 @default "primary" */
-	variant?:
-		"primary"
-		| "secondary"
-		| "accent"
-		| "info"
-		| "success"
-		| "warning"
-		| "error"
-		| "ghost"
-		| "link"
-		| "outline"
-		| "neutral"
-		| "gradient-sky"
-		| "gradient-watermelon"
-		| "gradient-lemon"
-		| "gradient-grape"
-		| "gradient-mango"
-		| "gradient-forest"
-		| "gradient-ocean"
-		| "gradient-sunset"
-		| "gradient-flower"
-		| "gradient-pitaya"
-		| "gradient-banana"
-		| "gradient-blueberry"
-		| "gradient-kiwi";
+	variant?: ButtonVariant;
 	/** 是否为宽按钮 @default false */
 	wide?: boolean;
+	/** 选中/按压态；输出 .cosy-btn--selected，button 上同时同步 aria-pressed */
+	selected?: boolean;
+
+	// —— 基础外观 ——
+	bg?: string;
+	color?: string;
+	border?: string;
+	borderWidth?: StyleValue;
+	radius?: StyleValue;
+	height?: StyleValue;
+	minHeight?: StyleValue;
+	width?: StyleValue;
+	minWidth?: StyleValue;
+	maxWidth?: StyleValue;
+	padding?: StyleValue;
+	paddingInline?: StyleValue;
+	gap?: StyleValue;
+	whiteSpace?: string;
+	justifyContent?: string;
+	textAlign?: string;
+	fontFamily?: string;
+	fontSize?: StyleValue;
+	fontWeight?: StyleValue;
+	lineHeight?: StyleValue;
+	letterSpacing?: StyleValue;
+	textDecoration?: string;
+	textShadow?: string;
+	shadow?: string;
+	transition?: string;
+
+	// —— 交互态外观 ——
+	hoverBg?: string;
+	hoverColor?: string;
+	hoverBorder?: string;
+	hoverShadow?: string;
+	hoverTransform?: string;
+	hoverFilter?: string;
+	hoverTextDecoration?: string;
+	activeBg?: string;
+	activeColor?: string;
+	activeBorder?: string;
+	activeTransform?: string;
+	focusOutline?: string;
+	focusOutlineOffset?: StyleValue;
+
+	// —— 禁用态外观 ——
+	disabledOpacity?: StyleValue;
+	disabledCursor?: string;
+	disabledPointerEvents?: string;
+	disabledBg?: string;
+	disabledColor?: string;
+	disabledBorder?: string;
+	disabledShadow?: string;
+
+	// —— 选中/按压态外观 ——
+	selectedBg?: string;
+	selectedColor?: string;
+	selectedBorder?: string;
+	selectedShadow?: string;
+	selectedFilter?: string;
+	selectedTextDecoration?: string;
+	selectedFontWeight?: StyleValue;
+	selectedHoverBg?: string;
+	selectedHoverColor?: string;
+	selectedHoverBorder?: string;
+	selectedHoverShadow?: string;
+	selectedHoverFilter?: string;
+	selectedHoverTransform?: string;
+	selectedHoverTextDecoration?: string;
+	selectedActiveBg?: string;
+	selectedActiveColor?: string;
+	selectedActiveBorder?: string;
+	selectedActiveTransform?: string;
+
+	// —— 判定态外观（配合 .is-correct/.is-incorrect 或 data-state） ——
+	correctBg?: string;
+	correctColor?: string;
+	correctBorder?: string;
+	correctShadow?: string;
+	correctHoverBg?: string;
+	correctHoverColor?: string;
+	correctHoverBorder?: string;
+	incorrectBg?: string;
+	incorrectColor?: string;
+	incorrectBorder?: string;
+	incorrectShadow?: string;
+	incorrectHoverBg?: string;
+	incorrectHoverColor?: string;
+	incorrectHoverBorder?: string;
+
+	// —— 暗色主题外观（html.dark / html[data-theme="dark"|"business"]） ——
+	darkBg?: string;
+	darkColor?: string;
+	darkBorder?: string;
+	darkShadow?: string;
+	darkHoverBg?: string;
+	darkHoverColor?: string;
+	darkHoverBorder?: string;
+	darkHoverShadow?: string;
+	darkSelectedBg?: string;
+	darkSelectedColor?: string;
+	darkSelectedBorder?: string;
+	darkSelectedShadow?: string;
+	darkSelectedFontWeight?: StyleValue;
+	darkCorrectBg?: string;
+	darkCorrectColor?: string;
+	darkCorrectBorder?: string;
+	darkIncorrectBg?: string;
+	darkIncorrectColor?: string;
+	darkIncorrectBorder?: string;
+	darkDisabledBg?: string;
+	darkDisabledColor?: string;
+	darkDisabledBorder?: string;
 }
 
-/** 变体类名映射 */
 const variantClassMap: Record<string, string> = {
 	primary: "cosy-btn--primary",
 	secondary: "cosy-btn--secondary",
@@ -148,6 +390,9 @@ const variantClassMap: Record<string, string> = {
 	link: "cosy-btn--link",
 	outline: "cosy-btn--outline",
 	neutral: "cosy-btn--neutral",
+	surface: "cosy-btn--surface",
+	chip: "cosy-btn--chip",
+	deck: "cosy-btn--deck",
 	"gradient-sky": "cosy-btn--gradient-sky",
 	"gradient-watermelon": "cosy-btn--gradient-watermelon",
 	"gradient-lemon": "cosy-btn--gradient-lemon",
@@ -163,7 +408,6 @@ const variantClassMap: Record<string, string> = {
 	"gradient-kiwi": "cosy-btn--gradient-kiwi",
 };
 
-/** 尺寸类名映射 */
 const sizeClassMap: Record<string, string> = {
 	xs: "cosy-btn--xs",
 	sm: "cosy-btn--sm",
@@ -171,15 +415,12 @@ const sizeClassMap: Record<string, string> = {
 	lg: "cosy-btn--lg",
 };
 
-/** 形状类名映射 */
 const shapeClassMap: Record<string, string> = {
 	circle: "cosy-btn--circle",
 	square: "cosy-btn--square",
+	pill: "cosy-btn--pill",
 };
 
-/**
- * 组合 Button 类名
- */
 function getButtonClasses(props: IButtonProps): string {
 	const {
 		variant = "primary",
@@ -189,6 +430,7 @@ function getButtonClasses(props: IButtonProps): string {
 		block = false,
 		loading = false,
 		disabled = false,
+		selected = false,
 		class: className = "",
 	} = props;
 
@@ -201,10 +443,170 @@ function getButtonClasses(props: IButtonProps): string {
 		block ? "cosy-btn--block" : "",
 		loading ? "cosy-btn--loading" : "",
 		disabled ? "cosy-btn--disabled" : "",
+		selected ? "cosy-btn--selected" : "",
 		className,
 	]
 		.filter(Boolean)
 		.join(" ");
+}
+
+type TokenKind = "raw" | "length" | "unitless";
+
+/** 外观参数 → cosy Button 公开令牌映射 */
+const APPEARANCE_TOKEN_MAP: Record<string, [string, TokenKind]> = {
+	bg: ["--cosy-btn-bg", "raw"],
+	color: ["--cosy-btn-color", "raw"],
+	border: ["--cosy-btn-border", "raw"],
+	borderWidth: ["--cosy-btn-border-width", "length"],
+	radius: ["--cosy-btn-radius", "length"],
+	height: ["--cosy-btn-height", "length"],
+	minHeight: ["--cosy-btn-min-height", "length"],
+	width: ["--cosy-btn-width", "length"],
+	minWidth: ["--cosy-btn-min-width", "length"],
+	maxWidth: ["--cosy-btn-max-width", "length"],
+	padding: ["--cosy-btn-padding", "length"],
+	paddingInline: ["--cosy-btn-padding-inline", "length"],
+	gap: ["--cosy-btn-gap", "length"],
+	whiteSpace: ["--cosy-btn-white-space", "raw"],
+	justifyContent: ["--cosy-btn-justify-content", "raw"],
+	textAlign: ["--cosy-btn-text-align", "raw"],
+	fontFamily: ["--cosy-btn-font-family", "raw"],
+	fontSize: ["--cosy-btn-font-size", "length"],
+	fontWeight: ["--cosy-btn-font-weight", "unitless"],
+	lineHeight: ["--cosy-btn-line-height", "unitless"],
+	letterSpacing: ["--cosy-btn-letter-spacing", "length"],
+	textDecoration: ["--cosy-btn-text-decoration", "raw"],
+	textShadow: ["--cosy-btn-text-shadow", "raw"],
+	shadow: ["--cosy-btn-shadow", "raw"],
+	transition: ["--cosy-btn-transition", "raw"],
+	hoverBg: ["--cosy-btn-hover-bg", "raw"],
+	hoverColor: ["--cosy-btn-hover-color", "raw"],
+	hoverBorder: ["--cosy-btn-hover-border", "raw"],
+	hoverShadow: ["--cosy-btn-hover-shadow", "raw"],
+	hoverTransform: ["--cosy-btn-hover-transform", "raw"],
+	hoverFilter: ["--cosy-btn-hover-filter", "raw"],
+	hoverTextDecoration: ["--cosy-btn-hover-text-decoration", "raw"],
+	activeBg: ["--cosy-btn-active-bg", "raw"],
+	activeColor: ["--cosy-btn-active-color", "raw"],
+	activeBorder: ["--cosy-btn-active-border", "raw"],
+	activeTransform: ["--cosy-btn-active-transform", "raw"],
+	focusOutline: ["--cosy-btn-focus-outline", "raw"],
+	focusOutlineOffset: ["--cosy-btn-focus-outline-offset", "length"],
+	disabledOpacity: ["--cosy-btn-disabled-opacity", "unitless"],
+	disabledCursor: ["--cosy-btn-disabled-cursor", "raw"],
+	disabledPointerEvents: ["--cosy-btn-disabled-pointer-events", "raw"],
+	disabledBg: ["--cosy-btn-disabled-bg", "raw"],
+	disabledColor: ["--cosy-btn-disabled-color", "raw"],
+	disabledBorder: ["--cosy-btn-disabled-border", "raw"],
+	disabledShadow: ["--cosy-btn-disabled-shadow", "raw"],
+	selectedBg: ["--cosy-btn-selected-bg", "raw"],
+	selectedColor: ["--cosy-btn-selected-color", "raw"],
+	selectedBorder: ["--cosy-btn-selected-border", "raw"],
+	selectedShadow: ["--cosy-btn-selected-shadow", "raw"],
+	selectedFilter: ["--cosy-btn-selected-filter", "raw"],
+	selectedTextDecoration: ["--cosy-btn-selected-text-decoration", "raw"],
+	selectedFontWeight: ["--cosy-btn-selected-font-weight", "unitless"],
+	selectedHoverBg: ["--cosy-btn-selected-hover-bg", "raw"],
+	selectedHoverColor: ["--cosy-btn-selected-hover-color", "raw"],
+	selectedHoverBorder: ["--cosy-btn-selected-hover-border", "raw"],
+	selectedHoverShadow: ["--cosy-btn-selected-hover-shadow", "raw"],
+	selectedHoverFilter: ["--cosy-btn-selected-hover-filter", "raw"],
+	selectedHoverTransform: ["--cosy-btn-selected-hover-transform", "raw"],
+	selectedHoverTextDecoration: ["--cosy-btn-selected-hover-text-decoration", "raw"],
+	selectedActiveBg: ["--cosy-btn-selected-active-bg", "raw"],
+	selectedActiveColor: ["--cosy-btn-selected-active-color", "raw"],
+	selectedActiveBorder: ["--cosy-btn-selected-active-border", "raw"],
+	selectedActiveTransform: ["--cosy-btn-selected-active-transform", "raw"],
+	correctBg: ["--cosy-btn-correct-bg", "raw"],
+	correctColor: ["--cosy-btn-correct-color", "raw"],
+	correctBorder: ["--cosy-btn-correct-border", "raw"],
+	correctShadow: ["--cosy-btn-correct-shadow", "raw"],
+	correctHoverBg: ["--cosy-btn-correct-hover-bg", "raw"],
+	correctHoverColor: ["--cosy-btn-correct-hover-color", "raw"],
+	correctHoverBorder: ["--cosy-btn-correct-hover-border", "raw"],
+	incorrectBg: ["--cosy-btn-incorrect-bg", "raw"],
+	incorrectColor: ["--cosy-btn-incorrect-color", "raw"],
+	incorrectBorder: ["--cosy-btn-incorrect-border", "raw"],
+	incorrectShadow: ["--cosy-btn-incorrect-shadow", "raw"],
+	incorrectHoverBg: ["--cosy-btn-incorrect-hover-bg", "raw"],
+	incorrectHoverColor: ["--cosy-btn-incorrect-hover-color", "raw"],
+	incorrectHoverBorder: ["--cosy-btn-incorrect-hover-border", "raw"],
+	darkBg: ["--cosy-btn-dark-bg", "raw"],
+	darkColor: ["--cosy-btn-dark-color", "raw"],
+	darkBorder: ["--cosy-btn-dark-border", "raw"],
+	darkShadow: ["--cosy-btn-dark-shadow", "raw"],
+	darkHoverBg: ["--cosy-btn-dark-hover-bg", "raw"],
+	darkHoverColor: ["--cosy-btn-dark-hover-color", "raw"],
+	darkHoverBorder: ["--cosy-btn-dark-hover-border", "raw"],
+	darkHoverShadow: ["--cosy-btn-dark-hover-shadow", "raw"],
+	darkSelectedBg: ["--cosy-btn-dark-selected-bg", "raw"],
+	darkSelectedColor: ["--cosy-btn-dark-selected-color", "raw"],
+	darkSelectedBorder: ["--cosy-btn-dark-selected-border", "raw"],
+	darkSelectedShadow: ["--cosy-btn-dark-selected-shadow", "raw"],
+	darkSelectedFontWeight: ["--cosy-btn-dark-selected-font-weight", "unitless"],
+	darkCorrectBg: ["--cosy-btn-dark-correct-bg", "raw"],
+	darkCorrectColor: ["--cosy-btn-dark-correct-color", "raw"],
+	darkCorrectBorder: ["--cosy-btn-dark-correct-border", "raw"],
+	darkIncorrectBg: ["--cosy-btn-dark-incorrect-bg", "raw"],
+	darkIncorrectColor: ["--cosy-btn-dark-incorrect-color", "raw"],
+	darkIncorrectBorder: ["--cosy-btn-dark-incorrect-border", "raw"],
+	darkDisabledBg: ["--cosy-btn-dark-disabled-bg", "raw"],
+	darkDisabledColor: ["--cosy-btn-dark-disabled-color", "raw"],
+	darkDisabledBorder: ["--cosy-btn-dark-disabled-border", "raw"],
+};
+
+function formatTokenValue(value: unknown, kind: TokenKind): string | undefined {
+	if (value === undefined || value === null) return undefined;
+	if (typeof value === "number") {
+		if (kind === "length") return value === 0 ? "0" : `${value}px`;
+		return String(value);
+	}
+	const text = String(value).trim();
+	return text ? text : undefined;
+}
+
+function buildAppearanceTokens(props: IButtonProps): Record<string, string> {
+	const tokens: Record<string, string> = {};
+	const raw = props as unknown as Record<string, unknown>;
+	for (const [prop, [token, kind]] of Object.entries(APPEARANCE_TOKEN_MAP)) {
+		const formatted = formatTokenValue(raw[prop], kind);
+		if (formatted !== undefined) tokens[token] = formatted;
+	}
+
+	// 一旦传入基础表面参数（bg/color/border/shadow），默认让 hover/active 保持同值，
+	// 并关闭预设变体自带的 brightness/下划线/位移等悬浮效果；显式 hover*/active* 仍优先。
+	const hasSurfaceOverride =
+		props.bg !== undefined ||
+		props.color !== undefined ||
+		props.border !== undefined ||
+		props.shadow !== undefined;
+	if (hasSurfaceOverride) {
+		if (props.bg !== undefined && tokens["--cosy-btn-hover-bg"] === undefined) {
+			tokens["--cosy-btn-hover-bg"] = "var(--cosy-btn-bg)";
+		}
+		if (props.color !== undefined && tokens["--cosy-btn-hover-color"] === undefined) {
+			tokens["--cosy-btn-hover-color"] = "var(--cosy-btn-color)";
+		}
+		if (props.border !== undefined && tokens["--cosy-btn-hover-border"] === undefined) {
+			tokens["--cosy-btn-hover-border"] = "var(--cosy-btn-border)";
+		}
+		if (props.shadow !== undefined && tokens["--cosy-btn-hover-shadow"] === undefined) {
+			tokens["--cosy-btn-hover-shadow"] = "var(--cosy-btn-shadow)";
+		}
+		if (tokens["--cosy-btn-hover-filter"] === undefined) {
+			tokens["--cosy-btn-hover-filter"] = "none";
+		}
+		if (tokens["--cosy-btn-hover-text-decoration"] === undefined) {
+			tokens["--cosy-btn-hover-text-decoration"] = "none";
+		}
+		if (tokens["--cosy-btn-hover-transform"] === undefined) {
+			tokens["--cosy-btn-hover-transform"] = "none";
+		}
+		if (tokens["--cosy-btn-active-transform"] === undefined) {
+			tokens["--cosy-btn-active-transform"] = "none";
+		}
+	}
+	return tokens;
 }
 
 const props = Astro.props as IButtonProps;
@@ -214,8 +616,13 @@ const {
 	disabled = false,
 	formmethod,
 	href,
+	download,
+	rel,
+	hreflang,
+	referrerpolicy,
 	loading = false,
 	onClick,
+	selected,
 	size = "md",
 	target,
 	type = "button",
@@ -223,12 +630,30 @@ const {
 	class: className,
 	style,
 	"aria-label": ariaLabel,
+	"aria-pressed": ariaPressed,
 	...rest
 } = props;
 
 const buttonClasses = getButtonClasses(props);
 
+const appearanceTokens = buildAppearanceTokens(props);
+const generatedStyle = Object.entries(appearanceTokens)
+	.map(([token, value]) => `${token}: ${value};`)
+	.join(" ");
+const mergedStyle = [generatedStyle, style]
+	.filter((part) => part && part.trim())
+	.join(" ")
+	.trim();
+
 const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined;
+const resolvedAriaPressed =
+	ariaPressed !== undefined
+		? ariaPressed
+		: selected === undefined
+			? undefined
+			: selected
+				? "true"
+				: "false";
 ---
 
 {
@@ -237,10 +662,15 @@ const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined
 			href={href}
 			class={buttonClasses}
 			target={target}
+			download={download}
+			rel={rel}
+			hreflang={hreflang}
+			referrerpolicy={referrerpolicy}
 			onclick={onClickAttr}
 			data-variant={variant}
 			aria-label={ariaLabel}
-			style={style}
+			aria-pressed={ariaPressed}
+			style={mergedStyle || undefined}
 			{...rest}>
 			<span class="cosy-btn__content">
 				<slot name="icon-left" />
@@ -256,8 +686,9 @@ const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined
 			onclick={onClickAttr}
 			formmethod={formmethod}
 			data-variant={variant}
-			aria-label={ariaLabel || "按钮"}
-			style={style}
+			aria-label={ariaLabel}
+			aria-pressed={resolvedAriaPressed}
+			style={mergedStyle || undefined}
 			{...rest}>
 			<span class="cosy-btn__content">
 				<slot name="icon-left" />
@@ -294,23 +725,27 @@ const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined
         box-sizing: border-box;
         display: inline-flex;
         align-items: center;
-        justify-content: center;
+        justify-content: var(--cosy-btn-justify-content, center);
         width: var(--cosy-btn-width, auto);
         min-width: var(--cosy-btn-min-width, auto);
+        max-width: var(--cosy-btn-max-width, none);
         height: var(--cosy-btn-height, 2.5rem);
+        min-height: var(--cosy-btn-min-height, auto);
         padding: var(--cosy-btn-padding, 0 var(--_cosy-btn-pad-x));
         border: var(--cosy-btn-border-width, 1px) solid var(--cosy-btn-border, var(--_cosy-btn-border));
         border-radius: var(--cosy-btn-radius, 0.5rem);
         background: var(--cosy-btn-bg, var(--_cosy-btn-bg));
         color: var(--cosy-btn-color, var(--_cosy-btn-color));
+        font-family: var(--cosy-btn-font-family, inherit);
         font-size: var(--cosy-btn-font-size, 0.875rem);
         font-weight: var(--cosy-btn-font-weight, 600);
         line-height: var(--cosy-btn-line-height, 1);
         letter-spacing: var(--cosy-btn-letter-spacing, normal);
         text-decoration: var(--cosy-btn-text-decoration, none);
         text-shadow: var(--cosy-btn-text-shadow, none);
+        text-align: var(--cosy-btn-text-align, inherit);
         box-shadow: var(--cosy-btn-shadow, none);
-        white-space: nowrap;
+        white-space: var(--cosy-btn-white-space, nowrap);
         cursor: pointer;
         user-select: none;
         transition: var(--cosy-btn-transition, background-color 0.2s ease, color 0.2s ease,
@@ -321,7 +756,7 @@ const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined
     .cosy-btn__content {
         display: inline-flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: var(--cosy-btn-gap, 0.5rem);
     }
 
     /* 尺寸 */
@@ -337,6 +772,7 @@ const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined
     .cosy-btn--circle,
     .cosy-btn--square { padding: 0; padding-inline: var(--cosy-btn-padding-inline, 0); aspect-ratio: 1 / 1; }
     .cosy-btn--circle { border-radius: var(--cosy-btn-radius, 9999px); }
+    .cosy-btn--pill { border-radius: var(--cosy-btn-radius, 9999px); }
 
     /* 宽 / 块级 */
     .cosy-btn--wide { width: var(--cosy-btn-width, 16rem); }
@@ -433,8 +869,112 @@ const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined
         color: var(--cosy-btn-tone);
         color: var(--cosy-btn-color, var(--cosy-btn-tone));
     }
-    .cosy-btn--active {
-        --_cosy-btn-bg: color-mix(in srgb, var(--cosy-btn-tone) 12%, transparent);
+    /* surface：浅色卡片按钮（白底/细边框/悬浮强调） */
+    .cosy-btn--surface {
+        --cosy-btn-bg: var(--cosy-btn-base-100);
+        --cosy-btn-color: var(--cosy-btn-base-content);
+        --cosy-btn-border: var(--cosy-btn-base-300);
+        --cosy-btn-border-width: 1px;
+        --cosy-btn-radius: 0.5rem;
+        --cosy-btn-height: auto;
+        --cosy-btn-padding: 0.375rem 0.75rem;
+        --cosy-btn-padding-inline: 0.75rem;
+        --cosy-btn-font-size: 0.8125rem;
+        --cosy-btn-font-weight: inherit;
+        --cosy-btn-line-height: inherit;
+        --cosy-btn-transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+        --cosy-btn-hover-bg: var(--cosy-btn-base-200);
+        --cosy-btn-hover-color: var(--cosy-btn-primary);
+        --cosy-btn-hover-border: color-mix(in oklab, var(--cosy-btn-primary) 40%, var(--cosy-btn-base-300));
+        --cosy-btn-hover-shadow: none;
+        --cosy-btn-hover-transform: none;
+        --cosy-btn-hover-filter: none;
+        --cosy-btn-hover-text-decoration: none;
+        --cosy-btn-focus-outline: 2px solid color-mix(in oklab, var(--cosy-btn-primary) 55%, transparent);
+        --cosy-btn-focus-outline-offset: 2px;
+    }
+
+    /* chip：紧凑描边切换按钮，支持选中态（aria-pressed / .active / .is-selected 等） */
+    .cosy-btn--chip {
+        --cosy-btn-bg: transparent;
+        --cosy-btn-color: var(--cosy-btn-base-content);
+        --cosy-btn-border: color-mix(in oklab, var(--cosy-btn-base-content) 25%, transparent);
+        --cosy-btn-border-width: 1px;
+        --cosy-btn-radius: 0.375rem;
+        --cosy-btn-height: auto;
+        --cosy-btn-padding: 0.25rem 0.55rem;
+        --cosy-btn-padding-inline: 0.55rem;
+        --cosy-btn-font-size: 0.78rem;
+        --cosy-btn-font-weight: 400;
+        --cosy-btn-line-height: 1.5;
+        --cosy-btn-hover-bg: transparent;
+        --cosy-btn-hover-color: var(--cosy-btn-base-content);
+        --cosy-btn-hover-border: var(--cosy-btn-primary);
+        --cosy-btn-hover-shadow: none;
+        --cosy-btn-hover-transform: none;
+        --cosy-btn-hover-filter: none;
+        --cosy-btn-hover-text-decoration: none;
+        --cosy-btn-active-bg: transparent;
+        --cosy-btn-active-color: var(--cosy-btn-base-content);
+        --cosy-btn-active-border: var(--cosy-btn-primary);
+        --cosy-btn-active-transform: none;
+        --cosy-btn-selected-bg: color-mix(in oklab, var(--cosy-btn-primary) 12%, transparent);
+        --cosy-btn-selected-color: var(--cosy-btn-base-content);
+        --cosy-btn-selected-border: var(--cosy-btn-primary);
+        --cosy-btn-selected-hover-bg: color-mix(in oklab, var(--cosy-btn-primary) 12%, transparent);
+        --cosy-btn-selected-hover-border: var(--cosy-btn-primary);
+        --cosy-btn-selected-active-bg: color-mix(in oklab, var(--cosy-btn-primary) 12%, transparent);
+        --cosy-btn-selected-active-border: var(--cosy-btn-primary);
+    }
+
+    /* deck：课件答题按钮（选中/正确/暗色状态内置） */
+    .cosy-btn--deck {
+        --cosy-btn-bg: #fff;
+        --cosy-btn-color: var(--deck-ink, var(--cosy-btn-base-content));
+        --cosy-btn-border: var(--deck-line, var(--cosy-btn-base-300));
+        --cosy-btn-border-width: 1px;
+        --cosy-btn-radius: 0.8rem;
+        --cosy-btn-height: auto;
+        --cosy-btn-min-height: 2.8rem;
+        --cosy-btn-padding: 0.65rem 0.8rem;
+        --cosy-btn-padding-inline: 0.8rem;
+        --cosy-btn-font-size: inherit;
+        --cosy-btn-font-weight: 750;
+        --cosy-btn-line-height: inherit;
+        --cosy-btn-transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+        --cosy-btn-hover-bg: #fff;
+        --cosy-btn-hover-color: var(--deck-ink, var(--cosy-btn-base-content));
+        --cosy-btn-hover-border: var(--deck-accent-strong, var(--cosy-btn-primary));
+        --cosy-btn-hover-transform: translateY(-1px);
+        --cosy-btn-hover-filter: none;
+        --cosy-btn-hover-shadow: none;
+        --cosy-btn-hover-text-decoration: none;
+        --cosy-btn-active-bg: #fff;
+        --cosy-btn-active-color: var(--deck-ink, var(--cosy-btn-base-content));
+        --cosy-btn-active-border: var(--deck-accent-strong, var(--cosy-btn-primary));
+        --cosy-btn-active-transform: translateY(-1px);
+        --cosy-btn-selected-bg: color-mix(in oklab, var(--deck-accent-strong, var(--cosy-btn-primary)) 9%, #fff);
+        --cosy-btn-selected-border: var(--deck-accent-strong, var(--cosy-btn-primary));
+        --cosy-btn-selected-hover-bg: color-mix(in oklab, var(--deck-accent-strong, var(--cosy-btn-primary)) 9%, #fff);
+        --cosy-btn-selected-hover-border: var(--deck-accent-strong, var(--cosy-btn-primary));
+        --cosy-btn-selected-active-bg: color-mix(in oklab, var(--deck-accent-strong, var(--cosy-btn-primary)) 9%, #fff);
+        --cosy-btn-selected-active-border: var(--deck-accent-strong, var(--cosy-btn-primary));
+        --cosy-btn-correct-bg: #e3f8ef;
+        --cosy-btn-correct-border: #0c9c73;
+        --cosy-btn-correct-hover-bg: #e3f8ef;
+        --cosy-btn-correct-hover-border: #0c9c73;
+        --cosy-btn-dark-bg: var(--deck-card, #272c32);
+        --cosy-btn-dark-color: var(--deck-ink, var(--cosy-btn-base-content));
+        --cosy-btn-dark-border: var(--deck-line, transparent);
+        --cosy-btn-dark-hover-bg: var(--deck-card, #272c32);
+        --cosy-btn-dark-hover-color: var(--deck-ink, var(--cosy-btn-base-content));
+        --cosy-btn-dark-hover-border: var(--deck-accent-strong, var(--cosy-btn-primary));
+        --cosy-btn-dark-selected-bg: var(--deck-card, #272c32);
+        --cosy-btn-dark-selected-color: var(--deck-ink, var(--cosy-btn-base-content));
+        --cosy-btn-dark-selected-border: var(--deck-line, transparent);
+        --cosy-btn-dark-correct-bg: var(--deck-card, #272c32);
+        --cosy-btn-dark-correct-color: var(--deck-ink, var(--cosy-btn-base-content));
+        --cosy-btn-dark-correct-border: var(--deck-line, transparent);
     }
 
     /* 统一的 hover / active / focus-visible：令牌优先，缺省回退到原变体表现 */
@@ -449,7 +989,7 @@ const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined
     }
     .cosy-btn:active {
         background: var(--cosy-btn-active-bg, var(--cosy-btn-hover-bg, var(--_cosy-btn-hover-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)))));
-        color: var(--cosy-btn-active-color, var(--cosy-btn-hover-color, var(--cosy-btn-color, var(--_cosy-btn-color))));
+        color: var(--cosy-btn-active-color, var(--cosy-btn-hover-color, var(--_cosy-btn-hover-color, var(--cosy-btn-color, var(--_cosy-btn-color)))));
         border-color: var(--cosy-btn-active-border, var(--cosy-btn-hover-border, var(--cosy-btn-border, var(--_cosy-btn-border))));
         transform: var(--cosy-btn-active-transform, none);
     }
@@ -464,6 +1004,175 @@ const onClickAttr = onClick ? `${onClick.toString()}; return false;` : undefined
         cursor: var(--cosy-btn-disabled-cursor, not-allowed);
         opacity: var(--cosy-btn-disabled-opacity, 0.5);
         pointer-events: var(--cosy-btn-disabled-pointer-events, none);
+        background: var(--cosy-btn-disabled-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)));
+        color: var(--cosy-btn-disabled-color, var(--cosy-btn-color, var(--_cosy-btn-color)));
+        border-color: var(--cosy-btn-disabled-border, var(--cosy-btn-border, var(--_cosy-btn-border)));
+        box-shadow: var(--cosy-btn-disabled-shadow, var(--cosy-btn-shadow, none));
+    }
+
+    /* 选中/按压态：支持 aria-pressed/aria-selected/data-selected/data-active 与常见状态类 */
+    .cosy-btn:is(
+        .cosy-btn--selected,
+        .cosy-btn--active,
+        .is-active,
+        .active,
+        .is-selected,
+        .is-lit,
+        [aria-pressed="true"],
+        [aria-selected="true"],
+        [data-selected="true"],
+        [data-active="true"]
+    ) {
+        background: var(--cosy-btn-selected-bg, color-mix(in srgb, var(--cosy-btn-tone) 12%, var(--cosy-btn-bg, var(--_cosy-btn-bg))));
+        color: var(--cosy-btn-selected-color, var(--cosy-btn-color, var(--_cosy-btn-color)));
+        border-color: var(--cosy-btn-selected-border, var(--cosy-btn-border, var(--_cosy-btn-border)));
+        box-shadow: var(--cosy-btn-selected-shadow, var(--cosy-btn-shadow, none));
+        filter: var(--cosy-btn-selected-filter, none);
+        font-weight: var(--cosy-btn-selected-font-weight, var(--cosy-btn-font-weight, 600));
+        text-decoration: var(--cosy-btn-selected-text-decoration, var(--cosy-btn-text-decoration, none));
+    }
+    .cosy-btn:is(
+        .cosy-btn--selected,
+        .cosy-btn--active,
+        .is-active,
+        .active,
+        .is-selected,
+        .is-lit,
+        [aria-pressed="true"],
+        [aria-selected="true"],
+        [data-selected="true"],
+        [data-active="true"]
+    ):hover {
+        background: var(--cosy-btn-selected-hover-bg, var(--cosy-btn-selected-bg, color-mix(in srgb, var(--cosy-btn-tone) 12%, var(--cosy-btn-bg, var(--_cosy-btn-bg)))));
+        color: var(--cosy-btn-selected-hover-color, var(--cosy-btn-selected-color, var(--cosy-btn-hover-color, var(--_cosy-btn-hover-color, var(--cosy-btn-color, var(--_cosy-btn-color))))));
+        border-color: var(--cosy-btn-selected-hover-border, var(--cosy-btn-selected-border, var(--cosy-btn-hover-border, var(--cosy-btn-border, var(--_cosy-btn-border)))));
+        box-shadow: var(--cosy-btn-selected-hover-shadow, var(--cosy-btn-selected-shadow, var(--cosy-btn-hover-shadow, var(--cosy-btn-shadow, none))));
+        transform: var(--cosy-btn-selected-hover-transform, var(--cosy-btn-hover-transform, none));
+        filter: var(--cosy-btn-selected-hover-filter, var(--cosy-btn-hover-filter, none));
+        text-decoration: var(--cosy-btn-selected-hover-text-decoration, var(--cosy-btn-hover-text-decoration, var(--cosy-btn-text-decoration, none)));
+    }
+    .cosy-btn:is(
+        .cosy-btn--selected,
+        .cosy-btn--active,
+        .is-active,
+        .active,
+        .is-selected,
+        .is-lit,
+        [aria-pressed="true"],
+        [aria-selected="true"],
+        [data-selected="true"],
+        [data-active="true"]
+    ):active {
+        background: var(--cosy-btn-selected-active-bg, var(--cosy-btn-selected-hover-bg, var(--cosy-btn-selected-bg, color-mix(in srgb, var(--cosy-btn-tone) 12%, var(--cosy-btn-bg, var(--_cosy-btn-bg))))));
+        color: var(--cosy-btn-selected-active-color, var(--cosy-btn-selected-hover-color, var(--cosy-btn-selected-color, var(--cosy-btn-color, var(--_cosy-btn-color)))));
+        border-color: var(--cosy-btn-selected-active-border, var(--cosy-btn-selected-hover-border, var(--cosy-btn-selected-border, var(--cosy-btn-border, var(--_cosy-btn-border)))));
+        transform: var(--cosy-btn-selected-active-transform, var(--cosy-btn-selected-hover-transform, var(--cosy-btn-active-transform, none)));
+    }
+
+    /* 判定态：正确/错误（.is-correct/.is-incorrect 或 data-state） */
+    .cosy-btn:is(.is-correct, [data-state="correct"]) {
+        background: var(--cosy-btn-correct-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)));
+        color: var(--cosy-btn-correct-color, var(--cosy-btn-color, var(--_cosy-btn-color)));
+        border-color: var(--cosy-btn-correct-border, var(--cosy-btn-border, var(--_cosy-btn-border)));
+        box-shadow: var(--cosy-btn-correct-shadow, var(--cosy-btn-shadow, none));
+    }
+    .cosy-btn:is(.is-correct, [data-state="correct"]):hover {
+        background: var(--cosy-btn-correct-hover-bg, var(--cosy-btn-correct-bg, var(--cosy-btn-hover-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)))));
+        color: var(--cosy-btn-correct-hover-color, var(--cosy-btn-correct-color, var(--cosy-btn-hover-color, var(--cosy-btn-color, var(--_cosy-btn-color)))));
+        border-color: var(--cosy-btn-correct-hover-border, var(--cosy-btn-correct-border, var(--cosy-btn-hover-border, var(--cosy-btn-border, var(--_cosy-btn-border)))));
+    }
+    .cosy-btn:is(.is-incorrect, [data-state="incorrect"]) {
+        background: var(--cosy-btn-incorrect-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)));
+        color: var(--cosy-btn-incorrect-color, var(--cosy-btn-color, var(--_cosy-btn-color)));
+        border-color: var(--cosy-btn-incorrect-border, var(--cosy-btn-border, var(--_cosy-btn-border)));
+        box-shadow: var(--cosy-btn-incorrect-shadow, var(--cosy-btn-shadow, none));
+    }
+    .cosy-btn:is(.is-incorrect, [data-state="incorrect"]):hover {
+        background: var(--cosy-btn-incorrect-hover-bg, var(--cosy-btn-incorrect-bg, var(--cosy-btn-hover-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)))));
+        color: var(--cosy-btn-incorrect-hover-color, var(--cosy-btn-incorrect-color, var(--cosy-btn-hover-color, var(--cosy-btn-color, var(--_cosy-btn-color)))));
+        border-color: var(--cosy-btn-incorrect-hover-border, var(--cosy-btn-incorrect-border, var(--cosy-btn-hover-border, var(--cosy-btn-border, var(--_cosy-btn-border)))));
+    }
+
+    /* 暗色主题（html.dark / data-theme=dark|business）：通过 dark* 参数覆盖 */
+    :is(html.dark, html[data-theme="dark"], html[data-theme="business"]) .cosy-btn {
+        background: var(--cosy-btn-dark-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)));
+        color: var(--cosy-btn-dark-color, var(--cosy-btn-color, var(--_cosy-btn-color)));
+        border-color: var(--cosy-btn-dark-border, var(--cosy-btn-border, var(--_cosy-btn-border)));
+        box-shadow: var(--cosy-btn-dark-shadow, var(--cosy-btn-shadow, none));
+    }
+    :is(html.dark, html[data-theme="dark"], html[data-theme="business"]) .cosy-btn:disabled,
+    :is(html.dark, html[data-theme="dark"], html[data-theme="business"]) .cosy-btn--disabled {
+        background: var(--cosy-btn-dark-disabled-bg, var(--cosy-btn-disabled-bg, var(--cosy-btn-dark-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)))));
+        color: var(--cosy-btn-dark-disabled-color, var(--cosy-btn-disabled-color, var(--cosy-btn-dark-color, var(--cosy-btn-color, var(--_cosy-btn-color)))));
+        border-color: var(--cosy-btn-dark-disabled-border, var(--cosy-btn-disabled-border, var(--cosy-btn-dark-border, var(--cosy-btn-border, var(--_cosy-btn-border)))));
+    }
+    :is(html.dark, html[data-theme="dark"], html[data-theme="business"]) .cosy-btn:hover {
+        background: var(--cosy-btn-dark-hover-bg, var(--cosy-btn-dark-bg, var(--cosy-btn-hover-bg, var(--_cosy-btn-hover-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg))))));
+        color: var(--cosy-btn-dark-hover-color, var(--cosy-btn-dark-color, var(--cosy-btn-hover-color, var(--_cosy-btn-hover-color, var(--cosy-btn-color, var(--_cosy-btn-color))))));
+        border-color: var(--cosy-btn-dark-hover-border, var(--cosy-btn-dark-border, var(--cosy-btn-hover-border, var(--cosy-btn-border, var(--_cosy-btn-border)))));
+        box-shadow: var(--cosy-btn-dark-hover-shadow, var(--cosy-btn-dark-shadow, var(--cosy-btn-hover-shadow, var(--cosy-btn-shadow, none))));
+    }
+    :is(html.dark, html[data-theme="dark"], html[data-theme="business"]) .cosy-btn:is(
+            .cosy-btn--selected,
+            .cosy-btn--active,
+            .is-active,
+            .active,
+            .is-selected,
+            .is-lit,
+            [aria-pressed="true"],
+            [aria-selected="true"],
+            [data-selected="true"],
+            [data-active="true"]
+        ) {
+        background: var(--cosy-btn-dark-selected-bg, var(--cosy-btn-selected-bg, color-mix(in srgb, var(--cosy-btn-tone) 12%, var(--cosy-btn-dark-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg))))));
+        color: var(--cosy-btn-dark-selected-color, var(--cosy-btn-selected-color, var(--cosy-btn-dark-color, var(--cosy-btn-color, var(--_cosy-btn-color)))));
+        border-color: var(--cosy-btn-dark-selected-border, var(--cosy-btn-selected-border, var(--cosy-btn-dark-border, var(--cosy-btn-border, var(--_cosy-btn-border)))));
+        box-shadow: var(--cosy-btn-dark-selected-shadow, var(--cosy-btn-selected-shadow, var(--cosy-btn-dark-shadow, var(--cosy-btn-shadow, none))));
+        font-weight: var(--cosy-btn-dark-selected-font-weight, var(--cosy-btn-selected-font-weight, var(--cosy-btn-font-weight, 600)));
+    }
+    :is(html.dark, html[data-theme="dark"], html[data-theme="business"]) .cosy-btn:is(
+            .cosy-btn--selected,
+            .cosy-btn--active,
+            .is-active,
+            .active,
+            .is-selected,
+            .is-lit,
+            [aria-pressed="true"],
+            [aria-selected="true"],
+            [data-selected="true"],
+            [data-active="true"]
+        ):hover {
+        background: var(--cosy-btn-dark-selected-bg, var(--cosy-btn-selected-hover-bg, var(--cosy-btn-selected-bg, color-mix(in srgb, var(--cosy-btn-tone) 12%, var(--cosy-btn-dark-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)))))));
+        color: var(--cosy-btn-dark-selected-color, var(--cosy-btn-selected-hover-color, var(--cosy-btn-selected-color, var(--cosy-btn-dark-color, var(--cosy-btn-color, var(--_cosy-btn-color))))));
+        border-color: var(--cosy-btn-dark-selected-border, var(--cosy-btn-selected-hover-border, var(--cosy-btn-selected-border, var(--cosy-btn-dark-border, var(--cosy-btn-border, var(--_cosy-btn-border))))));
+        box-shadow: var(--cosy-btn-dark-selected-shadow, var(--cosy-btn-selected-hover-shadow, var(--cosy-btn-selected-shadow, var(--cosy-btn-dark-shadow, var(--cosy-btn-shadow, none)))));
+        transform: var(--cosy-btn-selected-hover-transform, var(--cosy-btn-hover-transform, none));
+        filter: var(--cosy-btn-selected-hover-filter, var(--cosy-btn-selected-filter, none));
+        text-decoration: var(--cosy-btn-selected-hover-text-decoration, var(--cosy-btn-hover-text-decoration, var(--cosy-btn-text-decoration, none)));
+    }
+    :is(html.dark, html[data-theme="dark"], html[data-theme="business"]) .cosy-btn:is(.is-correct, [data-state="correct"]) {
+        background: var(--cosy-btn-dark-correct-bg, var(--cosy-btn-correct-bg, var(--cosy-btn-dark-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)))));
+        color: var(--cosy-btn-dark-correct-color, var(--cosy-btn-correct-color, var(--cosy-btn-dark-color, var(--cosy-btn-color, var(--_cosy-btn-color)))));
+        border-color: var(--cosy-btn-dark-correct-border, var(--cosy-btn-correct-border, var(--cosy-btn-dark-border, var(--cosy-btn-border, var(--_cosy-btn-border)))));
+    }
+    :is(html.dark, html[data-theme="dark"], html[data-theme="business"]) .cosy-btn:is(.is-correct, [data-state="correct"]):hover {
+        background: var(--cosy-btn-dark-correct-bg, var(--cosy-btn-correct-hover-bg, var(--cosy-btn-correct-bg, var(--cosy-btn-dark-hover-bg, var(--cosy-btn-dark-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)))))));
+        color: var(--cosy-btn-dark-correct-color, var(--cosy-btn-correct-hover-color, var(--cosy-btn-correct-color, var(--cosy-btn-dark-color, var(--cosy-btn-color, var(--_cosy-btn-color))))));
+        border-color: var(--cosy-btn-dark-correct-border, var(--cosy-btn-correct-hover-border, var(--cosy-btn-correct-border, var(--cosy-btn-dark-border, var(--cosy-btn-border, var(--_cosy-btn-border))))));
+    }
+    :is(html.dark, html[data-theme="dark"], html[data-theme="business"]) .cosy-btn:is(.is-incorrect, [data-state="incorrect"]) {
+        background: var(--cosy-btn-dark-incorrect-bg, var(--cosy-btn-incorrect-bg, var(--cosy-btn-dark-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)))));
+        color: var(--cosy-btn-dark-incorrect-color, var(--cosy-btn-incorrect-color, var(--cosy-btn-dark-color, var(--cosy-btn-color, var(--_cosy-btn-color)))));
+        border-color: var(--cosy-btn-dark-incorrect-border, var(--cosy-btn-incorrect-border, var(--cosy-btn-dark-border, var(--cosy-btn-border, var(--_cosy-btn-border)))));
+    }
+    :is(html.dark, html[data-theme="dark"], html[data-theme="business"]) .cosy-btn:is(.is-incorrect, [data-state="incorrect"]):hover {
+        background: var(--cosy-btn-dark-incorrect-bg, var(--cosy-btn-incorrect-hover-bg, var(--cosy-btn-incorrect-bg, var(--cosy-btn-dark-hover-bg, var(--cosy-btn-dark-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)))))));
+        color: var(--cosy-btn-dark-incorrect-color, var(--cosy-btn-incorrect-hover-color, var(--cosy-btn-incorrect-color, var(--cosy-btn-dark-color, var(--cosy-btn-color, var(--_cosy-btn-color))))));
+        border-color: var(--cosy-btn-dark-incorrect-border, var(--cosy-btn-incorrect-hover-border, var(--cosy-btn-incorrect-border, var(--cosy-btn-dark-border, var(--cosy-btn-border, var(--_cosy-btn-border))))));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .cosy-btn { transition: none; }
     }
 
     /* 加载态旋转圈 */
