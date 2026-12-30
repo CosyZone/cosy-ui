@@ -1,0 +1,106 @@
+/* FilterChips — public token surface: --cosy-chip-* */
+
+.cosy-filter-chips {
+	display: flex;
+	align-items: var(--cosy-chip-group-align, flex-start);
+	gap: var(--cosy-chip-group-gap, 0.85rem);
+}
+
+.cosy-filter-chips .cosy-filter-chips__label {
+	flex: none;
+	width: var(--cosy-chip-label-width, 2.6rem);
+	padding-top: var(--cosy-chip-label-padding-top, 0.55rem);
+	color: var(--cosy-chip-label-color, var(--color-base-content, #4b5563));
+	font-size: var(--cosy-chip-label-font-size, 13px);
+	font-weight: var(--cosy-chip-label-font-weight, 600);
+	letter-spacing: 0.02em;
+}
+
+.cosy-filter-chips .cosy-filter-chips__list {
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--cosy-chip-gap, 0.35rem);
+	min-width: 0;
+}
+
+.cosy-filter-chips .cosy-filter-chips__chip {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	height: var(--cosy-chip-height, 2rem);
+	padding: var(--cosy-chip-padding, 0 0.8rem);
+	border: var(--cosy-chip-border, 0 solid transparent);
+	border-radius: var(--cosy-chip-radius, 999px);
+	background: var(--cosy-chip-bg, transparent);
+	color: var(--cosy-chip-color, var(--color-base-content, #374151));
+	font-family: inherit;
+	font-size: var(--cosy-chip-font-size, 13px);
+	font-weight: var(--cosy-chip-font-weight, 500);
+	line-height: 1;
+	white-space: nowrap;
+	text-decoration: none;
+	box-shadow: none;
+	cursor: pointer;
+	transition: var(--cosy-chip-transition, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease);
+}
+
+.cosy-filter-chips .cosy-filter-chips__chip:hover {
+	background: var(--cosy-chip-hover-bg, var(--color-base-200, #f3f4f6));
+	color: var(--cosy-chip-hover-color, var(--color-base-content, #111827));
+	border-color: var(--cosy-chip-hover-border-color, transparent);
+	text-decoration: none;
+}
+
+.cosy-filter-chips .cosy-filter-chips__chip.is-active,
+.cosy-filter-chips .cosy-filter-chips__chip[aria-pressed="true"] {
+	background: var(--cosy-chip-active-bg, var(--color-primary, #1f6feb));
+	color: var(--cosy-chip-active-color, var(--color-primary-content, #ffffff));
+	font-weight: var(--cosy-chip-active-font-weight, 600);
+	border-color: var(--cosy-chip-active-border-color, transparent);
+}
+
+.cosy-filter-chips .cosy-filter-chips__chip.is-active:hover,
+.cosy-filter-chips .cosy-filter-chips__chip[aria-pressed="true"]:hover {
+	background: var(--cosy-chip-active-hover-bg, var(--cosy-chip-active-bg, var(--color-primary, #1f6feb)));
+	color: var(--cosy-chip-active-hover-color, var(--cosy-chip-active-color, var(--color-primary-content, #ffffff)));
+	border-color: var(--cosy-chip-active-border-color, transparent);
+}
+
+.cosy-filter-chips .cosy-filter-chips__count {
+	margin-left: 4px;
+	font-size: var(--cosy-chip-count-font-size, 11px);
+	font-weight: inherit;
+	color: var(--cosy-chip-count-color, currentColor);
+	font-variant-numeric: tabular-nums;
+	opacity: 0.85;
+}
+
+.cosy-filter-chips .cosy-filter-chips__chip.is-active .cosy-filter-chips__count,
+.cosy-filter-chips .cosy-filter-chips__chip[aria-pressed="true"] .cosy-filter-chips__count {
+	color: var(--cosy-chip-active-count-color, var(--cosy-chip-count-color, currentColor));
+}
+
+@media (max-width: 44rem) {
+	.cosy-filter-chips {
+		align-items: var(--cosy-chip-group-align-mobile, center);
+		gap: var(--cosy-chip-group-gap-mobile, 0.5rem);
+	}
+
+	.cosy-filter-chips .cosy-filter-chips__label {
+		padding-top: var(--cosy-chip-label-padding-top-mobile, 0);
+	}
+
+	.cosy-filter-chips .cosy-filter-chips__list {
+		flex-wrap: var(--cosy-chip-list-wrap-mobile, wrap);
+		overflow-x: var(--cosy-chip-list-overflow-mobile, visible);
+		padding-block: var(--cosy-chip-list-padding-block-mobile, 0);
+		scrollbar-width: none;
+	}
+
+	.cosy-filter-chips .cosy-filter-chips__list::-webkit-scrollbar {
+		display: none;
+	}
+}

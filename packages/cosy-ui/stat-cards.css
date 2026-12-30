@@ -1,0 +1,53 @@
+/* StatCards — public token surface: --cosy-stat-* */
+
+.cosy-stat-cards {
+	display: grid;
+	grid-template-columns: repeat(var(--cosy-stat-columns, 4), minmax(0, 1fr));
+	gap: var(--cosy-stat-gap, 1rem);
+}
+
+.cosy-stat-card {
+	box-sizing: border-box;
+	padding: var(--cosy-stat-padding, 16px 18px);
+	background: var(--cosy-stat-bg, var(--color-base-100, #fff));
+	border: var(--cosy-stat-border, 1px solid var(--color-base-300, #e5e7eb));
+	border-radius: var(--cosy-stat-radius, var(--radius-md, 0.75rem));
+}
+
+.cosy-stat-card__label {
+	display: block;
+	margin-bottom: 4px;
+	color: var(--cosy-stat-label-color, var(--color-base-content, #6b7280));
+	font-size: var(--cosy-stat-label-size, 12.5px);
+}
+
+.cosy-stat-card__value {
+	display: block;
+	color: var(--cosy-stat-value-color, var(--color-base-content, #111827));
+	font-size: var(--cosy-stat-value-size, 24px);
+	font-weight: var(--cosy-stat-value-weight, 800);
+	line-height: 1.2;
+	letter-spacing: -0.02em;
+	font-variant-numeric: tabular-nums;
+}
+
+.cosy-stat-card__unit {
+	margin-left: 3px;
+	color: var(--cosy-stat-unit-color, var(--color-base-content, #6b7280));
+	font-size: var(--cosy-stat-unit-size, 12px);
+	font-weight: 600;
+}
+
+.cosy-stat-card__footnote {
+	display: block;
+	margin-top: 4px;
+	color: var(--cosy-stat-footnote-color, var(--color-base-content, #6b7280));
+	font-size: var(--cosy-stat-footnote-size, 11.5px);
+	font-style: normal;
+}
+
+@media (max-width: 48rem) {
+	.cosy-stat-cards {
+		grid-template-columns: repeat(var(--cosy-stat-columns-mobile, 2), minmax(0, 1fr));
+	}
+}

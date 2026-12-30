@@ -423,7 +423,7 @@ type Size = string;
 
 {
 	!hasError && (
-		<section class={rootClass} style={[rootStyle, userStyle && typeof userStyle !== 'string' ? userStyle : undefined]} {...rest}>
+		<section class={rootClass} style={rootStyle || undefined} {...rest}>
 			<!-- 最底层背景图片 -->
 			{backgroundImage && (
 				<Image

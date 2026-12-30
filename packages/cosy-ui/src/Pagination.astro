@@ -3,121 +3,35 @@
  * @component Pagination
  * @description 分页导航：上一页 / 页码 / 下一页。
  */
-import Button from "./Button.astro";
+import "../pagination.css";
+import { renderPaginationHtml } from "../internal/pagination";
+import type { PaginationRenderOptions } from "../internal/pagination";
 
-interface Props {
-  currentPage: number;
-  totalPages: number;
-  baseUrl: string;
-  lang?: string;
+interface Props extends PaginationRenderOptions {
+	baseUrl?: string;
+	lang?: string;
+	class?: string;
 }
 
-const { currentPage, totalPages, baseUrl, lang = 'zh-cn' } = Astro.props;
+const props = Astro.props as Props;
+const {
+	baseUrl,
+	lang = "zh-cn",
+	class: astroClass,
+	className,
+	previousLabel,
+	nextLabel,
+	...rest
+} = props;
 
-// 生成页码数组
-const getPageNumbers = () => {
-  const pages: (number | string)[] = [];
-  const maxVisible = 7; // 最多显示7个页码
-
-  if (totalPages <= maxVisible) {
-    // 如果总页数小于等于最大显示数，显示所有页码
-    for (let i = 1; i <= totalPages; i++) {
-      pages.push(i);
-    }
-  } else {
-    // 总是显示第一页
-    pages.push(1);
-
-    if (currentPage > 3) {
-      pages.push('...');
-    }
-
-    // 显示当前页附近的页码
-    const start = Math.max(2, currentPage - 1);
-    const end = Math.min(totalPages - 1, currentPage + 1);
-
-    for (let i = start; i <= end; i++) {
-      pages.push(i);
-    }
-
-    if (currentPage < totalPages - 2) {
-      pages.push('...');
-    }
-
-    // 总是显示最后一页
-    pages.push(totalPages);
-  }
-
-  return pages;
-};
-
-const pageNumbers = getPageNumbers();
-
-const prevText = lang === 'zh-cn' ? '上一页' : 'Previous';
-const nextText = lang === 'zh-cn' ? '下一页' : 'Next';
-
-// 判断baseUrl是否已经包含查询参数
-const separator = baseUrl.includes('?') ? '&' : '?';
+const mergedClassName = [className, astroClass].filter(Boolean).join(" ") || undefined;
+const html = renderPaginationHtml({
+	...rest,
+	baseUrl,
+	className: mergedClassName,
+	previousLabel: previousLabel ?? (lang === "zh-cn" ? "上一页" : "Previous"),
+	nextLabel: nextLabel ?? (lang === "zh-cn" ? "下一页" : "Next"),
+});
 ---
 
-{
-  totalPages > 1 && (
-    <div class="cosy-pagination cosy-flex cosy-flex--justify-center cosy-flex--items-center cosy-flex--gap-sm">
-      {/* 上一页按钮 */}
-      {currentPage > 1 ? (
-        <Button
-          href={`${baseUrl}${separator}page=${currentPage - 1}`}
-          variant="outline"
-          size="sm">
-          {prevText}
-        </Button>
-      ) : (
-        <Button variant="outline" size="sm" disabled>{prevText}</Button>
-      )}
-
-      {/* 页码 */}
-      <div class="cosy-join">
-        {pageNumbers.map((page) =>
-          page === '...' ? (
-            <Button size="sm" class="cosy-join__item" disabled>...</Button>
-          ) : (
-            <Button
-              href={`${baseUrl}${separator}page=${page}`}
-              size="sm"
-              class={`cosy-join__item${page === currentPage ? " cosy-join__item--active" : ""}`}>
-              {page}
-            </Button>
-          )
-        )}
-      </div>
-
-      {/* 下一页按钮 */}
-      {currentPage < totalPages ? (
-        <Button
-          href={`${baseUrl}${separator}page=${currentPage + 1}`}
-          variant="outline"
-          size="sm">
-          {nextText}
-        </Button>
-      ) : (
-        <Button variant="outline" size="sm" disabled>{nextText}</Button>
-      )}
-    </div>
-  )
-}
-
-<style is:global>
-  .cosy-pagination {
-    margin-block: 2rem;
-  }
-
-  .cosy-pagination .cosy-join__item {
-    background: var(--color-base-200);
-    color: var(--color-base-content);
-  }
-
-  .cosy-pagination .cosy-join__item--active {
-    background: var(--color-primary);
-    color: var(--color-primary-content);
-  }
-</style>
+<Fragment set:html={html} />

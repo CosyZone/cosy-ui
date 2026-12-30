@@ -114,9 +114,11 @@ const IconComponent =
 	}
 	{title && <h3 class="cosy-empty-state__title">{title}</h3>}
 	{description && <p class="cosy-empty-state__description">{description}</p>}
-	<div class="cosy-empty-state__action">
-		<slot />
-	</div>
+	{Astro.slots.has('default') && (
+		<div class="cosy-empty-state__action">
+			<slot />
+		</div>
+	)}
 </div>
 
 <style is:global>
@@ -126,8 +128,11 @@ const IconComponent =
 
 		box-sizing: border-box;
 		text-align: center;
-		padding: 4rem 1.5rem;
-		color: var(--cosy-empty-base-content);
+		padding: var(--cosy-empty-padding, 4rem 1.5rem);
+		background: var(--cosy-empty-bg, transparent);
+		border: var(--cosy-empty-border, none);
+		border-radius: var(--cosy-empty-radius, 0);
+		color: var(--cosy-empty-color, var(--cosy-empty-base-content));
 	}
 
 	.cosy-empty-state__icon {
@@ -141,7 +146,8 @@ const IconComponent =
 
 	.cosy-empty-state__title {
 		margin: 0.5rem 0 0;
-		font-size: 1.5rem;
+		color: var(--cosy-empty-title-color, inherit);
+		font-size: var(--cosy-empty-title-size, 1.5rem);
 		font-weight: 700;
 		line-height: 1.3;
 	}

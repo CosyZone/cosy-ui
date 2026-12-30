@@ -1,0 +1,36 @@
+---
+/**
+ * @component StatCards
+ * @description 指标统计卡片网格：标签、数值单位与脚注。
+ */
+import "../stat-cards.css";
+import type { HTMLAttributes } from "astro/types";
+
+export interface StatCardItem {
+	label: string;
+	value: string;
+	unit?: string;
+	footnote?: string;
+}
+
+export interface StatCardsProps extends HTMLAttributes<"div"> {
+	items: StatCardItem[];
+	columns?: number;
+}
+
+const { items, columns = 4, class: className = "", style = "", ...rest } = Astro.props as StatCardsProps;
+const rootStyle = [`--cosy-stat-columns: ${columns}`, style].filter(Boolean).join("; ");
+---
+
+<div class={["cosy-stat-cards", className].filter(Boolean).join(" ")} style={rootStyle} {...rest}>
+	{items.map((item) => (
+		<div class="cosy-stat-card">
+			<span class="cosy-stat-card__label">{item.label}</span>
+			<strong class="cosy-stat-card__value">
+				{item.value}{item.unit && <small class="cosy-stat-card__unit">{item.unit}</small>}
+			</strong>
+			{item.footnote && <em class="cosy-stat-card__footnote">{item.footnote}</em>}
+		</div>
+	))}
+</div>
+

@@ -1,0 +1,21 @@
+---
+/**
+ * @component FilterChips
+ * @description 胶囊筛选组：支持计数、激活态与自定义筛选属性。
+ */
+import "../filter-chips.css";
+import { renderFilterChipsHtml } from "../internal/filter-chips";
+import type { FilterChipsRenderOptions } from "../internal/filter-chips";
+
+export interface Props extends FilterChipsRenderOptions {
+	class?: string;
+}
+
+const { class: astroClass, className, ...rest } = Astro.props as Props;
+const html = renderFilterChipsHtml({
+	...rest,
+	className: [className, astroClass].filter(Boolean).join(" ") || undefined,
+});
+---
+
+<Fragment set:html={html} />
