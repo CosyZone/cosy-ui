@@ -47,9 +47,13 @@ export interface EmptyStateProps extends HTMLAttributes<"div"> {
 	description?: string;
 	/** 图标名称 */
 	icon?: IconName;
+	/** 尺寸档位，默认 md */
+	size?: "sm" | "md" | "lg";
+	/** 自定义图标类名 */
+	iconClass?: string;
 }
 
-const { title, description, icon, class: className = "", ...rest } = Astro.props;
+const { title, description, icon, size = "md", iconClass = "", class: className = "", ...rest } = Astro.props as EmptyStateProps;
 
 const iconMap: Record<string, any> = {
 	TwitterIcon: Icons.TwitterIcon,
@@ -106,11 +110,15 @@ const IconComponent =
 	icon && iconMap[icon] ? iconMap[icon] : null;
 ---
 
-<div class={["cosy-empty-state", className].filter(Boolean).join(" ")} {...rest}>
+<div class={["cosy-empty-state", `cosy-empty-state--${size}`, className].filter(Boolean).join(" ")} {...rest}>
 	{
-		IconComponent && (
-			<IconComponent class="cosy-empty-state__icon" />
-		)
+		Astro.slots.has("icon") ? (
+			<div class:list={["cosy-empty-state__icon", iconClass]}>
+				<slot name="icon" />
+			</div>
+		) : IconComponent ? (
+			<IconComponent class:list={["cosy-empty-state__icon", iconClass]} />
+		) : null
 	}
 	{title && <h3 class="cosy-empty-state__title">{title}</h3>}
 	{description && <p class="cosy-empty-state__description">{description}</p>}
@@ -125,29 +133,56 @@ const IconComponent =
 	/* EmptyState - 原生 CSS 实现（daisyui corporate 主题色） */
 	.cosy-empty-state {
 		--cosy-empty-base-content: var(--color-base-content, #1d1d1d);
+		--cosy-empty-size-padding: 4rem 1.5rem;
+		--cosy-empty-size-icon: 3rem;
+		--cosy-empty-size-title: 1.5rem;
+		--cosy-empty-size-description: 0.875rem;
+		--cosy-empty-size-action-gap: 1rem;
 
 		box-sizing: border-box;
 		text-align: center;
-		padding: var(--cosy-empty-padding, 4rem 1.5rem);
+		padding: var(--cosy-empty-padding, var(--cosy-empty-size-padding));
 		background: var(--cosy-empty-bg, transparent);
 		border: var(--cosy-empty-border, none);
 		border-radius: var(--cosy-empty-radius, 0);
 		color: var(--cosy-empty-color, var(--cosy-empty-base-content));
 	}
 
+	.cosy-empty-state--sm {
+		--cosy-empty-size-padding: 2rem 1rem;
+		--cosy-empty-size-icon: 2rem;
+		--cosy-empty-size-title: 1.125rem;
+		--cosy-empty-size-description: 0.8125rem;
+		--cosy-empty-size-action-gap: 0.75rem;
+	}
+
+	.cosy-empty-state--lg {
+		--cosy-empty-size-padding: 5rem 1.5rem;
+		--cosy-empty-size-icon: 3.5rem;
+		--cosy-empty-size-title: 1.75rem;
+		--cosy-empty-size-description: 0.9375rem;
+		--cosy-empty-size-action-gap: 1.25rem;
+	}
+
 	.cosy-empty-state__icon {
 		display: block;
 		margin-left: auto;
 		margin-right: auto;
-		width: 3rem;
-		height: 3rem;
-		color: var(--cosy-empty-base-content);
+		width: var(--cosy-empty-icon-size, var(--cosy-empty-size-icon));
+		height: var(--cosy-empty-icon-size, var(--cosy-empty-size-icon));
+		color: var(--cosy-empty-icon-color, var(--cosy-empty-base-content));
+	}
+
+	.cosy-empty-state__icon > :where(svg, img) {
+		display: block;
+		width: 100%;
+		height: 100%;
 	}
 
 	.cosy-empty-state__title {
 		margin: 0.5rem 0 0;
 		color: var(--cosy-empty-title-color, inherit);
-		font-size: var(--cosy-empty-title-size, 1.5rem);
+		font-size: var(--cosy-empty-title-size, var(--cosy-empty-size-title));
 		font-weight: 700;
 		line-height: 1.3;
 	}
@@ -158,7 +193,7 @@ const IconComponent =
 
 	.cosy-empty-state__description {
 		margin: 0.25rem 0 0;
-		font-size: 0.875rem;
+		font-size: var(--cosy-empty-description-size, var(--cosy-empty-size-description));
 		color: var(--cosy-empty-description-color, color-mix(in srgb, var(--cosy-empty-base-content) 80%, transparent));
 	}
 
@@ -166,6 +201,6 @@ const IconComponent =
 		margin-top: 1.5rem;
 		display: flex;
 		justify-content: center;
-		gap: 1rem;
+		gap: var(--cosy-empty-action-gap, var(--cosy-empty-size-action-gap));
 	}
 </style>

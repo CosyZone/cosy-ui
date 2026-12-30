@@ -1,4 +1,5 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import AlertWithCss from "../src/Alert.astro?container";
 import TableWithCss from "../src/Table.astro?container";
@@ -20,7 +21,8 @@ describe("Table size/framed and Alert rest attribute contracts", () => {
 		expect(stripStyles(bare)).not.toContain("cosy-mdx-table");
 		expect(stripStyles(bare)).not.toContain("cosy-mdx-table__table");
 		expect(stripStyles(bare)).toMatch(/<table class="cosy-table cosy-table--sm t-bare"/);
-		expect(bare).toContain(".cosy-table--sm");
+		const css = readFileSync(new URL("../table.css", import.meta.url), "utf8");
+		expect(css).toContain(".cosy-table--sm");
 	});
 
 	it("Alert forwards hidden, data-* and aria-* attributes and keeps them closable-free", async () => {

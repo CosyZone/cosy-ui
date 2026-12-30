@@ -1,0 +1,87 @@
+/* Table — public token surface: --cosy-table-* */
+
+.cosy-mdx-table {
+  margin-block: var(--cosy-table-margin-block, 1.5rem);
+  overflow-x: auto;
+  border-radius: var(--cosy-radius-lg, 0.5rem);
+  box-shadow: inset 0 2px 4px 0 #0000000d;
+  border-style: solid;
+  border-width: 1px;
+  border-color: color-mix(in oklab, var(--color-base-300) 80%, transparent);
+  background-color: color-mix(in oklab, var(--color-base-100) 60%, transparent);
+}
+
+.cosy-table {
+  display: table;
+  position: relative;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--cosy-radius-lg, 0.5rem);
+  font-size: var(--cosy-text-sm, 0.875rem);
+  text-align: left;
+}
+
+.cosy-table :where(th, td) {
+  vertical-align: middle;
+  padding-block: var(--cosy-table-cell-padding-block, 0.75rem);
+  padding-inline: var(--cosy-table-cell-padding-inline, 1rem);
+}
+
+.cosy-table :where(thead, tfoot) {
+  white-space: nowrap;
+  color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  font-size: var(--cosy-text-sm, 0.875rem);
+  font-weight: var(--cosy-font-weight-semibold, 600);
+}
+
+.cosy-table :where(tfoot tr:first-child :is(td, th)) {
+  border-top: 1px solid color-mix(in oklch, var(--color-base-content) 5%, transparent);
+}
+
+.cosy-table :where(thead tr :is(td, th), tbody tr:not(:last-child) :is(td, th)) {
+  border-bottom: 1px solid color-mix(in oklch, var(--color-base-content) 5%, transparent);
+}
+
+.cosy-table--sm :not(thead, tfoot) tr {
+  font-size: 0.75rem;
+}
+
+.cosy-table--sm :where(th, td) {
+  padding-block: 0.5rem;
+  padding-inline: 0.75rem;
+}
+
+.cosy-table tr.cosy-table__row--hover:hover,
+.cosy-table--hover tbody tr:hover {
+  background-color: var(--cosy-table-row-hover-bg, var(--color-base-200));
+}
+
+.cosy-table--sticky thead th {
+  position: sticky;
+  top: var(--cosy-table-sticky-top, 0);
+  z-index: 1;
+  background: var(--cosy-table-sticky-bg, color-mix(in oklab, var(--color-primary) 7%, var(--color-base-100)));
+  color: var(--color-base-content);
+}
+
+.cosy-table__caption {
+  caption-side: var(--cosy-table-caption-side, bottom);
+  margin-top: var(--cosy-table-caption-margin-top, 0.75rem);
+  color: color-mix(in oklab, var(--color-base-content) 62%, transparent);
+  font-size: var(--cosy-table-caption-size, 0.75rem);
+  text-align: left;
+}
+
+/* 斑马纹：偶数行铺 base-200 底色 */
+.cosy-mdx-table .cosy-mdx-table__table tbody tr:nth-child(2n) {
+  background-color: var(--color-base-200);
+}
+
+.cosy-mdx-table thead {
+  background-color: color-mix(in oklab, var(--color-primary) 7%, transparent);
+}
+
+.cosy-mdx-table thead th {
+  color: var(--color-base-content);
+}

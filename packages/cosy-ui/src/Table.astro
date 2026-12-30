@@ -5,16 +5,25 @@
  * size="sm" 紧凑字号与内边距；framed={false} 时只输出原生 table（不包 mdx 外框与斑马纹）。
  */
 import type { HTMLAttributes } from 'astro/types';
+import '../table.css';
 
 export interface ITableProps extends HTMLAttributes<'table'> {
   size?: 'sm' | 'md';
   framed?: boolean;
+  wrapperClass?: string;
+  stickyHeader?: boolean;
+  hover?: boolean;
+  caption?: string;
 }
 
 const {
   class: className = '',
+  wrapperClass = '',
   size = 'md',
   framed = true,
+  stickyHeader = false,
+  hover = false,
+  caption,
   children: _children,
   ...rest
 } = Astro.props as ITableProps;
@@ -22,88 +31,35 @@ const {
 
 {
   framed ? (
-    <div class="cosy-prose-exclude cosy-mdx-table">
+    <div class:list={['cosy-prose-exclude cosy-mdx-table', wrapperClass]}>
       <table
-        class:list={['cosy-table', 'cosy-mdx-table__table', size === 'sm' && 'cosy-table--sm', className]}
+        class:list={[
+          'cosy-table',
+          'cosy-mdx-table__table',
+          size === 'sm' && 'cosy-table--sm',
+          stickyHeader && 'cosy-table--sticky',
+          hover && 'cosy-table--hover',
+          className,
+        ]}
         {...rest}
       >
+        {caption && <caption class="cosy-table__caption">{caption}</caption>}
         <slot />
       </table>
     </div>
   ) : (
-    <table class:list={['cosy-table', size === 'sm' && 'cosy-table--sm', className]} {...rest}>
+    <table
+      class:list={[
+        'cosy-table',
+        size === 'sm' && 'cosy-table--sm',
+        stickyHeader && 'cosy-table--sticky',
+        hover && 'cosy-table--hover',
+        className,
+      ]}
+      {...rest}
+    >
+      {caption && <caption class="cosy-table__caption">{caption}</caption>}
       <slot />
     </table>
   )
 }
-
-<style is:global>
-  .cosy-mdx-table {
-    margin-block: 1.5rem;
-    overflow-x: auto;
-    border-radius: var(--cosy-radius-lg, 0.5rem);
-    box-shadow: inset 0 2px 4px 0 #0000000d;
-    border-style: solid;
-    border-width: 1px;
-    border-color: color-mix(in oklab, var(--color-base-300) 80%, transparent);
-    background-color: color-mix(in oklab, var(--color-base-100) 60%, transparent);
-  }
-
-  .cosy-table {
-    display: table;
-    position: relative;
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    border-radius: var(--cosy-radius-lg, 0.5rem);
-    font-size: var(--cosy-text-sm, 0.875rem);
-    text-align: left;
-  }
-
-  .cosy-table :where(th, td) {
-    vertical-align: middle;
-    padding-block: 0.75rem;
-    padding-inline: 1rem;
-  }
-
-  .cosy-table :where(thead, tfoot) {
-    white-space: nowrap;
-    color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
-    font-size: var(--cosy-text-sm, 0.875rem);
-    font-weight: var(--cosy-font-weight-semibold, 600);
-  }
-
-  .cosy-table :where(tfoot tr:first-child :is(td, th)) {
-    border-top: 1px solid color-mix(in oklch, var(--color-base-content) 5%, transparent);
-  }
-
-  .cosy-table :where(thead tr :is(td, th), tbody tr:not(:last-child) :is(td, th)) {
-    border-bottom: 1px solid color-mix(in oklch, var(--color-base-content) 5%, transparent);
-  }
-
-  .cosy-table--sm :not(thead, tfoot) tr {
-    font-size: 0.75rem;
-  }
-
-  .cosy-table--sm :where(th, td) {
-    padding-block: 0.5rem;
-    padding-inline: 0.75rem;
-  }
-
-  .cosy-table tr.cosy-table__row--hover:hover {
-    background-color: var(--color-base-200);
-  }
-
-  /* 斑马纹：偶数行铺 base-200 底色 */
-  .cosy-mdx-table .cosy-mdx-table__table tbody tr:nth-child(2n) {
-    background-color: var(--color-base-200);
-  }
-
-  .cosy-mdx-table thead {
-    background-color: color-mix(in oklab, var(--color-primary) 7%, transparent);
-  }
-
-  .cosy-mdx-table thead th {
-    color: var(--color-base-content);
-  }
-</style>

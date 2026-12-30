@@ -16,6 +16,8 @@ export interface PaginationRenderOptions {
 	pagesExtraAttr?: string;
 	className?: string;
 	style?: string;
+	/** 紧凑模式：仅展示上一页/下一页，不展示页码列表 */
+	compact?: boolean;
 	/** Optional aria-label template for page items, e.g. "Page {page}" or "第 {page} 页". */
 	pageLabelTemplate?: string;
 }
@@ -77,10 +79,11 @@ export function renderPaginationHtml(opts: PaginationRenderOptions): string {
 		pagesExtraAttr,
 		className,
 		style,
+		compact = false,
 		pageLabelTemplate,
 	} = opts;
 
-	const navClass = `cosy-pagination${className ? ` ${className}` : ""}`;
+	const navClass = `cosy-pagination${compact ? " cosy-pagination--compact" : ""}${className ? ` ${className}` : ""}`;
 	const navOpen = `<nav class="${escapeHtml(navClass)}" aria-label="${escapeHtml(ariaLabel)}"${style ? ` style="${escapeHtml(style)}"` : ""}>`;
 
 	if (totalPages <= 1) {
@@ -137,5 +140,8 @@ export function renderPaginationHtml(opts: PaginationRenderOptions): string {
 		.join("");
 
 	const infoHtml = infoText ? `<p class="cosy-pagination__info">${escapeHtml(infoText)}</p>` : "";
-	return `${navOpen}${infoHtml}<div class="cosy-pagination__controls">${renderDirection(true)}<div class="cosy-pagination__pages"${extraAttr(pagesExtraAttr)}>${itemsHtml}</div>${renderDirection(false)}</div></nav>`;
+	const controlsHtml = compact
+		? `${renderDirection(true)}${renderDirection(false)}`
+		: `${renderDirection(true)}<div class="cosy-pagination__pages"${extraAttr(pagesExtraAttr)}>${itemsHtml}</div>${renderDirection(false)}`;
+	return `${navOpen}${infoHtml}<div class="cosy-pagination__controls">${controlsHtml}</div></nav>`;
 }

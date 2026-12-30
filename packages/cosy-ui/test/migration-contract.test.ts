@@ -128,9 +128,11 @@ describe("upstream component contracts for out-of-the-box consumption", () => {
 			props: {},
 			slots: { default: "<thead><tr><th>H</th></tr></thead><tbody><tr><td>B</td></tr></tbody>" },
 		});
-		expect(tableHtml).toContain(".cosy-table");
-		expect(tableHtml).toContain("padding-inline: 1rem");
-		expect(tableHtml).not.toContain(":global(");
+		expect(tableHtml).toContain("cosy-table");
+		const tableCss = readFileSync(new URL("../table.css", import.meta.url), "utf8");
+		expect(tableCss).toContain(".cosy-table");
+		expect(tableCss).toContain("padding-inline: var(--cosy-table-cell-padding-inline, 1rem)");
+		expect(tableCss).not.toContain(":global(");
 
 		const catHtml = await container.renderComponent(CategoryNavWithCss, {
 			props: { categories: [{ id: "a", name: "数学", count: 3 }], baseUrl: "/zh-cn/courses/" },

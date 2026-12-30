@@ -1,4 +1,5 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import FlowStepWithCss from "../src/FlowStep.astro?container";
 import MilestoneCardWithCss from "../src/MilestoneCard.astro?container";
@@ -40,9 +41,10 @@ describe("FlowStep, MilestoneCard and Table self-contained contracts", () => {
 		const container = await AstroContainer.create();
 		const html = await container.renderComponent(TableWithCss, { props: {} });
 		expect(html).toContain("cosy-table");
-		expect(html).toContain("--cosy-text-sm");
-		expect(html).toContain("--cosy-font-weight-semibold");
-		expect(html).not.toContain("--kui-text-sm");
-		expect(html).not.toContain("--kui-weight-semibold");
+		const css = readFileSync(new URL("../table.css", import.meta.url), "utf8");
+		expect(css).toContain("--cosy-text-sm");
+		expect(css).toContain("--cosy-font-weight-semibold");
+		expect(css).not.toContain("--kui-text-sm");
+		expect(css).not.toContain("--kui-weight-semibold");
 	});
 });

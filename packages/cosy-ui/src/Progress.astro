@@ -52,7 +52,33 @@ const toneClass = {
 <style is:global>
   /* 迁移前 DaisyUI 的 .progress 圆角是 var(--radius-box)，
      但组件自身的 scoped 样式把它覆盖成 9999px，这里保持原样。 */
-  .cosy-progress { border-radius: 9999px; }
+  .cosy-progress {
+    --cosy-progress-tone-color: var(--color-primary, #1f6feb);
+    appearance: none;
+    overflow: hidden;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--cosy-progress-track, var(--color-base-300, #e5e7eb));
+  }
+  .cosy-progress::-webkit-progress-bar {
+    border-radius: inherit;
+    background: var(--cosy-progress-track, var(--color-base-300, #e5e7eb));
+  }
+  .cosy-progress::-webkit-progress-value {
+    border-radius: inherit;
+    background: var(--cosy-progress-fill, var(--cosy-progress-tone-color));
+  }
+  .cosy-progress::-moz-progress-bar {
+    border-radius: inherit;
+    background: var(--cosy-progress-fill, var(--cosy-progress-tone-color));
+  }
+  .cosy-progress--primary { --cosy-progress-tone-color: var(--color-primary, #1f6feb); }
+  .cosy-progress--secondary { --cosy-progress-tone-color: var(--color-secondary, #7c3aed); }
+  .cosy-progress--accent { --cosy-progress-tone-color: var(--color-accent, #06b6d4); }
+  .cosy-progress--info { --cosy-progress-tone-color: var(--color-info, #0ea5e9); }
+  .cosy-progress--success { --cosy-progress-tone-color: var(--color-success, #16a34a); }
+  .cosy-progress--warning { --cosy-progress-tone-color: var(--color-warning, #d97706); }
+  .cosy-progress--error { --cosy-progress-tone-color: var(--color-error, #dc2626); }
   .cosy-progress--sm { height: 0.625rem; }
   .cosy-progress--md { height: 0.75rem; }
   .cosy-progress--lg { height: 1rem; }
