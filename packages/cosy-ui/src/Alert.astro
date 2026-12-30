@@ -6,64 +6,41 @@
  * Alert 组件用于向用户显示重要的提示信息，支持多种类型的提示样式和交互效果。
  *
  * @usage
- * 基本用法：
+ * 基本用法（默认 soft 柔和底色）：
  * ```astro
  * <Alert type="info">这是一条信息提示</Alert>
  * ```
  *
- * 带标题：
+ * 带标题（标题中的 $...$ 会渲染为 KaTeX）：
  * ```astro
- * <Alert type="success" title="操作成功">您的操作已成功完成</Alert>
+ * <Alert type="success" title="集合 $\mathbb{R}$">实数集提示</Alert>
  * ```
  *
- * 不显示图标：
+ * corner 变体（图标与标题居顶成行，正文在下方按文档流排列）：
  * ```astro
- * <Alert type="warning" showIcon={false}>不显示图标的警告</Alert>
- * ```
- *
- * 设置垂直外边距：
- * ```astro
- * <Alert type="info" marginY="md">带垂直外边距的提示</Alert>
- * ```
- *
- * 组合使用：
- * ```astro
- * <Alert
- *   type="error"
- *   title="提交失败"
- *   class="my-custom-class"
- *   marginY="lg"
- * >
- *   请检查表单并重新提交
- * </Alert>
- * ```
- *
- * 自定义操作按钮：
- * ```astro
- * <Alert type="info">
- *   这是带自定义操作的提示
- *   <slot name="action">
- *     <button>操作</button>
- *   </slot>
- * </Alert>
+ * <Alert type="info" variant="corner" title="符号说明">正文内容</Alert>
  * ```
  *
  * @props
  * @prop {string} [class] - 自定义 CSS 类名，用于覆盖默认样式
- * @prop {boolean} [closable=true] - 是否可关闭，设置为 false 时隐藏关闭按钮
- * @prop {string} [description] - 描述文本，显示在标题下方，字体较小且透明度降低
- * @prop {('none'|'xs'|'sm'|'md'|'lg'|'xl'|'2xl'|'3xl'|'4xl'|'5xl'|'6xl')} [marginY] - 垂直方向外边距大小，支持预设的尺寸值
- * @prop {boolean} [showIcon=true] - 是否显示图标，设置为 false 时隐藏类型对应的图标
- * @prop {string} [title] - 提示标题，可选，显示为粗体文本
- * @prop {('info'|'success'|'warning'|'error')} [type='info'] - 提示类型，影响颜色和图标，支持 info、success、warning、error 四种类型
- * @prop {('solid'|'outline'|'dash'|'soft')} [variant='solid'] - 样式变体，支持 solid（实心）、outline（描边）、dash（虚线）、soft（柔和）四种风格
+ * @prop {boolean} [closable=false] - 是否显示关闭按钮
+ * @prop {string} [description] - 描述文本，显示在标题下方
+ * @prop {string} [icon] - 自定义文本/emoji 图标（icon 插槽优先）
+ * @prop {('none'|'compact'|'normal'|'spacious')} [spacing] - 兼容旧版上下间距别名（映射到 marginY）
+ * @prop {('none'|'xs'|'sm'|'md'|'lg'|'xl'|'2xl'|'3xl'|'4xl'|'5xl'|'6xl')} [marginY='md'] - 垂直方向外边距大小
+ * @prop {boolean} [showIcon=true] - 是否显示图标
+ * @prop {string} [title] - 提示标题，支持 $...$ 行内公式
+ * @prop {('info'|'success'|'warning'|'error'|'danger')} [type='info'] - 提示类型（danger 归一化为 error）
+ * @prop {('solid'|'outline'|'dash'|'soft'|'corner')} [variant='soft'] - 样式变体
  *
  * @slots
  * @slot default - 提示内容，主要文本内容
- * @slot action - 自定义操作按钮，显示在 alert 右侧，适合放置自定义按钮或其他操作
+ * @slot icon - 自定义图标，优先于 icon 属性与类型图标
+ * @slot action - 自定义操作按钮，显示在 alert 右侧
  */
 
 import type { HTMLAttributes } from "astro/types";
+import { escapeHtml, renderMathInText } from "../internal/utils/math-text.ts";
 
 /**
  * Alert 垂直外边距尺寸（组件自包含定义）
@@ -71,27 +48,40 @@ import type { HTMLAttributes } from "astro/types";
 export type AlertMarginSize =
 	"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl";
 
+export type AlertSpacing = "none" | "compact" | "normal" | "spacious";
+
+type NormalizedType = "info" | "success" | "warning" | "error";
+type ResolvedVariant = "solid" | "outline" | "dash" | "soft" | "corner";
+
 /**
  * Alert 组件属性（组件自包含定义）
  */
 export interface IAlertProps
 	extends Omit<
 		HTMLAttributes<"div">,
-		"type" | "title" | "description" | "class" | "closable" | "showIcon" | "variant" | "marginY"
+		| "type"
+		| "title"
+		| "description"
+		| "class"
+		| "closable"
+		| "showIcon"
+		| "variant"
+		| "marginY"
+		| "icon"
 	> {
 	/**
-	 * 提示类型，影响颜色和图标
+	 * 提示类型，影响颜色和图标（danger 归一化为 error）
 	 * @default "info"
 	 */
-	type?: "info" | "success" | "warning" | "error";
+	type?: "info" | "success" | "warning" | "error" | "danger";
 
 	/**
-	 * 提示标题，可选
+	 * 提示标题，可选；其中的 $...$ / $$...$$ 片段渲染为 KaTeX
 	 */
 	title?: string;
 
 	/**
-	 * 描述文本，显示在标题下方，字体较小且透明度降低
+	 * 描述文本，显示在标题下方
 	 */
 	description?: string;
 
@@ -101,48 +91,71 @@ export interface IAlertProps
 	class?: string;
 
 	/**
-	 * 是否可关闭，设置为 false 时隐藏关闭按钮
-	 * @default true
+	 * 是否显示关闭按钮
+	 * @default false
 	 */
 	closable?: boolean;
 
 	/**
-	 * 是否显示图标，设置为 false 时隐藏类型对应的图标
+	 * 是否显示图标
 	 * @default true
 	 */
 	showIcon?: boolean;
 
 	/**
-	 * 样式变体，支持 solid（实心）、outline（描边）、dash（虚线）、soft（柔和）四种风格
-	 * @default "solid"
+	 * 样式变体；误传类型名（如 variant="success"）时按 soft 变体处理
+	 * @default "soft"
 	 */
-	variant?: "solid" | "outline" | "dash" | "soft";
+	variant?:
+		| "solid"
+		| "outline"
+		| "dash"
+		| "soft"
+		| "corner"
+		| "info"
+		| "success"
+		| "warning"
+		| "error"
+		| "danger";
 
 	/**
-	 * 垂直方向外边距大小，支持预设的尺寸值
+	 * 自定义文本/emoji 图标（未提供 icon 插槽时生效）
+	 */
+	icon?: string;
+
+	/**
+	 * type 的兼容别名
+	 */
+	tone?: "info" | "success" | "warning" | "error" | "danger";
+
+	/**
+	 * 上下间距别名（未显式传 marginY 时映射到 marginY）
+	 */
+	spacing?: AlertSpacing;
+
+	/**
+	 * 垂直方向外边距大小，默认 md（margin-block: 1rem）
+	 * @default "md"
 	 */
 	marginY?: AlertMarginSize;
 }
 
-/** 类型类名映射 */
-const alertTypeClassMap = {
+const alertTypeClassMap: Record<NormalizedType, string> = {
 	info: "cosy-alert--info",
 	success: "cosy-alert--success",
 	warning: "cosy-alert--warning",
 	error: "cosy-alert--error",
-} as const;
+};
 
-/** 变体类名映射 */
-const alertVariantClassMap = {
+const alertVariantClassMap: Record<Exclude<ResolvedVariant, "corner">, string> = {
 	solid: "cosy-alert--solid",
 	outline: "cosy-alert--outline",
 	dash: "cosy-alert--dash",
 	soft: "cosy-alert--soft",
-} as const;
+};
 
-/** 垂直外边距类名映射 */
 const alertMarginClassMap: Record<AlertMarginSize, string> = {
-	none: "",
+	none: "cosy-alert--my-none",
 	xs: "cosy-alert--my-xs",
 	sm: "cosy-alert--my-sm",
 	md: "cosy-alert--my-md",
@@ -153,53 +166,94 @@ const alertMarginClassMap: Record<AlertMarginSize, string> = {
 	"4xl": "cosy-alert--my-4xl",
 	"5xl": "cosy-alert--my-5xl",
 	"6xl": "cosy-alert--my-6xl",
-} as const;
+};
 
-/**
- * 组合 Alert 容器类名
- * @param props Alert 组件属性
- * @returns 组合后的类名字符串
- */
-function getAlertClasses(props: IAlertProps): string {
-	const { type = "info", variant = "solid", marginY, class: className = "" } = props;
+const TYPE_MAP: Record<string, NormalizedType> = {
+	info: "info",
+	success: "success",
+	warning: "warning",
+	error: "error",
+	danger: "error",
+};
+
+const VARIANT_SET = new Set<string>(["solid", "outline", "dash", "soft", "corner"]);
+
+const SPACING_TO_MARGIN: Record<AlertSpacing, AlertMarginSize> = {
+	none: "none",
+	compact: "sm",
+	normal: "md",
+	spacious: "lg",
+};
+
+/** 类型图标（内联 SVG 路径，避免 SSR 容器渲染外部图标组件时不产出 svg） */
+const TYPE_ICON_PATHS: Record<NormalizedType, string> = {
+	info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+	success: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+	warning:
+		'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+	error: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+};
+
+function resolveAppearance(props: IAlertProps): {
+	normalizedType: NormalizedType;
+	resolvedVariant: ResolvedVariant;
+} {
+	const rawVariant = props.variant as string | undefined;
+	const variantAsType =
+		rawVariant && !VARIANT_SET.has(rawVariant) ? TYPE_MAP[rawVariant] : undefined;
+	const rawType = props.type ?? props.tone;
+	const normalizedType =
+		rawType !== undefined
+			? (TYPE_MAP[rawType] ?? "info")
+			: (variantAsType ?? "info");
+	const resolvedVariant: ResolvedVariant =
+		rawVariant && VARIANT_SET.has(rawVariant)
+			? (rawVariant as ResolvedVariant)
+			: "soft";
+	return { normalizedType, resolvedVariant };
+}
+
+function getAlertClasses(
+	props: IAlertProps,
+	normalizedType: NormalizedType,
+	resolvedVariant: ResolvedVariant,
+): string {
+	const marginKey: AlertMarginSize =
+		props.marginY ??
+		(props.spacing ? SPACING_TO_MARGIN[props.spacing] : undefined) ??
+		"md";
+	const variantClasses =
+		resolvedVariant === "corner"
+			? ["cosy-alert--soft", "cosy-alert--corner"]
+			: [alertVariantClassMap[resolvedVariant]];
 
 	return [
 		"cosy-alert",
-		alertTypeClassMap[type],
-		alertVariantClassMap[variant],
-		marginY ? alertMarginClassMap[marginY] : "",
-		className,
+		"cosy-prose-exclude",
+		alertTypeClassMap[normalizedType],
+		...variantClasses,
+		alertMarginClassMap[marginKey],
+		props.class ?? "",
 	]
 		.filter(Boolean)
 		.join(" ");
 }
 
-/**
- * 渲染 Alert 的完整 HTML 字符串（组件自包含）
- * @param props Alert 组件属性
- * @param options 渲染选项（包含已渲染的图标和 slot 内容）
- * @returns 完整的 Alert HTML 字符串
- */
 const OWN_ALERT_KEYS = new Set([
 	"type",
+	"tone",
 	"title",
 	"description",
 	"class",
 	"closable",
 	"showIcon",
+	"icon",
 	"variant",
 	"marginY",
+	"spacing",
 	"children",
 	"role",
 ]);
-
-function escapeAttr(value: string): string {
-	return value
-		.replace(/&/g, "&amp;")
-		.replace(/"/g, "&quot;")
-		.replace(/</g, "&lt;")
-		.replace(/>/g, "&gt;");
-}
 
 function serializeRestAttrs(props: IAlertProps): string {
 	const parts: string[] = [];
@@ -209,7 +263,7 @@ function serializeRestAttrs(props: IAlertProps): string {
 		if (value === true) {
 			parts.push(` ${key}`);
 		} else if (typeof value === "string" || typeof value === "number") {
-			parts.push(` ${key}="${escapeAttr(String(value))}"`);
+			parts.push(` ${key}="${escapeHtml(String(value))}"`);
 		}
 	}
 	return parts.join("");
@@ -217,73 +271,85 @@ function serializeRestAttrs(props: IAlertProps): string {
 
 function renderAlert(
 	props: IAlertProps,
-	options: { iconHtml?: string; defaultSlotHtml: string; actionSlotHtml?: string },
+	options: {
+		iconSlotHtml?: string;
+		defaultSlotHtml: string;
+		actionSlotHtml?: string;
+	},
 ): string {
-	const { title, description, showIcon = true, closable = true, role = "alert" } = props;
+	const {
+		title,
+		description,
+		icon: iconProp,
+		showIcon = true,
+		closable = false,
+		role = "alert",
+	} = props;
+	const { iconSlotHtml = "", defaultSlotHtml, actionSlotHtml = "" } = options;
 
-	const { iconHtml = "", defaultSlotHtml, actionSlotHtml = "" } = options;
-
-	const alertClass = getAlertClasses(props);
+	const { normalizedType, resolvedVariant } = resolveAppearance(props);
+	const alertClass = getAlertClasses(props, normalizedType, resolvedVariant);
 	const restAttrs = serializeRestAttrs(props);
-	const roleAttr = escapeAttr(String(role));
+	const roleAttr = escapeHtml(String(role));
 
-	// 构建 HTML
-	const iconSection = showIcon && iconHtml ? iconHtml : "";
+	let iconSection = "";
+	if (showIcon) {
+		if (iconSlotHtml.trim()) {
+			iconSection = `<div class="cosy-alert__icon" aria-hidden="true">${iconSlotHtml}</div>`;
+		} else if (iconProp) {
+			iconSection = `<div class="cosy-alert__icon" aria-hidden="true"><span class="cosy-alert__icon-text">${escapeHtml(iconProp)}</span></div>`;
+		} else {
+			iconSection = `<div class="cosy-alert__icon" aria-hidden="true"><svg class="cosy-alert__icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TYPE_ICON_PATHS[normalizedType]}</svg></div>`;
+		}
+	}
 
 	const titleSection = title
-		? `<h3 class="cosy-alert__title" style="margin-top: 0 !important">${title}</h3>`
+		? `<h3 class="cosy-alert__title">${renderMathInText(title)}</h3>`
 		: "";
-
 	const descriptionSection = description
-		? `<div class="cosy-alert__desc">${description}</div>`
+		? `<p class="cosy-alert__desc">${escapeHtml(description)}</p>`
+		: "";
+	// 正文槽位接收散文内容，必须包在块级容器内保持文档流；
+	// 若直接作为 flex 子项，内联节点会被逐个拆行。
+	const bodySection = defaultSlotHtml.trim()
+		? `<div class="cosy-alert__body cosy-alert__content-text">${defaultSlotHtml}</div>`
 		: "";
 
-	const contentSection = title
-		? `<div class="cosy-alert__content-text">${defaultSlotHtml}</div>`
-		: defaultSlotHtml;
-
-	const closeIcon = `<svg class="cosy-alert__icon-svg" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>`;
-
+	const closeIcon = `<svg class="cosy-alert__icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
 	const closeButton = closable
-		? `<button class="cosy-alert__close" onclick="this.parentElement.parentElement.style.display = 'none';">${closeIcon}</button>`
+		? `<button type="button" class="cosy-alert__close" aria-label="Close" onclick="this.closest('.cosy-alert').style.display='none';">${closeIcon}</button>`
 		: "";
+	const actionsSection =
+		actionSlotHtml || closeButton
+			? `<div class="cosy-alert__actions" data-role="actions">${actionSlotHtml}${closeButton}</div>`
+			: "";
+
+	const innerHtml =
+		resolvedVariant === "corner"
+			? (() => {
+					const headingSection =
+						iconSection || titleSection
+							? `<div class="cosy-alert__heading">${iconSection}${titleSection}</div>`
+							: "";
+					return `<div class="cosy-alert__panel">${headingSection}${descriptionSection}${bodySection}</div>${actionsSection}`;
+				})()
+			: `${iconSection}<div class="cosy-alert__content">${titleSection}${descriptionSection}${bodySection}</div>${actionsSection}`;
 
 	return `
 <div class="${alertClass}" role="${roleAttr}"${restAttrs}>
   <div class="cosy-alert__container">
-    ${iconSection}
-    <div class="cosy-alert__content">
-      ${titleSection}
-      ${descriptionSection}
-      ${contentSection}
-    </div>
-    <div class="cosy-alert__actions" data-role="actions">
-      ${actionSlotHtml}
-      ${closeButton}
-    </div>
+    ${innerHtml}
   </div>
 </div>`.trim();
 }
 
 const props = Astro.props as IAlertProps;
+const iconSlotHtml = props.showIcon === false ? "" : ((await Astro.slots.render("icon")) ?? "");
+const defaultSlotHtml = (await Astro.slots.render("default")) ?? "";
+const actionSlotHtml = (await Astro.slots.render("action")) ?? "";
 
-const {
-	showIcon = true,
-} = props;
-
-// 渲染图标 HTML（如果需要）
-const iconHtml = showIcon
-	? (await Astro.slots.render('icon')) ||
-	  `<div class="cosy-alert__icon"><svg class="cosy-alert__icon-svg" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></div>`
-	: undefined;
-
-// 渲染 slot 内容
-const defaultSlotHtml = (await Astro.slots.render('default')) ?? '';
-const actionSlotHtml = (await Astro.slots.render('action')) ?? '';
-
-// 渲染完整 HTML
 const alertHtml = renderAlert(props, {
-	iconHtml,
+	iconSlotHtml,
 	defaultSlotHtml,
 	actionSlotHtml,
 });
@@ -304,13 +370,15 @@ const alertHtml = renderAlert(props, {
         box-sizing: border-box;
         display: flex;
         width: 100%;
-        padding: 1rem;
-        border-radius: 1rem;
-        font-size: 0.875rem;
-        line-height: 1.5;
-        color: var(--cosy-alert-content, #fff);
+        margin-block: 0;
+        padding: 0.875rem 1rem;
         border: 1px solid transparent;
+        border-radius: 0.75rem;
         background: var(--cosy-alert-bg);
+        color: var(--cosy-alert-content, #fff);
+        font-size: 0.875rem;
+        line-height: 1.75;
+        text-align: start;
     }
 
     .cosy-alert[hidden] {
@@ -323,27 +391,37 @@ const alertHtml = renderAlert(props, {
     .cosy-alert--warning { --cosy-alert-bg: var(--cosy-alert-warning); --cosy-alert-content: var(--color-warning-content, #fff); }
     .cosy-alert--error { --cosy-alert-bg: var(--cosy-alert-error); --cosy-alert-content: var(--color-error-content, #fff); }
 
-    /* 变体 */
-    .cosy-alert--solid {
+    /* 变体（提高一级选择器权重，防止根节点基础 background/color 反盖变体） */
+    .cosy-alert.cosy-alert--solid {
         background: var(--cosy-alert-bg);
         color: var(--cosy-alert-content, #fff);
+        border-color: transparent;
     }
-    .cosy-alert--outline {
+    .cosy-alert.cosy-alert--outline {
         background: transparent;
         color: var(--cosy-alert-bg);
         border-color: var(--cosy-alert-bg);
+        box-shadow: none;
     }
-    .cosy-alert--dash {
+    .cosy-alert.cosy-alert--dash {
         background: transparent;
         color: var(--cosy-alert-bg);
         border: 1px dashed var(--cosy-alert-bg);
+        box-shadow: none;
     }
-    .cosy-alert--soft {
-        background: color-mix(in srgb, var(--cosy-alert-bg) 10%, transparent);
-        color: var(--cosy-alert-bg);
+    /* soft 变体：52%/10%/36% 混色在三套主题与四种色调下均满足 WCAG AA 4.5:1 */
+    .cosy-alert.cosy-alert--soft {
+        color: color-mix(in oklab, var(--cosy-alert-bg) 52%, var(--color-base-content, #1f2937));
+        background: color-mix(in oklab, var(--cosy-alert-bg) 10%, var(--color-base-100, #ffffff));
+        border-color: color-mix(in oklab, var(--cosy-alert-bg) 36%, var(--color-base-100, #ffffff));
+        box-shadow: none;
+    }
+    .cosy-alert.cosy-alert--corner {
+        padding: 1rem 1.25rem;
     }
 
     /* 垂直外边距 */
+    .cosy-alert--my-none { margin-top: 0; margin-bottom: 0; }
     .cosy-alert--my-xs { margin-top: 0.25rem; margin-bottom: 0.25rem; }
     .cosy-alert--my-sm { margin-top: 0.5rem; margin-bottom: 0.5rem; }
     .cosy-alert--my-md { margin-top: 1rem; margin-bottom: 1rem; }
@@ -356,49 +434,98 @@ const alertHtml = renderAlert(props, {
     .cosy-alert--my-6xl { margin-top: 8rem; margin-bottom: 8rem; }
 
     /* 内部结构 */
-    .cosy-alert__container {
+    .cosy-alert .cosy-alert__container {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
         gap: 0.75rem;
         width: 100%;
     }
-    .cosy-alert__content {
+    .cosy-alert .cosy-alert__panel {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: 100%;
+    }
+    .cosy-alert .cosy-alert__heading {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100%;
+        margin: 0 0 0.375rem;
+    }
+    .cosy-alert .cosy-alert__content {
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
+        align-items: stretch;
         flex: 1 1 auto;
+        min-width: 0;
         gap: 0.25rem;
     }
-    .cosy-alert__actions {
+    .cosy-alert .cosy-alert__actions {
         display: flex;
         align-items: center;
         gap: 0.5rem;
         flex-shrink: 0;
     }
-    .cosy-alert__title {
+    .cosy-alert .cosy-alert__heading:last-child {
+        margin-bottom: 0;
+    }
+    .cosy-alert .cosy-alert__title {
         margin: 0;
-        font-weight: 700;
-        font-size: 1em;
+        color: inherit;
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: normal;
     }
-    .cosy-alert__desc {
-        font-size: 0.75rem;
-        opacity: 0.8;
+    .cosy-alert .cosy-alert__desc {
+        margin: 0;
+        color: inherit;
+        font-size: 0.8125rem;
+        line-height: 1.6;
+        opacity: 0.85;
     }
-    .cosy-alert__content-text {
-        font-size: 0.75rem;
+    .cosy-alert .cosy-alert__body {
+        display: block;
+        margin: 0;
+        color: inherit;
+        font-size: 0.875rem;
+        line-height: 1.75;
     }
-    .cosy-alert__icon {
-        display: flex;
-        flex-shrink: 0;
+    .cosy-alert .cosy-alert__body > :first-child { margin-top: 0; }
+    .cosy-alert .cosy-alert__body > :last-child { margin-bottom: 0; }
+    .cosy-alert .cosy-alert__body p { margin: 0; }
+    .cosy-alert .cosy-alert__body p + p { margin-top: 0.5rem; }
+    .cosy-alert strong,
+    .cosy-alert b {
+        color: inherit;
+        font-weight: 600;
+    }
+    .cosy-alert a { color: inherit; }
+    .cosy-alert .katex { color: inherit; }
+
+    .cosy-alert .cosy-alert__icon {
+        display: inline-flex;
         align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 0.125rem;
+        color: inherit;
     }
-    .cosy-alert__icon-svg {
+    .cosy-alert .cosy-alert__heading .cosy-alert__icon {
+        margin-top: 0;
+    }
+    .cosy-alert .cosy-alert__icon-svg,
+    .cosy-alert .cosy-alert__icon > svg {
         width: 1.25rem;
         height: 1.25rem;
         flex-shrink: 0;
     }
-    .cosy-alert__close {
+    .cosy-alert .cosy-alert__icon-text {
+        font-size: 1.125rem;
+        line-height: 1.25rem;
+    }
+    .cosy-alert .cosy-alert__close {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -408,14 +535,14 @@ const alertHtml = renderAlert(props, {
         border: none;
         border-radius: 9999px;
         background: transparent;
-        color: currentColor;
+        color: inherit;
         cursor: pointer;
         transition: background-color 0.15s ease;
     }
-    .cosy-alert__close:hover {
-        background: color-mix(in srgb, currentColor 12%, transparent);
+    .cosy-alert .cosy-alert__close:hover {
+        background: color-mix(in oklab, currentColor 12%, transparent);
     }
-    .cosy-alert__close .cosy-alert__icon-svg {
+    .cosy-alert .cosy-alert__close .cosy-alert__icon-svg {
         width: 1.25rem;
         height: 1.25rem;
     }
