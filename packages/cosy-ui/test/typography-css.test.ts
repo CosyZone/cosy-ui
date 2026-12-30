@@ -8,6 +8,7 @@ describe("typography.css export contract", () => {
 	it("is exported via package.json exports and matches Text/Icon class values", () => {
 		const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, "package.json"), "utf8"));
 		expect(pkg.exports["./typography.css"]).toBe("./typography.css");
+		expect(pkg.files).toContain("typography.css");
 
 		const css = fs.readFileSync(path.join(pkgDir, "typography.css"), "utf8");
 		const text = fs.readFileSync(path.join(pkgDir, "src/Text.astro"), "utf8");
