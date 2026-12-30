@@ -230,6 +230,7 @@ export { default as MathFormula } from "./src/MathFormula.astro";
 export type { IMathFormulaProps, IMathFormulaPropsBase, MathFormulaVariant } from "./src/MathFormula.astro";
 export { default as Modal } from "./src/Modal.astro";
 export type { ModalProps } from "./src/Modal.astro";
+export type { ModalAppearanceProps, ModalHandle, ModalSize, ModalVariant, OpenModalOptions } from "./internal/modal.ts";
 export { default as Module } from "./src/Module.astro";
 export type { IModuleProps } from "./src/Module.astro";
 export { default as NavSection } from "./src/NavSection.astro";

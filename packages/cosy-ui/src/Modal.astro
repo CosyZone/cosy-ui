@@ -1,271 +1,391 @@
 ---
+import type { HTMLAttributes } from "astro/types";
+import {
+	buildModalAppearanceStyle,
+	modalBoxClasses,
+	modalDialogClasses,
+	splitModalAppearanceProps,
+	type ModalAppearanceProps,
+	type ModalSize,
+	type ModalVariant,
+} from "../internal/utils/modal-appearance.ts";
+
 /**
  * @component Modal
  *
  * @description
- * Modal 组件是一个模态对话框，用于在不离开当前页面的情况下显示内容、通知或请求用户输入。
- * 它会覆盖在页面内容上方，并提供一个聚焦的交互环境。
- * 自包含实现：BEM 命名 + 原生 CSS，不依赖 cn() 与 cosy: 工具类。
- *
- * @usage
- * 基本用法：
- * ```astro
- * <Modal id="my-modal" title="提示">
- *   <p>这是一个模态对话框的内容。</p>
- *   <button slot="actions" data-modal-target="my-modal">关闭</button>
- * </Modal>
- *
- * <!-- 触发按钮 -->
- * <button data-modal-target="my-modal">打开模态框</button>
- * ```
- *
- * 自定义操作按钮：
- * ```astro
- * <Modal id="confirm-modal" title="确认操作">
- *   <p>您确定要执行此操作吗？</p>
- *   <div slot="actions">
- *     <button class="cosy-btn cosy-btn--primary">确认</button>
- *     <button class="cosy-btn cosy-btn--ghost" data-modal-target="confirm-modal">取消</button>
- *   </div>
- * </Modal>
- * ```
- *
- * 不带标题的模态框：
- * ```astro
- * <Modal id="image-modal">
- *   <img src="/images/large-image.jpg" alt="大图预览" />
- * </Modal>
- * ```
- *
- * 带链接标题的模态框：
- * ```astro
- * <Modal id="help-modal" title="帮助文档" titleHref="/help" titleExternal>
- *   <p>点击标题可以跳转到帮助文档。</p>
- * </Modal>
- * ```
+ * 模态对话框，原生 <dialog> + BEM + 原生 CSS 实现，样式随组件内联，宿主无需 Tailwind。
+ * variant="default" 保持经典带标题栏/内容区/操作区结构；
+ * variant="card" 为令牌化卡片（--cosy-modal-* 参数化外观，移动端可底部抽屉）。
+ * 命令式场景可配合 `import { openModal } from "@coffic/cosy-ui/modal"` 使用。
  *
  * @props
- * @prop {string} id - Modal 的唯一标识符（必填）
- * @prop {string} [title] - 模态框的标题
- * @prop {string} [titleHref] - 标题的链接地址，传入后标题会变成可点击的链接
- * @prop {boolean} [titleExternal=false] - 标题链接是否为外部链接
- * @prop {string} [class] - 自定义类名
+ * @prop {string} [id] - 对话框 id
+ * @prop {('default'|'card')} [variant='default'] - 结构变体
+ * @prop {('xs'|'sm'|'md'|'lg'|'xl')} [size] - card 预设宽度档位
+ * @prop {string} [title] - 标题文本（自动转义）
+ * @prop {string} [titleHref] - 标题链接
+ * @prop {boolean} [titleExternal=false] - 标题链接是否新窗口打开
+ * @prop {string} [class] - 追加到 .cosy-modal__box 的类名
+ * @prop {string} [dialogClass] - 追加到 <dialog> 的类名
  *
  * @slots
- * @slot default - 模态框主体内容
+ * @slot default - 主体内容
  * @slot actions - 底部操作按钮区域
+ * @slot hero - card 变体自定义头部行内容
+ * @slot aside - card 变体标题/描述右侧区域
+ * @slot title - 自定义标题内容
+ * @slot description - 自定义描述内容
  */
 
-export interface ModalProps {
-    /** Modal 的唯一标识符 */
-    id: string;
-    /** 模态框的标题 */
-    title?: string;
-    /** 标题的链接地址，传入后标题会变成可点击的链接 */
-    titleHref?: string;
-    /** 标题链接是否为外部链接 */
-    titleExternal?: boolean;
-    /** 自定义类名 */
-    class?: string;
+export interface ModalProps
+	extends Omit<
+			HTMLAttributes<"dialog">,
+			| "size"
+			| "class"
+			| "style"
+			| "color"
+			| "width"
+			| "height"
+			| "title"
+			| "open"
+			| "border"
+			| "type"
+		>,
+		ModalAppearanceProps {
+	id?: string;
+	variant?: ModalVariant;
+	size?: ModalSize;
+	title?: string;
+	titleHref?: string;
+	titleExternal?: boolean;
+	titleTag?: "h2" | "h3" | "h4" | "p";
+	titleId?: string;
+	titleInHero?: boolean;
+	kicker?: string;
+	icon?: string;
+	iconPlain?: boolean;
+	iconVariant?: "gradient" | "plain";
+	description?: string;
+	descId?: string;
+	showClose?: boolean;
+	closeLabel?: string;
+	closeAttrs?: Record<string, string>;
+	actionsLayout?: "row" | "stack";
+	actionsClass?: string;
+	contentClass?: string;
+	closeOnBackdrop?: boolean;
+	closeOnEsc?: boolean;
+	mobileSheet?: boolean;
+	glow?: boolean;
+	open?: boolean;
+	dialogClass?: string;
+	class?: string;
+	style?: string;
 }
 
 const {
-    id,
-    title = "",
-    titleHref,
-    titleExternal = false,
-    class: className = "",
+	id,
+	variant = "default",
+	size,
+	title,
+	titleHref,
+	titleExternal = false,
+	titleTag,
+	titleId: titleIdProp,
+	titleInHero = false,
+	kicker,
+	icon,
+	iconPlain = false,
+	iconVariant = "gradient",
+	description,
+	descId: descIdProp,
+	showClose = true,
+	closeLabel = "关闭",
+	closeAttrs,
+	actionsLayout = "row",
+	actionsClass,
+	contentClass,
+	closeOnBackdrop,
+	closeOnEsc,
+	mobileSheet,
+	glow,
+	open = false,
+	dialogClass = "",
+	class: className = "",
+	style: userStyle,
+	"aria-labelledby": ariaLabelledbyProp,
+	"aria-describedby": ariaDescribedbyProp,
+	...restRaw
 } = Astro.props as ModalProps;
 
-const boxClass = ["cosy-modal__box", className].filter(Boolean).join(" ");
+const { rest } = splitModalAppearanceProps(restRaw as Record<string, unknown>);
 
-// 标题节点：可选链接
-const titleNode = title
-    ? titleHref
-        ? `<a href="${titleHref}"${
-              titleExternal
-                  ? ' target="_blank" rel="noopener noreferrer"'
-                  : ""
-          } class="cosy-modal__title cosy-modal__title-link">${title}</a>`
-        : `<h4 class="cosy-modal__title">${title}</h4>`
-    : "";
+const isCard = variant === "card";
+const inlineStyle = buildModalAppearanceStyle(
+	Astro.props as unknown as Record<string, unknown>,
+	userStyle,
+	{
+		variant,
+		size,
+		glow,
+		mobileSheet,
+	},
+);
+const dialogClasses = modalDialogClasses({
+	variant,
+	mobileSheet,
+	className: dialogClass,
+});
+const boxClass = modalBoxClasses(className);
+const actionsClasses = [
+	"cosy-modal__actions",
+	actionsLayout === "stack" ? "cosy-modal__actions--stack" : "",
+	actionsClass ?? "",
+]
+	.filter(Boolean)
+	.join(" ");
 
-const slotHtml = await Astro.slots.render("default");
-const actionsHtml = await Astro.slots.render("actions");
+const hasTitle = Boolean(title && title.trim()) || Astro.slots.has("title");
+const hasDesc =
+	Boolean(description && description.trim()) || Astro.slots.has("description");
+const hasKicker = Boolean(kicker && kicker.trim());
+const hasIcon = Boolean(icon && icon.trim());
+const hasHeroSlot = Astro.slots.has("hero");
+const hasAside = Astro.slots.has("aside");
+const hasActions = Astro.slots.has("actions");
+const hasContent = Astro.slots.has("default");
 
-const modalHtml = `
-<dialog id="${id}" class="cosy-modal">
-  <div class="${boxClass}">
-    <div class="cosy-modal__header">
-      ${titleNode}
-      <form method="dialog" class="cosy-modal__close-form">
-        <button type="submit" class="cosy-modal__close" formmethod="dialog" aria-label="关闭">✕</button>
-      </form>
-    </div>
-    <div class="cosy-modal__content">${slotHtml}</div>
-    <div class="cosy-modal__actions">${actionsHtml}</div>
-  </div>
-</dialog>`.trim();
+const uid = Math.random().toString(36).slice(2, 10);
+const effectiveTitleId =
+	titleIdProp ||
+	(isCard && hasTitle ? `${id || `cosy-modal-${uid}`}-title` : undefined);
+const effectiveDescId =
+	descIdProp ||
+	(isCard && hasDesc ? `${id || `cosy-modal-${uid}`}-desc` : undefined);
+const ariaLabelledby =
+	ariaLabelledbyProp ?? (isCard ? effectiveTitleId : undefined);
+const ariaDescribedby =
+	ariaDescribedbyProp ?? (isCard ? effectiveDescId : undefined);
+
+const TitleTag = titleTag || (isCard ? "h2" : "h4");
+const closeBackdropAttr = (closeOnBackdrop ?? isCard) ? "true" : "false";
+const closeEscAttr = (closeOnEsc ?? true) ? "true" : "false";
+const iconWrapClass = [
+	"cosy-modal__icon",
+	iconPlain || iconVariant === "plain" ? "cosy-modal__icon--plain" : "",
+]
+	.filter(Boolean)
+	.join(" ");
+const contentWrapperClass = contentClass
+	? ["cosy-modal__content", contentClass].filter(Boolean).join(" ")
+	: undefined;
 ---
 
-<Fragment set:html={modalHtml} />
+<dialog
+	{...rest}
+	id={id}
+	class={dialogClasses}
+	style={inlineStyle}
+	open={open || undefined}
+	aria-modal={isCard ? "true" : undefined}
+	aria-labelledby={ariaLabelledby}
+	aria-describedby={ariaDescribedby}
+	data-close-on-backdrop={closeBackdropAttr}
+	data-close-on-esc={closeEscAttr}
+>
+	<div class={boxClass}>
+		{
+			!isCard ? (
+				<>
+					<div class="cosy-modal__header">
+						{hasTitle &&
+							(titleHref ? (
+								<a
+									href={titleHref}
+									target={titleExternal ? "_blank" : undefined}
+									rel={titleExternal ? "noopener noreferrer" : undefined}
+									class="cosy-modal__title cosy-modal__title-link"
+								>
+									{title}
+									{Astro.slots.has("title") && <slot name="title" />}
+								</a>
+							) : (
+								<TitleTag id={effectiveTitleId} class="cosy-modal__title">
+									{title}
+									{Astro.slots.has("title") && <slot name="title" />}
+								</TitleTag>
+							))}
+						{showClose && (
+							<form method="dialog" class="cosy-modal__close-form">
+								<button
+									type="submit"
+									class="cosy-modal__close"
+									formmethod="dialog"
+									aria-label={closeLabel}
+									{...closeAttrs}
+								>
+									✕
+								</button>
+							</form>
+						)}
+					</div>
+					<div
+						class={["cosy-modal__content", contentClass ?? ""]
+							.filter(Boolean)
+							.join(" ")}
+					>
+						<slot />
+					</div>
+					<div class={actionsClasses}>
+						<slot name="actions" />
+					</div>
+				</>
+			) : (
+				<>
+					{showClose && (
+						<button
+							type="button"
+							class="cosy-modal__close"
+							aria-label={closeLabel}
+							data-modal-close
+							{...closeAttrs}
+						>
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
+								<path d="M18 6 6 18M6 6l12 12" />
+							</svg>
+						</button>
+					)}
+					{hasHeroSlot ? (
+						<div class="cosy-modal__hero">
+							<slot name="hero" />
+						</div>
+					) : hasIcon || hasKicker ? (
+						hasKicker && !hasIcon ? (
+							<p class="cosy-modal__kicker">{kicker}</p>
+						) : (
+							<div class="cosy-modal__hero">
+								{hasIcon && (
+									<span class={iconWrapClass} aria-hidden="true">
+										<Fragment set:html={icon} />
+									</span>
+								)}
+								{titleInHero && hasTitle && (
+									<TitleTag id={effectiveTitleId} class="cosy-modal__title">
+										{title}
+										{Astro.slots.has("title") && <slot name="title" />}
+									</TitleTag>
+								)}
+								{hasKicker && <span class="cosy-modal__kicker">{kicker}</span>}
+							</div>
+						)
+					) : null}
+					{!titleInHero && (hasTitle || hasDesc) && hasAside ? (
+						<div class="cosy-modal__head">
+							<div class="cosy-modal__head-main">
+								{hasTitle &&
+									(titleHref ? (
+										<a
+											href={titleHref}
+											target={titleExternal ? "_blank" : undefined}
+											rel={titleExternal ? "noopener noreferrer" : undefined}
+											class="cosy-modal__title cosy-modal__title-link"
+											id={effectiveTitleId}
+										>
+											{title}
+											{Astro.slots.has("title") && <slot name="title" />}
+										</a>
+									) : (
+										<TitleTag id={effectiveTitleId} class="cosy-modal__title">
+											{title}
+											{Astro.slots.has("title") && <slot name="title" />}
+										</TitleTag>
+									))}
+								{hasDesc && (
+									<p id={effectiveDescId} class="cosy-modal__description">
+										{description}
+										{Astro.slots.has("description") && (
+											<slot name="description" />
+										)}
+									</p>
+								)}
+							</div>
+							<div class="cosy-modal__aside">
+								<slot name="aside" />
+							</div>
+						</div>
+					) : !titleInHero ? (
+						<>
+							{hasTitle &&
+								(titleHref ? (
+									<a
+										href={titleHref}
+										target={titleExternal ? "_blank" : undefined}
+										rel={titleExternal ? "noopener noreferrer" : undefined}
+										class="cosy-modal__title cosy-modal__title-link"
+										id={effectiveTitleId}
+									>
+										{title}
+										{Astro.slots.has("title") && <slot name="title" />}
+									</a>
+								) : (
+									<TitleTag id={effectiveTitleId} class="cosy-modal__title">
+										{title}
+										{Astro.slots.has("title") && <slot name="title" />}
+									</TitleTag>
+								))}
+							{hasDesc && (
+								<p id={effectiveDescId} class="cosy-modal__description">
+									{description}
+									{Astro.slots.has("description") && (
+										<slot name="description" />
+									)}
+								</p>
+							)}
+						</>
+					) : (
+						hasDesc && (
+							<p id={effectiveDescId} class="cosy-modal__description">
+								{description}
+								{Astro.slots.has("description") && (
+									<slot name="description" />
+								)}
+							</p>
+						)
+					)}
+					{hasContent &&
+						(contentWrapperClass ? (
+							<div class={contentWrapperClass}>
+								<slot />
+							</div>
+						) : (
+							<slot />
+						))}
+					{hasActions && (
+						<div class={actionsClasses}>
+							<slot name="actions" />
+						</div>
+					)}
+				</>
+			)
+		}
+	</div>
+</dialog>
+
+<script>
+	import { ensureGlobalModalListeners } from "../internal/modal.ts";
+	ensureGlobalModalListeners();
+</script>
 
 <style is:global>
-    /* Modal - 原生 CSS 实现（daisyUI corporate 主题色） */
-    .cosy-modal {
-        --cosy-modal-primary: var(--color-primary, #4b6bfb);
-        --cosy-modal-accent: var(--color-accent, #67baa3);
-        --cosy-modal-base-100: var(--color-base-100, #ffffff);
-        --cosy-modal-base-200: var(--color-base-200, #e9e9e9);
-        --cosy-modal-base-300: var(--color-base-300, #d7d7d7);
-        --cosy-modal-base-content: var(--color-base-content, #1d1d1d);
-
-        /* 重置原生 dialog UA 样式 */
-        border: none;
-        padding: 0;
-        background: transparent;
-        color: var(--cosy-modal-base-content);
-        max-width: calc(100vw - 2rem);
-        max-height: calc(100vh - 2rem);
-    }
-
-    .cosy-modal::backdrop {
-        background: color-mix(in srgb, #181a2a 40%, transparent);
-        backdrop-filter: blur(2px);
-    }
-
-    .cosy-modal__box {
-        box-sizing: border-box;
-        width: min(92vw, 32rem);
-        background: var(--cosy-modal-base-100);
-        border-radius: 0.5rem;
-        box-shadow:
-            0 10px 15px -3px rgb(0 0 0 / 0.1),
-            0 4px 6px -4px rgb(0 0 0 / 0.1);
-        overflow: hidden;
-    }
-
-    .cosy-modal__header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.5rem;
-        padding: 0.5rem 1rem;
-        border-bottom: 1px solid var(--cosy-modal-base-300);
-    }
-
-    .cosy-modal__title {
-        margin: 0;
-        font-size: 1.25rem;
-        font-weight: 500;
-        line-height: 1.2;
-        color: var(--cosy-modal-base-content);
-    }
-
-    .cosy-modal__title-link {
-        text-decoration: none;
-        transition: opacity 0.15s ease;
-    }
-    .cosy-modal__title-link:hover {
-        opacity: 0.8;
-    }
-
-    .cosy-modal__content {
-        padding: 1.5rem;
-        line-height: 1.5;
-        color: var(--cosy-modal-base-content);
-    }
-
-    .cosy-modal__actions {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 0.5rem;
-        padding: 1rem 1.5rem;
-    }
-
-    .cosy-modal__close-form {
-        margin: 0;
-        display: flex;
-        flex-shrink: 0;
-    }
-
-    .cosy-modal__close {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 2rem;
-        height: 2rem;
-        padding: 0;
-        border: none;
-        border-radius: 9999px;
-        background: var(--cosy-modal-accent);
-        color: var(--cosy-modal-base-content);
-        font-size: 0.875rem;
-        line-height: 1;
-        cursor: pointer;
-        transition: filter 0.15s ease;
-    }
-    .cosy-modal__close:hover {
-        filter: brightness(0.92);
-    }
+	@import "../internal/styles/modal.css";
 </style>
-
-<script is:inline define:vars={{ id }}>
-    let handleClick;
-
-    function initializeModal() {
-        const modal = document.getElementById(id);
-        if (!modal) {
-            return;
-        }
-
-        // 移除之前的事件监听器（如果存在）
-        if (handleClick) {
-            document.removeEventListener('click', handleClick);
-        }
-
-        // 使用事件委托来处理动态加载的内容
-        handleClick = (event) => {
-            const target = event.target;
-            // 使用 closest() 查找最近的匹配元素，包括按钮内部的元素
-            const trigger = target.closest(`[data-modal-target="${id}"]`);
-            if (trigger) {
-                modal.showModal();
-
-                // 在modal显示后自动focus到第一个input元素
-                setTimeout(() => {
-                    const firstInput = modal.querySelector(
-                        'input, textarea, select, [contenteditable="true"]'
-                    );
-                    if (firstInput) {
-                        firstInput.focus();
-                    }
-                }, 100); // 延迟100ms确保modal完全显示
-            }
-        };
-
-        document.addEventListener('click', handleClick);
-    }
-
-    // Astro 页面切换时初始化
-    document.addEventListener('astro:page-load', () => {
-        initializeModal();
-    });
-
-    // 非客户端路由场景（或首屏加载）下，确保初始化
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => initializeModal());
-    } else {
-        // 文档已就绪，直接初始化一次
-        initializeModal();
-    }
-
-    // 页面卸载时清理事件监听器
-    document.addEventListener('astro:before-preparation', () => {
-        if (handleClick) {
-            document.removeEventListener('click', handleClick);
-            handleClick = null;
-        }
-    });
-</script>
