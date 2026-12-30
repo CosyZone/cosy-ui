@@ -24,24 +24,25 @@ const {
   ...attributes
 } = Astro.props as Props & Record<string, unknown>;
 const Tag = href ? 'a' : 'button';
+const active = selected;
 ---
 
 <Tag
-  href={href}
+  href={href && !disabled ? href : undefined}
   type={href ? undefined : type}
   disabled={href ? undefined : disabled}
-  aria-disabled={href && disabled ? 'true' : undefined}
+  aria-disabled={disabled ? 'true' : undefined}
   role={role}
   aria-checked={role === 'menuitemradio' ? selected : undefined}
+  aria-current={role === 'menuitem' && selected ? 'true' : undefined}
+  tabindex="-1"
   data-cosy-dropdown-close={closeOnSelect ? '' : undefined}
-  class:list={['cosy-dropdown-item', className]}
+  class:list={[
+    'cosy-dropdown-item',
+    active && 'cosy-dropdown-item--selected',
+    className,
+  ]}
   {...attributes}
 >
   <slot />
 </Tag>
-
-<style is:global>
-  .cosy-dropdown-item { display: flex; width: 100%; min-width: 0; align-items: center; gap: .5rem; border: 0; border-radius: .5rem; background: transparent; padding: .5rem .625rem; color: var(--color-base-content); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
-  .cosy-dropdown-item:hover, .cosy-dropdown-item:focus-visible { outline: none; background: var(--color-base-200); }
-  .cosy-dropdown-item[aria-disabled='true'], .cosy-dropdown-item:disabled { opacity: .5; cursor: not-allowed; }
-</style>

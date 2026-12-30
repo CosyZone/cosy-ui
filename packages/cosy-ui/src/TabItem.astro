@@ -1,15 +1,33 @@
 ---
 /**
  * @component TabItem
- * @description 标签页单项。
+ * @description 标签页单项面板。
  */
-interface Props {
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'div'> {
   label: string;
+  value?: string;
+  class?: string;
 }
 
-const { label } = Astro.props as Props;
+const {
+  label,
+  value = label,
+  class: className,
+  ...attrs
+} = Astro.props as Props;
 ---
 
-<div class="cosy-tab-panel cosy-tab-panel--hidden" data-tab-content data-tab-label={label} aria-hidden="true">
+<div
+  class:list={['cosy-tab-panel', 'cosy-tab-panel--hidden', className]}
+  data-tab-content
+  data-tab-label={label}
+  data-tab-value={value}
+  role="tabpanel"
+  aria-hidden="true"
+  hidden
+  {...attrs}
+>
   <slot />
 </div>

@@ -1,90 +1,250 @@
 ---
 /**
  * @component Tabs
- * @description 标签页容器。
+ * @description 标签页容器：支持 SSR 按钮（items）或从 TabItem 面板自动生成按钮。
  */
 import type { HTMLAttributes } from 'astro/types';
+import '../tabs.css';
 
-interface Props extends HTMLAttributes<'div'> {
-  class?: string;
+export interface TabsItem {
+  value: string;
+  label: string;
+  badge?: string | number;
+  disabled?: boolean;
 }
 
-const { class: className, ...attrs } = Astro.props as Props;
+export interface Props extends Omit<HTMLAttributes<'div'>, 'children'> {
+  class?: string;
+  items?: TabsItem[];
+  value?: string;
+  variant?: 'underline' | 'boxed' | 'pill' | 'segment';
+  size?: 'sm' | 'md';
+  label?: string;
+}
+
+const {
+  class: className,
+  items,
+  value,
+  variant = 'underline',
+  size = 'md',
+  label,
+  ...attrs
+} = Astro.props as Props;
+
+const { 'aria-label': attrAriaLabel, ...restAttrs } = attrs as Record<string, unknown>;
+const tablistLabel = label ?? (typeof attrAriaLabel === 'string' ? attrAriaLabel : undefined);
+const initialValue = value ?? items?.find((item) => !item.disabled)?.value;
 ---
 
-<div class:list={['cosy-tabs-container', className]} data-ui-tabs {...attrs}>
-  <div class="cosy-tabs cosy-tabs--box" role="tablist" data-tabs-header>
-    <!-- Tab buttons are generated from the TabItem labels. -->
+<div
+  class:list={[
+    'cosy-tabs-container',
+    `cosy-tabs-container--${variant}`,
+    `cosy-tabs-container--${size}`,
+    className,
+  ]}
+  data-ui-tabs
+  data-tabs-variant={variant}
+  data-tabs-size={size}
+  data-tab-value={value}
+  {...restAttrs}
+>
+  <div class="cosy-tabs" role="tablist" aria-label={tablistLabel} data-tabs-header>
+    {
+      items?.map((item, index) => (
+        <button
+          type="button"
+          class:list={['cosy-tab', item.value === initialValue && 'cosy-tab--active']}
+          role="tab"
+          data-tab-button
+          data-tab-value={item.value}
+          data-tab-label={item.label}
+          aria-selected={item.value === initialValue ? 'true' : 'false'}
+          tabindex={item.value === initialValue ? '0' : '-1'}
+          disabled={item.disabled}
+        >
+          <span>{item.label}</span>
+          {item.badge !== undefined && <span class="cosy-tab__badge">{item.badge}</span>}
+        </button>
+      ))
+    }
   </div>
-  <div class="cosy-tabs--box">
+  <div class="cosy-tabs__panels" data-tabs-panels>
     <slot />
   </div>
 </div>
 
-<style is:global>
-  .cosy-tabs-container {
-    width: 100%;
-  }
-</style>
-
 <script>
   let tabsInstanceCounter = 0;
+  const initializedTabs = new WeakSet<HTMLElement>();
+
+  type TabsContainer = HTMLElement & {
+    selectTab?: (value: string, options?: { emit?: boolean; focus?: boolean }) => void;
+  };
 
   function initTabs() {
-    document.querySelectorAll<HTMLElement>('[data-ui-tabs]').forEach((container) => {
-      if (container.dataset.tabsInitialized === 'true') return;
+    document.querySelectorAll<TabsContainer>('[data-ui-tabs]').forEach((container) => {
+      if (initializedTabs.has(container)) return;
 
-      const contents = Array.from(
+      const header = container.querySelector<HTMLElement>('[data-tabs-header]');
+      if (!header) return;
+
+      const panels = Array.from(
         container.querySelectorAll<HTMLElement>('[data-tab-content]'),
       );
-      const header = container.querySelector<HTMLElement>('[data-tabs-header]');
+      let buttons = Array.from(
+        header.querySelectorAll<HTMLButtonElement>('[data-tab-button]'),
+      );
 
-      if (!header || contents.length === 0) return;
+      if (buttons.length === 0 && panels.length > 0) {
+        const instanceId = container.id
+          ? `${container.id}-tabs`
+          : `cosy-tabs-${tabsInstanceCounter++}`;
 
-      const buttons: HTMLButtonElement[] = [];
-      const instanceId = `ui-tabs-${tabsInstanceCounter++}`;
-
-      const selectTab = (label: string) => {
-        buttons.forEach((button) => {
-          const selected = button.dataset.tabLabel === label;
-          button.classList.toggle('cosy-tab--active', selected);
-          button.setAttribute('aria-selected', String(selected));
+        panels.forEach((panel, index) => {
+          const value =
+            panel.dataset.tabValue ?? panel.dataset.tabLabel ?? `tab-${index}`;
+          const label = panel.dataset.tabLabel ?? value;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'cosy-tab';
+          button.dataset.tabButton = '';
+          button.dataset.tabValue = value;
+          button.dataset.tabLabel = label;
+          button.setAttribute('role', 'tab');
+          button.textContent = label;
+          button.addEventListener('click', () => selectTab(value));
+          header.append(button);
+          buttons.push(button);
         });
+      }
 
-        contents.forEach((content) => {
-          const selected = content.dataset.tabLabel === label;
-          content.classList.toggle('cosy-tab-panel--hidden', !selected);
-          content.setAttribute('aria-hidden', String(!selected));
-        });
+      if (buttons.length === 0) return;
+      initializedTabs.add(container);
 
-        container.dispatchEvent(
-          new CustomEvent('tab-change', {
-            detail: { label },
-            bubbles: true,
-          }),
-        );
-      };
+      const instanceId = container.id
+        ? `${container.id}-tabs`
+        : `cosy-tabs-${tabsInstanceCounter++}`;
 
-      contents.forEach((content, index) => {
-        const label = content.dataset.tabLabel ?? '';
-        const button = document.createElement('button');
-        const panelId = `${instanceId}-panel-${index}`;
+      const findPanel = (value: string, index: number) =>
+        panels.find(
+          (panel) => (panel.dataset.tabValue ?? panel.dataset.tabLabel) === value,
+        ) ?? panels[index];
 
-        button.type = 'button';
-        button.role = 'tab';
-        button.className = 'cosy-tab cosy-link--plain';
+      buttons.forEach((button, index) => {
+        const value =
+          button.dataset.tabValue ?? button.dataset.tabLabel ?? `tab-${index}`;
+        const label = button.dataset.tabLabel ?? button.textContent?.trim() ?? value;
         button.dataset.tabButton = '';
-        button.dataset.tabLabel = label;
-        button.setAttribute('aria-controls', panelId);
-        content.id = content.id || panelId;
-        content.setAttribute('role', 'tabpanel');
-        button.addEventListener('click', () => selectTab(label));
-        header.append(button);
-        buttons.push(button);
+        button.dataset.tabValue = value;
+        if (!button.dataset.tabLabel) button.dataset.tabLabel = label;
+        button.setAttribute('role', 'tab');
+
+        const panel = findPanel(value, index);
+        if (panel) {
+          panel.dataset.tabValue = panel.dataset.tabValue ?? value;
+          if (!panel.id) panel.id = `${instanceId}-panel-${index}`;
+          panel.setAttribute('role', 'tabpanel');
+          button.setAttribute('aria-controls', panel.id);
+          panel.setAttribute('aria-labelledby', button.id || `${instanceId}-tab-${index}`);
+          if (!button.id) button.id = `${instanceId}-tab-${index}`;
+        }
       });
 
-      container.dataset.tabsInitialized = 'true';
-      selectTab(contents[0].dataset.tabLabel ?? '');
+      let activeValue =
+        container.dataset.tabValue ||
+        buttons.find((button) => button.getAttribute('aria-selected') === 'true')
+          ?.dataset.tabValue ||
+        buttons.find((button) => !button.disabled)?.dataset.tabValue ||
+        buttons[0]?.dataset.tabValue ||
+        '';
+
+      const selectTab = (
+        value: string,
+        options: { emit?: boolean; focus?: boolean } = {},
+      ) => {
+        const { emit = true, focus = false } = options;
+        const target = buttons.find(
+          (button) => button.dataset.tabValue === value && !button.disabled,
+        );
+        if (!target) return;
+
+        const previousValue = activeValue;
+        activeValue = value;
+        container.dataset.tabValue = value;
+
+        buttons.forEach((button) => {
+          const selected = button === target;
+          button.classList.toggle('cosy-tab--active', selected);
+          button.setAttribute('aria-selected', String(selected));
+          button.tabIndex = selected ? 0 : -1;
+        });
+
+        panels.forEach((panel) => {
+          const selected =
+            (panel.dataset.tabValue ?? panel.dataset.tabLabel) === value;
+          panel.classList.toggle('cosy-tab-panel--hidden', !selected);
+          panel.hidden = !selected;
+          panel.setAttribute('aria-hidden', String(!selected));
+        });
+
+        if (focus) target.focus();
+
+        if (emit && value !== previousValue) {
+          container.dispatchEvent(
+            new CustomEvent('tab-change', {
+              detail: {
+                value,
+                label: target.dataset.tabLabel ?? value,
+                index: buttons.indexOf(target),
+                previousValue,
+              },
+              bubbles: true,
+            }),
+          );
+        }
+      };
+
+      container.selectTab = (value, options) => selectTab(value, options);
+
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const value = button.dataset.tabValue;
+          if (value) selectTab(value);
+        });
+      });
+
+      header.addEventListener('keydown', (event) => {
+        const key = event.key;
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) return;
+        const current = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>(
+          '[data-tab-button]',
+        );
+        if (!current) return;
+
+        const enabled = buttons.filter((button) => !button.disabled);
+        if (enabled.length === 0) return;
+        const currentIndex = enabled.indexOf(current);
+        if (currentIndex === -1) return;
+
+        let nextIndex = currentIndex;
+        if (key === 'ArrowLeft') nextIndex = (currentIndex - 1 + enabled.length) % enabled.length;
+        if (key === 'ArrowRight') nextIndex = (currentIndex + 1) % enabled.length;
+        if (key === 'Home') nextIndex = 0;
+        if (key === 'End') nextIndex = enabled.length - 1;
+
+        event.preventDefault();
+        const next = enabled[nextIndex];
+        const nextValue = next.dataset.tabValue;
+        if (nextValue) selectTab(nextValue, { focus: true });
+      });
+
+      if (!buttons.some((button) => button.dataset.tabValue === activeValue)) {
+        activeValue =
+          buttons.find((button) => !button.disabled)?.dataset.tabValue || '';
+      }
+      if (activeValue) selectTab(activeValue, { emit: false });
     });
   }
 
@@ -95,4 +255,5 @@ const { class: className, ...attrs } = Astro.props as Props;
   }
 
   document.addEventListener('astro:page-load', initTabs);
+  document.addEventListener('astro:after-swap', initTabs);
 </script>

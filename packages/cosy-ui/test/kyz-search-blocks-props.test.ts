@@ -76,8 +76,12 @@ describe("kyz search, block, and shell component customization hooks", () => {
 		});
 		expect(html).toContain('style="--cosy-dropdown-menu-border-color: gold"');
 		expect(html).toContain('style="border-radius: 0.5rem"');
-		expect(html).toContain("min-width: var(--cosy-dropdown-menu-min-width, 11rem)");
-		expect(html).toContain("var(--cosy-dropdown-menu-border-color");
+		const dropdownCss = readFileSync(
+			new URL("../dropdown.css", import.meta.url),
+			"utf8",
+		);
+		expect(dropdownCss).toContain("min-width: var(--cosy-dropdown-menu-min-width, 11rem)");
+		expect(dropdownCss).toContain("var(--cosy-dropdown-menu-border-color");
 	});
 
 	it("ReferenceAnswer and ReflectiveQuestion forward style and use block/collapse tokens", async () => {
