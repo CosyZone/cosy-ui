@@ -25,4 +25,19 @@ describe("exam-paper.css export contract", () => {
 		expect(css).not.toContain("--kui-");
 		expect(css).not.toContain("kui-hero-exam");
 	});
+
+	it("covers shared overview badge, answer preview chips and content link rules", () => {
+		const css = fs.readFileSync(path.join(pkgDir, "exam-paper.css"), "utf8");
+		for (const sel of [
+			".exam-paper-overview-badge",
+			".exam-paper-answer-grid",
+			".exam-paper-answer-chip",
+			".exam-paper-answer-chip__no",
+			".exam-paper-answer-chip__final",
+			".exam-paper-content a:not([data-variant])",
+			"--cosy-block-margin-block: 0.85rem",
+		]) {
+			expect(css).toContain(sel);
+		}
+	});
 });
