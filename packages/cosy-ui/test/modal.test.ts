@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
 import ModalWithCss from "../src/Modal.astro?container";
@@ -183,5 +184,26 @@ describe("Modal SSR rendering", () => {
 		});
 		expect(html).toContain("custom-hero");
 		expect(html.slice(html.indexOf("<dialog"))).not.toContain("cosy-modal__description");
+	});
+});
+
+describe("Modal stylesheet contracts", () => {
+	it("anchors mobile bottom sheet to viewport bottom without auto bottom margin", () => {
+		const css = readFileSync(
+			new URL("../internal/styles/modal.css", import.meta.url),
+			"utf8",
+		);
+		const mobile = css.slice(css.indexOf("@media (max-width: 560px)"));
+		expect(mobile).toMatch(
+			/\.cosy-modal--sheet \.cosy-modal__box\s*\{[^}]*margin:\s*auto auto 0;/,
+		);
+	});
+
+	it("bundles modal.css as side effect in imperative modal module", () => {
+		const source = readFileSync(
+			new URL("../internal/modal.ts", import.meta.url),
+			"utf8",
+		);
+		expect(source).toContain('import "./styles/modal.css"');
 	});
 });
