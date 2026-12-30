@@ -23,6 +23,14 @@ describe("Badge soft/outline, Button outline tone and SkeletonBar contracts", ()
 		});
 		expect(neutral).toContain("cosy-badge--neutral");
 		expect(neutral).toContain("cosy-badge--outline");
+
+		const softCombo = await container.renderComponent(BadgeWithCss, {
+			props: { variant: "soft", color: "primary", size: "xs" },
+		});
+		expect(softCombo).toContain("cosy-badge--primary");
+		expect(softCombo).toContain("cosy-badge--soft");
+		expect(softCombo).toContain("cosy-badge--xs");
+		expect(softCombo).not.toContain("cosy-badge--soft--");
 	});
 
 	it("Button outline uses tone custom property for color combination", async () => {

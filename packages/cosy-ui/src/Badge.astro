@@ -43,7 +43,7 @@ import type { HTMLAttributes } from "astro/types";
  * Badge 组件的基础属性接口（与框架无关，保留以兼容旧导出）
  */
 export interface IBadgePropsBase {
-	/** 徽章的颜色变体 */
+	/** 徽章的颜色或样式变体（soft 表示柔和淡底） */
 	variant?:
 		"primary"
 		| "secondary"
@@ -53,7 +53,10 @@ export interface IBadgePropsBase {
 		| "info"
 		| "success"
 		| "warning"
-		| "error";
+		| "error"
+		| "soft";
+	/** 语气色别名，可单独指定颜色再搭配 variant="soft" / outline */
+	color?: string;
 	/** 徽章的尺寸 */
 	size?: "xs" | "sm" | "md" | "lg";
 	/** 徽章是否为描边样式 @default false */
@@ -98,18 +101,23 @@ const sizeClassMap: Record<string, string> = {
 function getBadgeClasses(props: IBadgeProps): string {
 	const {
 		variant,
+		color,
 		size,
 		outline = false,
 		soft = false,
 		class: className = "",
 	} = props;
 
+	const toneKey =
+		(color && color in variantClassMap && color) ||
+		(variant && variant !== "soft" && variantClassMap[variant] ? variant : "");
+
 	return [
 		"cosy-badge",
-		variant ? variantClassMap[variant] || "" : "",
+		toneKey ? variantClassMap[toneKey] : "",
 		size ? sizeClassMap[size] || "" : "",
 		outline ? "cosy-badge--outline" : "",
-		soft ? "cosy-badge--soft" : "",
+		soft || variant === "soft" ? "cosy-badge--soft" : "",
 		className,
 	]
 		.filter(Boolean)
