@@ -207,6 +207,19 @@ describe("Pagination markup contract", () => {
 		expect(custom).toContain('aria-label="Page 3"');
 		expect(custom).toContain('href="/list?a=1&amp;b=&quot;3&quot;"');
 		expect(custom).toContain("&lt;Prev&gt;");
+		expect(custom).toContain(
+			'<a class="cosy-pagination__btn cosy-pagination__direction" href="/list?a=1&amp;b=&quot;3&quot;" aria-label="下一页" data-shop-page="3"',
+		);
+		const linkStart = renderPaginationHtml({
+			currentPage: 1,
+			totalPages: 3,
+			mode: "link",
+			getHref: (p) => `/list/${p}`,
+			previousLabel: 'Prev "1"',
+			nextLabel: "Next",
+		});
+		expect(linkStart).toContain('aria-disabled="true" aria-label="Prev &quot;1&quot;"');
+		expect(linkStart).toContain('<a class="cosy-pagination__btn cosy-pagination__direction" href="/list/2" aria-label="Next"');
 
 		const compactInfo = renderPaginationHtml({
 			currentPage: 2,
