@@ -197,6 +197,7 @@ const rootStyle = [
 		overflow: hidden;
 		border: 1px solid rgba(0, 0, 0, 0.06);
 		border-radius: 22px;
+		--cosy-alc-accent-ink: color-mix(in srgb, var(--cosy-alc-accent, #0071e3) 80%, #000000);
 		background-color: #ffffff;
 		color: #1d1d1f;
 		scroll-margin-top: 6rem;
@@ -307,14 +308,14 @@ const rootStyle = [
 		flex: none;
 		width: 1.15rem;
 		height: 1.15rem;
-		color: #86868b;
+		color: #6e6e73;
 		transition:
 			transform 0.18s ease,
 			color 0.18s ease;
 	}
 
 	.cosy-alc:hover .cosy-alc-arrow {
-		color: var(--cosy-alc-accent, #0071e3);
+		color: var(--cosy-alc-accent-ink);
 		transform: translateX(3px);
 	}
 
@@ -362,7 +363,7 @@ const rootStyle = [
 		padding: 0 9px;
 		border-radius: 999px;
 		background: color-mix(in srgb, var(--cosy-alc-accent, #0071e3) 10%, transparent);
-		color: var(--cosy-alc-accent, #0071e3);
+		color: var(--cosy-alc-accent-ink);
 		font-size: 12px;
 		font-weight: 700;
 		letter-spacing: 0;
@@ -371,7 +372,7 @@ const rootStyle = [
 
 	.cosy-alc-hint {
 		margin: 0;
-		color: #86868b;
+		color: #6e6e73;
 		font-size: 12px;
 		font-weight: 600;
 		text-align: right;
@@ -412,7 +413,7 @@ const rootStyle = [
 
 	.cosy-alc-item:hover {
 		background: #f5f5f7;
-		color: var(--cosy-alc-accent, #0071e3);
+		color: var(--cosy-alc-accent-ink);
 	}
 
 	.cosy-alc-item:focus-visible {
@@ -430,14 +431,14 @@ const rootStyle = [
 
 	.cosy-alc-item-meta {
 		flex: none;
-		color: #86868b;
+		color: #6e6e73;
 		font-size: 12.5px;
 		white-space: nowrap;
 		transition: color 0.15s;
 	}
 
 	.cosy-alc-item:hover .cosy-alc-item-meta {
-		color: var(--cosy-alc-accent, #0071e3);
+		color: var(--cosy-alc-accent-ink);
 	}
 
 	@media (max-width: 64rem) {
@@ -474,6 +475,7 @@ const rootStyle = [
 	}
 
 	html.dark .cosy-alc {
+		--cosy-alc-accent-ink: color-mix(in srgb, var(--cosy-alc-accent, #0071e3) 55%, #ffffff);
 		border-color: rgba(255, 255, 255, 0.12);
 		background-color: #1c1c1e;
 		color: #f5f5f7;
@@ -498,7 +500,7 @@ const rootStyle = [
 
 	html.dark .cosy-alc-count {
 		background: color-mix(in srgb, var(--cosy-alc-accent, #0071e3) 26%, transparent);
-		color: color-mix(in srgb, var(--cosy-alc-accent, #0071e3) 55%, #ffffff);
+		color: var(--cosy-alc-accent-ink);
 	}
 
 	html.dark .cosy-alc-list--ruled,
@@ -512,11 +514,11 @@ const rootStyle = [
 
 	html.dark .cosy-alc-item:hover {
 		background: rgba(255, 255, 255, 0.06);
-		color: color-mix(in srgb, var(--cosy-alc-accent, #0071e3) 55%, #ffffff);
+		color: var(--cosy-alc-accent-ink);
 	}
 
 	html.dark .cosy-alc-item:hover .cosy-alc-item-meta,
 	html.dark .cosy-alc:hover .cosy-alc-arrow {
-		color: color-mix(in srgb, var(--cosy-alc-accent, #0071e3) 55%, #ffffff);
+		color: var(--cosy-alc-accent-ink);
 	}
 </style>
