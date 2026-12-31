@@ -158,12 +158,16 @@ const {
 <style is:global>
 	.cosy-cta {
 		--cosy-cta-fg: #1d1d1f;
-		--cosy-cta-muted: #6e6e73;
-		--cosy-cta-faint: #86868b;
+		--cosy-cta-muted: #5f5f66;
+		--cosy-cta-faint: #5f5f66;
 		--cosy-cta-border: rgba(0, 0, 0, 0.08);
 		--cosy-cta-card-border: rgba(0, 0, 0, 0.06);
 		--cosy-cta-blue: #0071e3;
 		--cosy-cta-blue-soft: rgba(0, 113, 227, 0.09);
+		--cosy-cta-blue-ink: color-mix(in srgb, var(--cosy-cta-blue) 80%, #000000);
+		--cosy-cta-btn-bg: color-mix(in srgb, var(--cosy-cta-blue) 90%, #000000);
+		--cosy-cta-btn-hover-bg: color-mix(in srgb, var(--cosy-cta-blue) 84%, #000000);
+		--cosy-cta-outline-hover-bg: #e8f1fd;
 		--cosy-cta-bg-solid: #ffffff;
 		--cosy-cta-banner-bg: linear-gradient(
 			135deg,
@@ -176,7 +180,7 @@ const {
 		--cosy-cta-shadow-float:
 			0 10px 30px -12px rgba(16, 24, 40, 0.28),
 			0 2px 6px rgba(16, 24, 40, 0.06);
-		--cosy-cta-accent: linear-gradient(92deg, #0071e3 0%, #2aa4f4 55%, #30d1bc 100%);
+		--cosy-cta-accent: linear-gradient(92deg, #0062c4 0%, #0069d6 55%, #0f766e 100%);
 		--cosy-cta-seal: #0a66d0;
 		--cosy-cta-btn-shadow: 0 8px 20px -8px rgba(0, 113, 227, 0.55);
 		--cosy-cta-btn-shadow-hover: 0 12px 26px -8px rgba(0, 113, 227, 0.65);
@@ -193,11 +197,15 @@ const {
 	html.dark .cosy-cta {
 		--cosy-cta-fg: #f5f5f7;
 		--cosy-cta-muted: #a1a1a6;
-		--cosy-cta-faint: #8e8e93;
+		--cosy-cta-faint: #b5b5ba;
 		--cosy-cta-border: rgba(255, 255, 255, 0.12);
 		--cosy-cta-card-border: rgba(255, 255, 255, 0.1);
 		--cosy-cta-blue: #2997ff;
 		--cosy-cta-blue-soft: rgba(41, 151, 255, 0.16);
+		--cosy-cta-blue-ink: color-mix(in srgb, var(--cosy-cta-blue) 68%, #ffffff);
+		--cosy-cta-btn-bg: color-mix(in srgb, var(--cosy-cta-blue) 62%, #000000);
+		--cosy-cta-btn-hover-bg: color-mix(in srgb, var(--cosy-cta-blue) 68%, #000000);
+		--cosy-cta-outline-hover-bg: #1f3044;
 		--cosy-cta-bg-solid: #1c1c1e;
 		--cosy-cta-banner-bg: linear-gradient(
 			135deg,
@@ -245,7 +253,7 @@ const {
 		padding: 6px 12px;
 		border-radius: 999px;
 		background: var(--cosy-cta-blue-soft);
-		color: var(--cosy-cta-blue);
+		color: var(--cosy-cta-blue-ink);
 		font-size: 13px;
 		font-weight: 600;
 		letter-spacing: 0.02em;
@@ -310,17 +318,59 @@ const {
 	}
 
 	.cosy-cta__btn--primary {
+		--cosy-btn-bg: var(--cosy-cta-btn-bg);
+		--cosy-btn-color: #ffffff;
+		--cosy-btn-border: transparent;
+		--cosy-btn-shadow: var(--cosy-cta-btn-shadow);
+		--cosy-btn-hover-bg: var(--cosy-cta-btn-hover-bg);
+		--cosy-btn-hover-color: #ffffff;
+		--cosy-btn-hover-border: transparent;
+		--cosy-btn-hover-shadow: var(--cosy-cta-btn-shadow-hover);
+		--cosy-btn-hover-filter: none;
+		--cosy-btn-active-bg: var(--cosy-cta-btn-hover-bg);
+		--cosy-btn-active-color: #ffffff;
+		--cosy-btn-active-border: transparent;
+		--cosy-btn-dark-bg: var(--cosy-cta-btn-bg);
+		--cosy-btn-dark-color: #ffffff;
+		--cosy-btn-dark-border: transparent;
+		--cosy-btn-dark-shadow: var(--cosy-cta-btn-shadow);
+		--cosy-btn-dark-hover-bg: var(--cosy-cta-btn-hover-bg);
+		--cosy-btn-dark-hover-color: #ffffff;
+		--cosy-btn-dark-hover-border: transparent;
+		--cosy-btn-dark-hover-shadow: var(--cosy-cta-btn-shadow-hover);
 		border: 1px solid transparent;
-		background: var(--cosy-cta-blue);
+		background: var(--cosy-cta-btn-bg);
 		color: #ffffff;
 		box-shadow: var(--cosy-cta-btn-shadow);
 	}
 
 	.cosy-cta__btn--primary:hover {
+		background: var(--cosy-cta-btn-hover-bg);
+		color: #ffffff;
 		box-shadow: var(--cosy-cta-btn-shadow-hover);
 	}
 
 	.cosy-cta__btn--outline {
+		--cosy-btn-bg: transparent;
+		--cosy-btn-color: var(--cosy-cta-fg);
+		--cosy-btn-border: var(--cosy-cta-border);
+		--cosy-btn-shadow: inset 0 0 0 1px var(--cosy-cta-card-border);
+		--cosy-btn-hover-bg: var(--cosy-cta-outline-hover-bg);
+		--cosy-btn-hover-color: var(--cosy-cta-blue-ink);
+		--cosy-btn-hover-border: var(--cosy-cta-blue);
+		--cosy-btn-hover-shadow: inset 0 0 0 1px var(--cosy-cta-card-border);
+		--cosy-btn-hover-filter: none;
+		--cosy-btn-active-bg: var(--cosy-cta-outline-hover-bg);
+		--cosy-btn-active-color: var(--cosy-cta-blue-ink);
+		--cosy-btn-active-border: var(--cosy-cta-blue);
+		--cosy-btn-dark-bg: transparent;
+		--cosy-btn-dark-color: var(--cosy-cta-fg);
+		--cosy-btn-dark-border: var(--cosy-cta-border);
+		--cosy-btn-dark-shadow: inset 0 0 0 1px var(--cosy-cta-card-border);
+		--cosy-btn-dark-hover-bg: var(--cosy-cta-outline-hover-bg);
+		--cosy-btn-dark-hover-color: var(--cosy-cta-blue-ink);
+		--cosy-btn-dark-hover-border: var(--cosy-cta-blue);
+		--cosy-btn-dark-hover-shadow: inset 0 0 0 1px var(--cosy-cta-card-border);
 		border: 1px solid var(--cosy-cta-border);
 		background: transparent;
 		color: var(--cosy-cta-fg);
@@ -329,7 +379,8 @@ const {
 
 	.cosy-cta__btn--outline:hover {
 		border-color: var(--cosy-cta-blue);
-		color: var(--cosy-cta-blue);
+		background: var(--cosy-cta-outline-hover-bg);
+		color: var(--cosy-cta-blue-ink);
 	}
 
 	.cosy-cta__facts {
@@ -351,7 +402,7 @@ const {
 	.cosy-cta__facts svg {
 		width: 13px;
 		height: 13px;
-		color: var(--cosy-cta-blue);
+		color: var(--cosy-cta-blue-ink);
 	}
 
 	.cosy-cta__art {
