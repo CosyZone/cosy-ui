@@ -58,4 +58,45 @@ describe("exam dark mode contracts", () => {
 		expect(css).toContain("html.dark .exam-paper-rich .cosy-hero-exam__kicker");
 		expect(css).toContain(".exam-paper-rich-tool.cosy-btn[aria-pressed=\"true\"]:hover");
 	});
+
+	it("exam-paper.css resolves solid pressed state and AA blue ink tokens", () => {
+		const css = read("exam-paper.css");
+		expect(css).toContain("--_paper-blue-ink: color-mix(in srgb, var(--cosy-paper-blue) 85%, #000000)");
+		expect(css).toContain("--_paper-blue-ink: color-mix(in srgb, var(--cosy-paper-blue) 65%, #ffffff)");
+		expect(css).toContain("html.dark .exam-paper-tool--solid.cosy-btn[aria-pressed=\"true\"]:hover");
+		for (const sel of [
+			".exam-paper-overview-badge",
+			".exam-paper-part",
+			".exam-paper-q-no",
+			".exam-paper-content .exam-paper-answer > .cosy-collapse__title",
+		]) {
+			const start = css.indexOf("\n" + sel + " {");
+			expect(start).toBeGreaterThan(-1);
+			expect(css.slice(start, css.indexOf("}", start))).toContain("color: var(--_paper-blue-ink);");
+		}
+	});
+
+	it("exam-paper-rich.css resolves solid pressed state and AA blue ink tokens", () => {
+		const css = read("exam-paper-rich.css");
+		expect(css).toContain("--_paper-rich-blue-ink: color-mix(in srgb, var(--cosy-paper-rich-blue) 85%, #000000)");
+		expect(css).toContain("--_paper-rich-blue-ink: color-mix(in srgb, var(--cosy-paper-rich-blue) 65%, #ffffff)");
+		expect(css).toContain("html.dark .exam-paper-rich-tool--solid.cosy-btn[aria-pressed=\"true\"]:hover");
+		for (const sel of [
+			".exam-paper-rich-part",
+			".exam-paper-rich-q-no",
+			".exam-paper-rich-pager-dir",
+			".exam-paper-rich-content .exam-paper-rich-answer > .cosy-collapse__title",
+		]) {
+			const start = css.indexOf("\n" + sel + " {");
+			expect(start).toBeGreaterThan(-1);
+			expect(css.slice(start, css.indexOf("}", start))).toContain("color: var(--_paper-rich-blue-ink);");
+		}
+	});
+
+	it("Hero exam description mixes muted with ink for AA contrast on gradient", () => {
+		const hero = read("src/HeroSection.astro");
+		expect(hero).toContain(
+			"color: color-mix(in srgb, var(--cosy-hero-exam-muted, var(--_hero-exam-muted)) 85%, var(--cosy-hero-exam-ink, var(--_hero-exam-ink)));",
+		);
+	});
 });

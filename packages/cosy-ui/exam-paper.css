@@ -18,6 +18,7 @@
 	--cosy-hero-exam-line: var(--cosy-paper-line);
 	--cosy-hero-exam-shadow: var(--cosy-paper-shadow);
 	--cosy-hero-exam-watermark: color-mix(in srgb, var(--cosy-paper-ink) 4.5%, transparent);
+	--_paper-blue-ink: color-mix(in srgb, var(--cosy-paper-blue) 85%, #000000);
 }
 
 .exam-paper {
@@ -38,6 +39,7 @@ html.dark .exam-paper-sticky-actions {
 		0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 40px -24px rgba(0, 0, 0, 0.7);
 	--cosy-paper-shadow-soft:
 		0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -20px rgba(0, 0, 0, 0.6);
+	--_paper-blue-ink: color-mix(in srgb, var(--cosy-paper-blue) 65%, #ffffff);
 }
 
 .exam-paper .cosy-hero-exam__kicker,
@@ -361,7 +363,7 @@ html.dark .exam-paper-year-option.is-current {
 .exam-paper-tab.is-active {
 	border-color: var(--cosy-paper-line);
 	background: var(--cosy-paper-surface);
-	color: var(--cosy-paper-blue);
+	color: var(--_paper-blue-ink);
 	box-shadow: var(--cosy-paper-shadow-soft);
 }
 
@@ -420,7 +422,7 @@ html.dark .exam-paper-tab.is-active .exam-paper-tab-count {
 .exam-paper-tool:hover,
 .exam-paper-tool.cosy-btn:hover {
 	border-color: var(--cosy-paper-blue-line);
-	color: var(--cosy-paper-blue);
+	color: var(--_paper-blue-ink);
 	transform: none;
 }
 
@@ -476,6 +478,24 @@ html.dark .exam-paper-tool--solid.cosy-btn:hover {
 	background: var(--cosy-paper-ink);
 	color: var(--cosy-paper-bg);
 }
+
+.exam-paper-tool--solid[aria-pressed="true"],
+.exam-paper-tool--solid.cosy-btn[aria-pressed="true"],
+.exam-paper-tool--solid[aria-pressed="true"]:active,
+.exam-paper-tool--solid.cosy-btn[aria-pressed="true"]:active,
+.exam-paper-tool--solid[aria-pressed="true"]:hover,
+.exam-paper-tool--solid.cosy-btn[aria-pressed="true"]:hover,
+html.dark .exam-paper-tool--solid[aria-pressed="true"],
+html.dark .exam-paper-tool--solid.cosy-btn[aria-pressed="true"],
+html.dark .exam-paper-tool--solid[aria-pressed="true"]:active,
+html.dark .exam-paper-tool--solid.cosy-btn[aria-pressed="true"]:active,
+html.dark .exam-paper-tool--solid[aria-pressed="true"]:hover,
+html.dark .exam-paper-tool--solid.cosy-btn[aria-pressed="true"]:hover {
+	border-color: transparent;
+	background: var(--cosy-paper-ink);
+	color: var(--cosy-paper-bg);
+}
+
 
 .exam-paper-tool--solid.cosy-btn:disabled:not([aria-busy="true"]) {
 	border-color: var(--cosy-paper-blue-line);
@@ -578,7 +598,7 @@ html.dark .exam-paper-tool--solid.cosy-btn:hover {
 	border: 1px solid var(--cosy-paper-blue-line);
 	border-radius: 999px;
 	background: var(--cosy-paper-blue-soft);
-	color: var(--cosy-paper-blue);
+	color: var(--_paper-blue-ink);
 	font-size: 0.7188rem;
 	font-weight: 600;
 	line-height: 1.3;
@@ -626,7 +646,7 @@ html.dark .exam-paper-tool--solid.cosy-btn:hover {
 .exam-paper-answer-chip:hover {
 	border-color: var(--cosy-paper-blue-line);
 	background: var(--cosy-paper-blue-soft);
-	color: var(--cosy-paper-blue);
+	color: var(--_paper-blue-ink);
 }
 
 .exam-paper-answer-chip__no {
@@ -809,7 +829,7 @@ html.dark .exam-paper-tool--solid.cosy-btn:hover {
 .exam-paper-sheet-num.cosy-btn:hover {
 	border-color: var(--cosy-paper-blue-line);
 	background: var(--cosy-paper-blue-soft);
-	color: var(--cosy-paper-blue);
+	color: var(--_paper-blue-ink);
 }
 
 .exam-paper-sheet-num.is-active,
@@ -952,7 +972,7 @@ html.dark .exam-paper-sheet-num.cosy-btn.is-active:hover {
 	padding: 0 0.55rem;
 	border-radius: 999px;
 	background: var(--cosy-paper-blue-soft);
-	color: var(--cosy-paper-blue);
+	color: var(--_paper-blue-ink);
 	font-size: 0.6875rem;
 	font-weight: 700;
 	letter-spacing: 0.04em;
@@ -1075,7 +1095,7 @@ html.dark .exam-paper-sheet-num.cosy-btn.is-active:hover {
 	padding: 0 0.4rem;
 	border-radius: 0.6rem;
 	background: var(--cosy-paper-blue-soft);
-	color: var(--cosy-paper-blue);
+	color: var(--_paper-blue-ink);
 	font-size: 0.8125rem;
 	font-weight: 700;
 	font-variant-numeric: tabular-nums;
@@ -1357,7 +1377,7 @@ html.dark .exam-paper-sheet-num.cosy-btn.is-active:hover {
 	gap: 0.45rem;
 	min-height: auto;
 	padding: 0.78rem 2.6rem 0.78rem 1rem;
-	color: var(--cosy-paper-blue);
+	color: var(--_paper-blue-ink);
 	font-size: 0.8438rem;
 	font-weight: 700;
 }

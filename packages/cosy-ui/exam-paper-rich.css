@@ -31,6 +31,7 @@
 	--cosy-hero-exam-line: var(--cosy-paper-rich-line);
 	--cosy-hero-exam-shadow: var(--cosy-paper-rich-shadow);
 	--cosy-hero-exam-watermark: color-mix(in srgb, var(--cosy-paper-rich-ink) 4.5%, transparent);
+	--_paper-rich-blue-ink: color-mix(in srgb, var(--cosy-paper-rich-blue) 85%, #000000);
 }
 
 .exam-paper-rich {
@@ -64,6 +65,7 @@ html.dark .exam-paper-rich-sticky-actions {
 		0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 40px -24px rgba(0, 0, 0, 0.7);
 	--cosy-paper-rich-shadow-soft:
 		0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -20px rgba(0, 0, 0, 0.6);
+	--_paper-rich-blue-ink: color-mix(in srgb, var(--cosy-paper-rich-blue) 65%, #ffffff);
 }
 
 .exam-paper-rich .cosy-hero-exam__kicker,
@@ -327,7 +329,7 @@ html.dark .exam-paper-rich-year-option.is-current {
 .exam-paper-rich-tool:hover,
 .exam-paper-rich-tool.cosy-btn:hover {
 	border-color: var(--cosy-paper-rich-blue-line);
-	color: var(--cosy-paper-rich-blue);
+	color: var(--_paper-rich-blue-ink);
 	transform: none;
 }
 
@@ -383,6 +385,24 @@ html.dark .exam-paper-rich-tool--solid.cosy-btn:hover {
 	background: var(--cosy-paper-rich-ink);
 	color: var(--cosy-paper-rich-bg);
 }
+
+.exam-paper-rich-tool--solid[aria-pressed="true"],
+.exam-paper-rich-tool--solid.cosy-btn[aria-pressed="true"],
+.exam-paper-rich-tool--solid[aria-pressed="true"]:active,
+.exam-paper-rich-tool--solid.cosy-btn[aria-pressed="true"]:active,
+.exam-paper-rich-tool--solid[aria-pressed="true"]:hover,
+.exam-paper-rich-tool--solid.cosy-btn[aria-pressed="true"]:hover,
+html.dark .exam-paper-rich-tool--solid[aria-pressed="true"],
+html.dark .exam-paper-rich-tool--solid.cosy-btn[aria-pressed="true"],
+html.dark .exam-paper-rich-tool--solid[aria-pressed="true"]:active,
+html.dark .exam-paper-rich-tool--solid.cosy-btn[aria-pressed="true"]:active,
+html.dark .exam-paper-rich-tool--solid[aria-pressed="true"]:hover,
+html.dark .exam-paper-rich-tool--solid.cosy-btn[aria-pressed="true"]:hover {
+	border-color: transparent;
+	background: var(--cosy-paper-rich-ink);
+	color: var(--cosy-paper-rich-bg);
+}
+
 
 .exam-paper-rich-tool--solid.cosy-btn:disabled:not([aria-busy="true"]) {
 	border-color: var(--cosy-paper-rich-blue-line);
@@ -605,7 +625,7 @@ html.dark .exam-paper-rich-tool--solid.cosy-btn:hover {
 .exam-paper-rich-sheet-num.cosy-btn:hover {
 	border-color: var(--cosy-paper-rich-blue-line);
 	background: var(--cosy-paper-rich-blue-soft);
-	color: var(--cosy-paper-rich-blue);
+	color: var(--_paper-rich-blue-ink);
 }
 
 .exam-paper-rich-sheet-num.is-active,
@@ -743,7 +763,7 @@ a.exam-paper-rich-pager-card:hover {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.3rem;
-	color: var(--cosy-paper-rich-blue);
+	color: var(--_paper-rich-blue-ink);
 	font-size: 0.75rem;
 	font-weight: 700;
 }
@@ -803,7 +823,7 @@ a.exam-paper-rich-pager-card:hover {
 	padding: 0 0.55rem;
 	border-radius: 999px;
 	background: var(--cosy-paper-rich-blue-soft);
-	color: var(--cosy-paper-rich-blue);
+	color: var(--_paper-rich-blue-ink);
 	font-size: 0.6875rem;
 	font-weight: 700;
 	letter-spacing: 0.04em;
@@ -926,7 +946,7 @@ a.exam-paper-rich-pager-card:hover {
 	padding: 0 0.4rem;
 	border-radius: 0.6rem;
 	background: var(--cosy-paper-rich-blue-soft);
-	color: var(--cosy-paper-rich-blue);
+	color: var(--_paper-rich-blue-ink);
 	font-size: 0.8125rem;
 	font-weight: 700;
 	font-variant-numeric: tabular-nums;
@@ -1204,7 +1224,7 @@ a.exam-paper-rich-pager-card:hover {
 	gap: 0.45rem;
 	min-height: auto;
 	padding: 0.78rem 2.6rem 0.78rem 1rem;
-	color: var(--cosy-paper-rich-blue);
+	color: var(--_paper-rich-blue-ink);
 	font-size: 0.8438rem;
 	font-weight: 700;
 }
