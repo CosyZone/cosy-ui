@@ -138,9 +138,9 @@ const inlineStyle = [leadingCss, style].filter(Boolean).join(" ").replace(/"/g, 
 <style is:global>
     /* Text - 原生 CSS 实现（daisyui corporate 主题色） */
     .cosy-text {
-        --cosy-text-primary: var(--color-primary, #4b6bfb);
-        --cosy-text-secondary: var(--color-secondary, #7b92b2);
-        --cosy-text-accent: var(--color-accent, #67baa3);
+        --cosy-text-primary: color-mix(in srgb, var(--color-primary-ink, var(--color-primary, #4b6bfb)) 85%, var(--color-base-content, #1d1d1d));
+        --cosy-text-secondary: color-mix(in srgb, var(--color-secondary, #7b92b2) 65%, var(--color-base-content, #1d1d1d));
+        --cosy-text-accent: color-mix(in srgb, var(--color-accent, #67baa3) 65%, var(--color-base-content, #1d1d1d));
         --cosy-text-base-content: var(--color-base-content, #1d1d1d);
 
         margin-bottom: 0;
@@ -171,7 +171,7 @@ const inlineStyle = [leadingCss, style].filter(Boolean).join(" ").replace(/"/g, 
     .cosy-text--primary { color: var(--cosy-text-primary); }
     .cosy-text--secondary { color: var(--cosy-text-secondary); }
     .cosy-text--accent { color: var(--cosy-text-accent); }
-    .cosy-text--muted { color: var(--cosy-text-secondary); opacity: 0.8; }
+    .cosy-text--muted { color: var(--cosy-text-muted, color-mix(in oklab, var(--color-base-content) 72%, transparent)); opacity: 1; }
 
     /* 对齐 */
     .cosy-text--left { text-align: left; }

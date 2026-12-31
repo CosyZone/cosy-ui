@@ -49,3 +49,34 @@ describe("Breadcrumb text contrast", () => {
 		expect(src).not.toMatch(/color:\s*var\(--cosy-sticky-[a-z-]+,\s*var\(--color-primary\)\)/);
 	});
 });
+
+describe("Text and Hero semantic text contrast", () => {
+	const accentTextInk =
+		"color-mix(in srgb, var(--color-accent, #67baa3) 65%, var(--color-base-content, #1d1d1d))";
+
+	it("Text primary/secondary/accent tokens and muted class use AA mixes without opacity compounding", () => {
+		const src = read("src/Text.astro");
+		expect(src).toContain(
+			"--cosy-text-primary: color-mix(in srgb, var(--color-primary-ink, var(--color-primary, #4b6bfb)) 85%, var(--color-base-content, #1d1d1d));",
+		);
+		expect(src).toContain(
+			"--cosy-text-secondary: color-mix(in srgb, var(--color-secondary, #7b92b2) 65%, var(--color-base-content, #1d1d1d));",
+		);
+		expect(src).toContain(`--cosy-text-accent: ${accentTextInk};`);
+		expect(src).toContain(
+			".cosy-text--muted { color: var(--cosy-text-muted, color-mix(in oklab, var(--color-base-content) 72%, transparent)); opacity: 1; }",
+		);
+	});
+
+	it("typography.css muted helper matches 72% base-content ink", () => {
+		const css = read("typography.css");
+		expect(css).toContain(
+			".cosy-text-color-muted { color: color-mix(in oklab, var(--color-base-content, #1d1d1d) 72%, transparent); }",
+		);
+	});
+
+	it("HeroSection catalog kicker falls back to AA accent ink", () => {
+		const hero = read("src/HeroSection.astro");
+		expect(hero).toContain(`color: var(--cosy-hero-catalog-accent, ${accentTextInk});`);
+	});
+});
