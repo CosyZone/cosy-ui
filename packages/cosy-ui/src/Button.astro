@@ -716,6 +716,8 @@ const resolvedAriaPressed =
         --cosy-btn-error: var(--color-error, #dc2626);
 
         /* 私有变体默认值：公开 --cosy-btn-* 令牌可通过内联 style 或父级继承覆盖 */
+        --_cosy-btn-primary-solid: var(--color-primary-solid, var(--cosy-btn-primary));
+        --_cosy-btn-primary-ink: var(--color-primary-ink, color-mix(in srgb, var(--cosy-btn-primary) 80%, var(--cosy-btn-base-content)));
         --_cosy-btn-tone: var(--cosy-btn-base-content);
         --_cosy-btn-bg: transparent;
         --_cosy-btn-color: var(--cosy-btn-base-content);
@@ -780,11 +782,11 @@ const resolvedAriaPressed =
 
     /* 实心变体（仅声明私有默认值，背景/文字/边框由内联 --cosy-btn-* 令牌优先消费） */
     .cosy-btn--primary {
-        --cosy-btn-tone: var(--cosy-btn-primary);
-        --_cosy-btn-tone: var(--cosy-btn-primary);
-        --_cosy-btn-bg: var(--cosy-btn-primary);
+        --cosy-btn-tone: var(--_cosy-btn-primary-solid);
+        --_cosy-btn-tone: var(--_cosy-btn-primary-solid);
+        --_cosy-btn-bg: var(--_cosy-btn-primary-solid);
         --_cosy-btn-color: var(--color-primary-content, #fff);
-        --_cosy-btn-border: var(--cosy-btn-primary);
+        --_cosy-btn-border: var(--_cosy-btn-primary-solid);
         --_cosy-btn-hover-filter: brightness(0.92);
     }
     .cosy-btn--secondary {
@@ -854,7 +856,7 @@ const resolvedAriaPressed =
     .cosy-btn--link {
         --_cosy-btn-bg: transparent;
         --_cosy-btn-border: transparent;
-        --_cosy-btn-color: var(--cosy-btn-primary);
+        --_cosy-btn-color: var(--_cosy-btn-primary-ink);
         --_cosy-btn-pad-x: 0;
         --_cosy-btn-hover-text-decoration: underline;
         height: var(--cosy-btn-height, auto);
@@ -869,8 +871,9 @@ const resolvedAriaPressed =
         color: var(--cosy-btn-tone);
         color: var(--cosy-btn-color, var(--cosy-btn-tone));
     }
-    /* surface：浅色卡片按钮（白底/细边框/悬浮强调） */
+    /* surface：浅色卡片按钮（白底/细边框/悬浮强调/选中高亮） */
     .cosy-btn--surface {
+        --cosy-btn-tone: var(--_cosy-btn-primary-solid);
         --cosy-btn-bg: var(--cosy-btn-base-100);
         --cosy-btn-color: var(--cosy-btn-base-content);
         --cosy-btn-border: var(--cosy-btn-base-300);
@@ -884,13 +887,22 @@ const resolvedAriaPressed =
         --cosy-btn-line-height: inherit;
         --cosy-btn-transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
         --cosy-btn-hover-bg: var(--cosy-btn-base-200);
-        --cosy-btn-hover-color: var(--cosy-btn-primary);
-        --cosy-btn-hover-border: color-mix(in oklab, var(--cosy-btn-primary) 40%, var(--cosy-btn-base-300));
+        --cosy-btn-hover-color: var(--_cosy-btn-primary-ink);
+        --cosy-btn-hover-border: color-mix(in srgb, var(--_cosy-btn-primary-ink) 45%, var(--cosy-btn-base-300));
         --cosy-btn-hover-shadow: none;
         --cosy-btn-hover-transform: none;
         --cosy-btn-hover-filter: none;
         --cosy-btn-hover-text-decoration: none;
-        --cosy-btn-focus-outline: 2px solid color-mix(in oklab, var(--cosy-btn-primary) 55%, transparent);
+        --cosy-btn-active-bg: var(--cosy-btn-hover-bg);
+        --cosy-btn-active-color: var(--cosy-btn-hover-color);
+        --cosy-btn-active-border: var(--cosy-btn-hover-border);
+        --cosy-btn-selected-bg: color-mix(in srgb, var(--_cosy-btn-primary-solid) 12%, var(--cosy-btn-base-100));
+        --cosy-btn-selected-color: var(--_cosy-btn-primary-ink);
+        --cosy-btn-selected-border: color-mix(in srgb, var(--_cosy-btn-primary-ink) 70%, var(--cosy-btn-base-100));
+        --cosy-btn-selected-hover-bg: var(--cosy-btn-selected-bg);
+        --cosy-btn-selected-hover-color: var(--_cosy-btn-primary-ink);
+        --cosy-btn-selected-hover-border: var(--_cosy-btn-primary-ink);
+        --cosy-btn-focus-outline: 2px solid color-mix(in oklab, var(--_cosy-btn-primary-solid) 55%, transparent);
         --cosy-btn-focus-outline-offset: 2px;
     }
 
