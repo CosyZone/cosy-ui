@@ -94,7 +94,7 @@ describe("Badge soft/outline, Button outline tone and SkeletonBar contracts", ()
 		expect(html).toContain("cosy-btn--outline");
 		expect(html).toContain("cosy-btn--error");
 		expect(html).toContain("--cosy-btn-tone: var(--cosy-btn-error)");
-		expect(html).toContain("color: var(--cosy-btn-tone)");
+		expect(html).toContain("--_cosy-btn-color: var(--cosy-btn-tone, var(--_cosy-btn-primary-ink))");
 		expect(html).toContain(".cosy-btn--active");
 	});
 

@@ -865,11 +865,13 @@ const resolvedAriaPressed =
     }
     .cosy-btn--outline {
         --_cosy-btn-bg: transparent;
-        --_cosy-btn-border: var(--cosy-btn-tone);
-        --_cosy-btn-color: var(--cosy-btn-tone);
-        --_cosy-btn-hover-bg: color-mix(in srgb, currentColor 10%, transparent);
-        color: var(--cosy-btn-tone);
-        color: var(--cosy-btn-color, var(--cosy-btn-tone));
+        --_cosy-btn-border: var(--cosy-btn-tone, var(--_cosy-btn-primary-ink));
+        --_cosy-btn-color: var(--cosy-btn-tone, var(--_cosy-btn-primary-ink));
+        --_cosy-btn-hover-bg: color-mix(in srgb, var(--cosy-btn-tone, var(--_cosy-btn-primary-ink)) 10%, var(--cosy-btn-base-100));
+        --_cosy-btn-hover-color: var(--cosy-btn-tone, var(--_cosy-btn-primary-ink));
+        --_cosy-btn-active-bg: color-mix(in srgb, var(--cosy-btn-tone, var(--_cosy-btn-primary-ink)) 16%, var(--cosy-btn-base-100));
+        --_cosy-btn-active-color: var(--cosy-btn-tone, var(--_cosy-btn-primary-ink));
+        --_cosy-btn-hover-filter: none;
     }
     /* surface：浅色卡片按钮（白底/细边框/悬浮强调/选中高亮） */
     .cosy-btn--surface {
@@ -1035,7 +1037,7 @@ const resolvedAriaPressed =
         [data-selected="true"],
         [data-active="true"]
     ) {
-        background: var(--cosy-btn-selected-bg, color-mix(in srgb, var(--cosy-btn-tone) 12%, var(--cosy-btn-bg, var(--_cosy-btn-bg))));
+        background: var(--cosy-btn-selected-bg, color-mix(in srgb, var(--cosy-btn-tone, var(--_cosy-btn-tone)) 12%, var(--cosy-btn-bg, var(--_cosy-btn-bg))));
         color: var(--cosy-btn-selected-color, var(--cosy-btn-color, var(--_cosy-btn-color)));
         border-color: var(--cosy-btn-selected-border, var(--cosy-btn-border, var(--_cosy-btn-border)));
         box-shadow: var(--cosy-btn-selected-shadow, var(--cosy-btn-shadow, none));
@@ -1055,7 +1057,7 @@ const resolvedAriaPressed =
         [data-selected="true"],
         [data-active="true"]
     ):hover {
-        background: var(--cosy-btn-selected-hover-bg, var(--cosy-btn-selected-bg, color-mix(in srgb, var(--cosy-btn-tone) 12%, var(--cosy-btn-bg, var(--_cosy-btn-bg)))));
+        background: var(--cosy-btn-selected-hover-bg, var(--cosy-btn-selected-bg, color-mix(in srgb, var(--cosy-btn-tone, var(--_cosy-btn-tone)) 12%, var(--cosy-btn-bg, var(--_cosy-btn-bg)))));
         color: var(--cosy-btn-selected-hover-color, var(--cosy-btn-selected-color, var(--cosy-btn-hover-color, var(--_cosy-btn-hover-color, var(--cosy-btn-color, var(--_cosy-btn-color))))));
         border-color: var(--cosy-btn-selected-hover-border, var(--cosy-btn-selected-border, var(--cosy-btn-hover-border, var(--cosy-btn-border, var(--_cosy-btn-border)))));
         box-shadow: var(--cosy-btn-selected-hover-shadow, var(--cosy-btn-selected-shadow, var(--cosy-btn-hover-shadow, var(--cosy-btn-shadow, none))));
@@ -1075,7 +1077,7 @@ const resolvedAriaPressed =
         [data-selected="true"],
         [data-active="true"]
     ):active {
-        background: var(--cosy-btn-selected-active-bg, var(--cosy-btn-selected-hover-bg, var(--cosy-btn-selected-bg, color-mix(in srgb, var(--cosy-btn-tone) 12%, var(--cosy-btn-bg, var(--_cosy-btn-bg))))));
+        background: var(--cosy-btn-selected-active-bg, var(--cosy-btn-selected-hover-bg, var(--cosy-btn-selected-bg, color-mix(in srgb, var(--cosy-btn-tone, var(--_cosy-btn-tone)) 12%, var(--cosy-btn-bg, var(--_cosy-btn-bg))))));
         color: var(--cosy-btn-selected-active-color, var(--cosy-btn-selected-hover-color, var(--cosy-btn-selected-color, var(--cosy-btn-color, var(--_cosy-btn-color)))));
         border-color: var(--cosy-btn-selected-active-border, var(--cosy-btn-selected-hover-border, var(--cosy-btn-selected-border, var(--cosy-btn-border, var(--_cosy-btn-border)))));
         transform: var(--cosy-btn-selected-active-transform, var(--cosy-btn-selected-hover-transform, var(--cosy-btn-active-transform, none)));
@@ -1083,26 +1085,26 @@ const resolvedAriaPressed =
 
     /* 判定态：正确/错误（.is-correct/.is-incorrect 或 data-state） */
     .cosy-btn:is(.is-correct, [data-state="correct"]) {
-        background: var(--cosy-btn-correct-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)));
-        color: var(--cosy-btn-correct-color, var(--cosy-btn-color, var(--_cosy-btn-color)));
-        border-color: var(--cosy-btn-correct-border, var(--cosy-btn-border, var(--_cosy-btn-border)));
+        background: var(--cosy-btn-correct-bg, color-mix(in srgb, var(--color-success, #16a34a) 14%, var(--cosy-btn-base-100)));
+        color: var(--cosy-btn-correct-color, #14532d);
+        border-color: var(--cosy-btn-correct-border, color-mix(in srgb, var(--color-success, #16a34a) 45%, var(--cosy-btn-base-100)));
         box-shadow: var(--cosy-btn-correct-shadow, var(--cosy-btn-shadow, none));
     }
     .cosy-btn:is(.is-correct, [data-state="correct"]):hover {
-        background: var(--cosy-btn-correct-hover-bg, var(--cosy-btn-correct-bg, var(--cosy-btn-hover-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)))));
-        color: var(--cosy-btn-correct-hover-color, var(--cosy-btn-correct-color, var(--cosy-btn-hover-color, var(--cosy-btn-color, var(--_cosy-btn-color)))));
-        border-color: var(--cosy-btn-correct-hover-border, var(--cosy-btn-correct-border, var(--cosy-btn-hover-border, var(--cosy-btn-border, var(--_cosy-btn-border)))));
+        background: var(--cosy-btn-correct-hover-bg, var(--cosy-btn-correct-bg, color-mix(in srgb, var(--color-success, #16a34a) 18%, var(--cosy-btn-base-100))));
+        color: var(--cosy-btn-correct-hover-color, var(--cosy-btn-correct-color, #14532d));
+        border-color: var(--cosy-btn-correct-hover-border, var(--cosy-btn-correct-border, color-mix(in srgb, var(--color-success, #16a34a) 55%, var(--cosy-btn-base-100))));
     }
     .cosy-btn:is(.is-incorrect, [data-state="incorrect"]) {
-        background: var(--cosy-btn-incorrect-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)));
-        color: var(--cosy-btn-incorrect-color, var(--cosy-btn-color, var(--_cosy-btn-color)));
-        border-color: var(--cosy-btn-incorrect-border, var(--cosy-btn-border, var(--_cosy-btn-border)));
+        background: var(--cosy-btn-incorrect-bg, color-mix(in srgb, var(--color-error, #dc2626) 12%, var(--cosy-btn-base-100)));
+        color: var(--cosy-btn-incorrect-color, #991b1b);
+        border-color: var(--cosy-btn-incorrect-border, color-mix(in srgb, var(--color-error, #dc2626) 45%, var(--cosy-btn-base-100)));
         box-shadow: var(--cosy-btn-incorrect-shadow, var(--cosy-btn-shadow, none));
     }
     .cosy-btn:is(.is-incorrect, [data-state="incorrect"]):hover {
-        background: var(--cosy-btn-incorrect-hover-bg, var(--cosy-btn-incorrect-bg, var(--cosy-btn-hover-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)))));
-        color: var(--cosy-btn-incorrect-hover-color, var(--cosy-btn-incorrect-color, var(--cosy-btn-hover-color, var(--cosy-btn-color, var(--_cosy-btn-color)))));
-        border-color: var(--cosy-btn-incorrect-hover-border, var(--cosy-btn-incorrect-border, var(--cosy-btn-hover-border, var(--cosy-btn-border, var(--_cosy-btn-border)))));
+        background: var(--cosy-btn-incorrect-hover-bg, var(--cosy-btn-incorrect-bg, color-mix(in srgb, var(--color-error, #dc2626) 16%, var(--cosy-btn-base-100))));
+        color: var(--cosy-btn-incorrect-hover-color, var(--cosy-btn-incorrect-color, #991b1b));
+        border-color: var(--cosy-btn-incorrect-hover-border, var(--cosy-btn-incorrect-border, color-mix(in srgb, var(--color-error, #dc2626) 55%, var(--cosy-btn-base-100))));
     }
 
     /* 暗色主题（html.dark / data-theme=dark|business）：通过 dark* 参数覆盖；作用域用 :where 以免抬高优先级压过外部类 */
@@ -1136,7 +1138,7 @@ const resolvedAriaPressed =
             [data-selected="true"],
             [data-active="true"]
         ) {
-        background: var(--cosy-btn-dark-selected-bg, var(--cosy-btn-selected-bg, color-mix(in srgb, var(--cosy-btn-tone) 12%, var(--cosy-btn-dark-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg))))));
+        background: var(--cosy-btn-dark-selected-bg, var(--cosy-btn-selected-bg, color-mix(in srgb, var(--cosy-btn-tone, var(--_cosy-btn-tone)) 12%, var(--cosy-btn-dark-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg))))));
         color: var(--cosy-btn-dark-selected-color, var(--cosy-btn-selected-color, var(--cosy-btn-dark-color, var(--cosy-btn-color, var(--_cosy-btn-color)))));
         border-color: var(--cosy-btn-dark-selected-border, var(--cosy-btn-selected-border, var(--cosy-btn-dark-border, var(--cosy-btn-border, var(--_cosy-btn-border)))));
         box-shadow: var(--cosy-btn-dark-selected-shadow, var(--cosy-btn-selected-shadow, var(--cosy-btn-dark-shadow, var(--cosy-btn-shadow, none))));
@@ -1154,7 +1156,7 @@ const resolvedAriaPressed =
             [data-selected="true"],
             [data-active="true"]
         ):hover {
-        background: var(--cosy-btn-selected-hover-bg, var(--cosy-btn-selected-bg, color-mix(in srgb, var(--cosy-btn-tone) 12%, var(--cosy-btn-dark-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg))))));
+        background: var(--cosy-btn-selected-hover-bg, var(--cosy-btn-selected-bg, color-mix(in srgb, var(--cosy-btn-tone, var(--_cosy-btn-tone)) 12%, var(--cosy-btn-dark-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg))))));
         color: var(--cosy-btn-selected-hover-color, var(--cosy-btn-selected-color, var(--cosy-btn-dark-color, var(--cosy-btn-color, var(--_cosy-btn-color)))));
         border-color: var(--cosy-btn-selected-hover-border, var(--cosy-btn-selected-border, var(--cosy-btn-dark-border, var(--cosy-btn-border, var(--_cosy-btn-border)))));
         box-shadow: var(--cosy-btn-selected-hover-shadow, var(--cosy-btn-selected-shadow, var(--cosy-btn-dark-shadow, var(--cosy-btn-shadow, none))));
@@ -1163,24 +1165,30 @@ const resolvedAriaPressed =
         text-decoration: var(--cosy-btn-selected-hover-text-decoration, var(--cosy-btn-hover-text-decoration, var(--cosy-btn-text-decoration, none)));
     }
     :where(html.dark, html[data-theme="dark"], html[data-theme="business"]) .cosy-btn:is(.is-correct, [data-state="correct"]) {
-        background: var(--cosy-btn-dark-correct-bg, var(--cosy-btn-correct-bg, var(--cosy-btn-dark-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)))));
-        color: var(--cosy-btn-dark-correct-color, var(--cosy-btn-correct-color, var(--cosy-btn-dark-color, var(--cosy-btn-color, var(--_cosy-btn-color)))));
-        border-color: var(--cosy-btn-dark-correct-border, var(--cosy-btn-correct-border, var(--cosy-btn-dark-border, var(--cosy-btn-border, var(--_cosy-btn-border)))));
+        background: var(--cosy-btn-dark-correct-bg, var(--cosy-btn-correct-bg, color-mix(in srgb, var(--color-success, #16a34a) 20%, var(--color-base-100, #1c1c1e))));
+        color: var(--cosy-btn-dark-correct-color, var(--cosy-btn-correct-color, #86efac));
+        border-color: var(--cosy-btn-dark-correct-border, var(--cosy-btn-correct-border, color-mix(in srgb, var(--color-success, #16a34a) 50%, var(--color-base-100, #1c1c1e))));
     }
     :where(html.dark, html[data-theme="dark"], html[data-theme="business"]) .cosy-btn:is(.is-correct, [data-state="correct"]):hover {
-        background: var(--cosy-btn-dark-correct-bg, var(--cosy-btn-correct-hover-bg, var(--cosy-btn-correct-bg, var(--cosy-btn-dark-hover-bg, var(--cosy-btn-dark-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)))))));
-        color: var(--cosy-btn-dark-correct-color, var(--cosy-btn-correct-hover-color, var(--cosy-btn-correct-color, var(--cosy-btn-dark-color, var(--cosy-btn-color, var(--_cosy-btn-color))))));
-        border-color: var(--cosy-btn-dark-correct-border, var(--cosy-btn-correct-hover-border, var(--cosy-btn-correct-border, var(--cosy-btn-dark-border, var(--cosy-btn-border, var(--_cosy-btn-border))))));
+        background: var(--cosy-btn-dark-correct-hover-bg, var(--cosy-btn-dark-correct-bg, var(--cosy-btn-correct-hover-bg, var(--cosy-btn-correct-bg, color-mix(in srgb, var(--color-success, #16a34a) 26%, var(--color-base-100, #1c1c1e))))));
+        color: var(--cosy-btn-dark-correct-hover-color, var(--cosy-btn-dark-correct-color, var(--cosy-btn-correct-hover-color, var(--cosy-btn-correct-color, #86efac))));
+        border-color: var(--cosy-btn-dark-correct-hover-border, var(--cosy-btn-dark-correct-border, var(--cosy-btn-correct-hover-border, var(--cosy-btn-correct-border, color-mix(in srgb, var(--color-success, #16a34a) 60%, var(--color-base-100, #1c1c1e))))));
     }
     :where(html.dark, html[data-theme="dark"], html[data-theme="business"]) .cosy-btn:is(.is-incorrect, [data-state="incorrect"]) {
-        background: var(--cosy-btn-dark-incorrect-bg, var(--cosy-btn-incorrect-bg, var(--cosy-btn-dark-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)))));
-        color: var(--cosy-btn-dark-incorrect-color, var(--cosy-btn-incorrect-color, var(--cosy-btn-dark-color, var(--cosy-btn-color, var(--_cosy-btn-color)))));
-        border-color: var(--cosy-btn-dark-incorrect-border, var(--cosy-btn-incorrect-border, var(--cosy-btn-dark-border, var(--cosy-btn-border, var(--_cosy-btn-border)))));
+        background: var(--cosy-btn-dark-incorrect-bg, var(--cosy-btn-incorrect-bg, color-mix(in srgb, var(--color-error, #dc2626) 22%, var(--color-base-100, #1c1c1e))));
+        color: var(--cosy-btn-dark-incorrect-color, var(--cosy-btn-incorrect-color, #fca5a5));
+        border-color: var(--cosy-btn-dark-incorrect-border, var(--cosy-btn-incorrect-border, color-mix(in srgb, var(--color-error, #dc2626) 50%, var(--color-base-100, #1c1c1e))));
     }
     :where(html.dark, html[data-theme="dark"], html[data-theme="business"]) .cosy-btn:is(.is-incorrect, [data-state="incorrect"]):hover {
-        background: var(--cosy-btn-dark-incorrect-bg, var(--cosy-btn-incorrect-hover-bg, var(--cosy-btn-incorrect-bg, var(--cosy-btn-dark-hover-bg, var(--cosy-btn-dark-bg, var(--cosy-btn-bg, var(--_cosy-btn-bg)))))));
-        color: var(--cosy-btn-dark-incorrect-color, var(--cosy-btn-incorrect-hover-color, var(--cosy-btn-incorrect-color, var(--cosy-btn-dark-color, var(--cosy-btn-color, var(--_cosy-btn-color))))));
-        border-color: var(--cosy-btn-dark-incorrect-border, var(--cosy-btn-incorrect-hover-border, var(--cosy-btn-incorrect-border, var(--cosy-btn-dark-border, var(--cosy-btn-border, var(--_cosy-btn-border))))));
+        background: var(--cosy-btn-dark-incorrect-hover-bg, var(--cosy-btn-dark-incorrect-bg, var(--cosy-btn-incorrect-hover-bg, var(--cosy-btn-incorrect-bg, color-mix(in srgb, var(--color-error, #dc2626) 28%, var(--color-base-100, #1c1c1e))))));
+        color: var(--cosy-btn-dark-incorrect-hover-color, var(--cosy-btn-dark-incorrect-color, var(--cosy-btn-incorrect-hover-color, var(--cosy-btn-incorrect-color, #fca5a5))));
+        border-color: var(--cosy-btn-dark-incorrect-hover-border, var(--cosy-btn-dark-incorrect-border, var(--cosy-btn-incorrect-hover-border, var(--cosy-btn-incorrect-border, color-mix(in srgb, var(--color-error, #dc2626) 60%, var(--color-base-100, #1c1c1e))))));
+    }
+
+    /* 判定反馈态即使 disabled 也保持可读，不做 0.5 透明度衰减 */
+    .cosy-btn:is(.is-correct, .is-incorrect, [data-state="correct"], [data-state="incorrect"]):disabled,
+    .cosy-btn:is(.is-correct, .is-incorrect, [data-state="correct"], [data-state="incorrect"]).cosy-btn--disabled {
+        opacity: var(--cosy-btn-feedback-disabled-opacity, 1);
     }
 
     @media (prefers-reduced-motion: reduce) {

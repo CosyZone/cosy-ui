@@ -47,6 +47,7 @@ const ariaLabel = siteText(lang, 'site.breadcrumb.label');
         `site-sticky-crumbs--${surface}`,
         density !== 'default' && `site-sticky-crumbs--${density}`,
         hideOnMobile && 'site-sticky-crumbs--hide-mobile',
+        hideOnMobile && actions.length > 0 && 'site-sticky-crumbs--has-actions',
         className,
       ]}
       style={style}
@@ -247,7 +248,11 @@ html.dark .site-sticky-crumbs::before {
  }
 
 @media (max-width: 40rem) {
-	.site-sticky-crumbs--hide-mobile {
+	.site-sticky-crumbs--hide-mobile:not(.site-sticky-crumbs--has-actions) {
+		display: none;
+	}
+
+	.site-sticky-crumbs--hide-mobile.site-sticky-crumbs--has-actions .site-sticky-crumbs__nav {
 		display: none;
 	}
 }
