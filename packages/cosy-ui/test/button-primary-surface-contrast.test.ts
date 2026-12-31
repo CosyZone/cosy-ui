@@ -92,6 +92,10 @@ describe("Button primary / link / surface contrast wiring", () => {
 		// selected :active rules fall back to selected-hover-* tokens so omission of explicit selected-active tokens stays AA
 		expect(src).toContain("var(--cosy-btn-selected-active-color, var(--cosy-btn-selected-hover-color");
 		expect(src).toContain("var(--cosy-btn-selected-active-bg, var(--cosy-btn-selected-hover-bg");
+		// dark selected :hover must honor selected-hover-* (no darkSelectedHover prop exists; dark-selected-* are rest-state overrides)
+		expect(src).toContain("background: var(--cosy-btn-selected-hover-bg, var(--cosy-btn-selected-bg,");
+		expect(src).not.toContain("var(--cosy-btn-dark-selected-bg, var(--cosy-btn-selected-hover-bg");
+		expect(src).not.toContain("var(--cosy-btn-dark-selected-color, var(--cosy-btn-selected-hover-color");
 	});
 });
 
