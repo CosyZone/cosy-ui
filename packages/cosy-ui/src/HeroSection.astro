@@ -1089,14 +1089,35 @@ const eyebrowTail = eyebrowMatch?.[2];
 
 	/* ── catalog ──────────────────────────────────────────────────── */
 	.cosy-hero--catalog {
+		--_hero-catalog-bg: #f8fbff;
+		--_hero-catalog-fg: #10203a;
+		--_hero-catalog-muted: #516077;
+		--_hero-catalog-accent: #0063c7;
+		--_hero-catalog-chip-bg: rgba(255, 255, 255, 0.9);
+		--_hero-catalog-chip-fg: #0063c7;
+		--_hero-catalog-stat-bg: rgba(255, 255, 255, 0.7);
+		--_hero-catalog-stat-border: rgba(16, 32, 58, 0.08);
+		--_hero-catalog-border: rgba(15, 23, 42, 0.06);
 		position: relative;
 		overflow: hidden;
 		border-bottom: 1px solid var(
 			--cosy-hero-catalog-border,
-			rgba(15, 23, 42, 0.06)
+			var(--_hero-catalog-border)
 		);
-		background: var(--cosy-hero-catalog-bg, #f8fbff);
-		color: var(--cosy-hero-catalog-fg, #10203a);
+		background: var(--cosy-hero-catalog-bg, var(--_hero-catalog-bg));
+		color: var(--cosy-hero-catalog-fg, var(--_hero-catalog-fg));
+	}
+
+	html.dark .cosy-hero--catalog {
+		--_hero-catalog-bg: #0f1828;
+		--_hero-catalog-fg: #f5f7fb;
+		--_hero-catalog-muted: #aebbd0;
+		--_hero-catalog-accent: #64a8ff;
+		--_hero-catalog-chip-bg: rgba(255, 255, 255, 0.1);
+		--_hero-catalog-chip-fg: #64a8ff;
+		--_hero-catalog-stat-bg: rgba(255, 255, 255, 0.06);
+		--_hero-catalog-stat-border: rgba(255, 255, 255, 0.12);
+		--_hero-catalog-border: rgba(255, 255, 255, 0.08);
 	}
 
 	.cosy-hero-catalog__inner {
@@ -1118,15 +1139,15 @@ const eyebrowTail = eyebrowMatch?.[2];
 	}
 
 	.cosy-hero--catalog .cosy-hero-kicker p {
-		color: var(--cosy-hero-catalog-accent, color-mix(in srgb, var(--color-accent, #67baa3) 65%, var(--color-base-content, #1d1d1d)));
+		color: var(--cosy-hero-catalog-accent, var(--_hero-catalog-accent));
 	}
 
 	.cosy-hero--catalog .cosy-hero-copy h1 {
-		color: var(--cosy-hero-catalog-fg, var(--color-base-content));
+		color: var(--cosy-hero-catalog-fg, var(--_hero-catalog-fg));
 	}
 
 	.cosy-hero--catalog .cosy-hero-copy > p {
-		color: var(--cosy-hero-catalog-muted, var(--color-base-content));
+		color: var(--cosy-hero-catalog-muted, var(--_hero-catalog-muted));
 	}
 
 	.cosy-hero-catalog__visual {
@@ -1147,8 +1168,8 @@ const eyebrowTail = eyebrowMatch?.[2];
 		align-items: center;
 		padding: 0.36rem 0.72rem;
 		border-radius: 999px;
-		background: var(--cosy-hero-catalog-chip-bg, rgba(255, 255, 255, 0.9));
-		color: var(--cosy-hero-catalog-chip-fg, #0071e3);
+		background: var(--cosy-hero-catalog-chip-bg, var(--_hero-catalog-chip-bg));
+		color: var(--cosy-hero-catalog-chip-fg, var(--_hero-catalog-chip-fg));
 		font-size: 0.74rem;
 		font-weight: 700;
 		letter-spacing: 0.01em;
@@ -1173,14 +1194,14 @@ const eyebrowTail = eyebrowMatch?.[2];
 		align-items: center;
 		padding: 0.34rem 0.78rem;
 		border-radius: 999px;
-		background: var(--cosy-hero-catalog-chip-bg, rgba(255, 255, 255, 0.9));
-		color: var(--cosy-hero-catalog-chip-fg, #0071e3);
+		background: var(--cosy-hero-catalog-chip-bg, var(--_hero-catalog-chip-bg));
+		color: var(--cosy-hero-catalog-chip-fg, var(--_hero-catalog-chip-fg));
 		font-size: 0.74rem;
 		font-weight: 700;
 		letter-spacing: 0.02em;
 		line-height: 1.35;
 		box-shadow: inset 0 0 0 1px
-			var(--cosy-hero-catalog-stat-border, rgba(16, 32, 58, 0.08));
+			var(--cosy-hero-catalog-stat-border, var(--_hero-catalog-stat-border));
 	}
 
 	.cosy-hero-catalog__panel-list {
@@ -1196,16 +1217,16 @@ const eyebrowTail = eyebrowMatch?.[2];
 		gap: 1rem;
 		padding: 1.1rem 1.35rem;
 		border: 1px solid
-			var(--cosy-hero-catalog-stat-border, rgba(16, 32, 58, 0.08));
+			var(--cosy-hero-catalog-stat-border, var(--_hero-catalog-stat-border));
 		border-radius: 1.25rem;
-		background: var(--cosy-hero-catalog-stat-bg, rgba(255, 255, 255, 0.7));
+		background: var(--cosy-hero-catalog-stat-bg, var(--_hero-catalog-stat-bg));
 		box-shadow: 0 18px 40px -30px rgba(15, 23, 42, 0.4);
 		backdrop-filter: blur(12px);
 		-webkit-backdrop-filter: blur(12px);
 	}
 
 	.cosy-hero-catalog__panel-stat span {
-		color: var(--cosy-hero-catalog-muted, #516077);
+		color: var(--cosy-hero-catalog-muted, var(--_hero-catalog-muted));
 		font-size: 0.88rem;
 		font-weight: 600;
 		letter-spacing: 0.02em;
@@ -1213,7 +1234,7 @@ const eyebrowTail = eyebrowMatch?.[2];
 	}
 
 	.cosy-hero-catalog__panel-stat strong {
-		color: var(--cosy-hero-catalog-fg, #10203a);
+		color: var(--cosy-hero-catalog-fg, var(--_hero-catalog-fg));
 		font-size: clamp(1.3rem, 2vw, 1.7rem);
 		font-weight: 750;
 		letter-spacing: -0.02em;

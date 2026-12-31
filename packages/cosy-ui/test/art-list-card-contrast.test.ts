@@ -4,6 +4,16 @@ import { describe, expect, it } from "vitest";
 
 const pkgDir = path.resolve(import.meta.dirname, "..");
 
+const accents = [
+	"#0071e3",
+	"#0d9488",
+	"#d97706",
+	"#8b5cf6",
+	"#6366f1",
+	"#db2777",
+	"#2563eb",
+];
+
 function read(rel: string): string {
 	return fs.readFileSync(path.join(pkgDir, rel), "utf8");
 }
@@ -41,35 +51,39 @@ describe("ArtListCard small text and hover contrast", () => {
 	const src = read("src/ArtListCard.astro");
 
 	it("uses accent-ink token for count, hover link and meta text", () => {
-		expect(src).toContain("--cosy-alc-accent-ink: color-mix(in srgb, var(--cosy-alc-accent, #0071e3) 80%, #000000);");
+		expect(src).toContain("--cosy-alc-accent-ink: color-mix(in srgb, var(--cosy-alc-accent, #0071e3) 72%, #000000);");
 		expect(src).toContain("--cosy-alc-accent-ink: color-mix(in srgb, var(--cosy-alc-accent, #0071e3) 55%, #ffffff);");
 		expect(src.split("color: var(--cosy-alc-accent-ink);").length - 1).toBe(7);
 		expect(src).not.toContain("#86868b");
 	});
 
-	it("light muted, count and hover text meet AA on card surfaces", () => {
-		const accent = hex("#0071e3");
+	it("light muted, count and hover text meet AA across accent palette", () => {
 		const card = hex("#ffffff");
 		const hoverBg = hex("#f5f5f7");
-		const countBg = over(accent, card, 0.1);
-		const accentInk = mix(accent, hex("#000000"), 0.8);
 		const muted = hex("#6e6e73");
 
 		expect(contrast(muted, card)).toBeGreaterThanOrEqual(4.5);
-		expect(contrast(accentInk, countBg)).toBeGreaterThanOrEqual(4.5);
-		expect(contrast(accentInk, hoverBg)).toBeGreaterThanOrEqual(4.5);
+		for (const accentHex of accents) {
+			const accent = hex(accentHex);
+			const countBg = over(accent, card, 0.1);
+			const accentInk = mix(accent, hex("#000000"), 0.72);
+			expect(contrast(accentInk, countBg), `${accentHex} count`).toBeGreaterThanOrEqual(4.5);
+			expect(contrast(accentInk, hoverBg), `${accentHex} hover`).toBeGreaterThanOrEqual(4.5);
+		}
 	});
 
-	it("dark muted, count and hover text meet AA on card surfaces", () => {
-		const accent = hex("#0071e3");
+	it("dark muted, count and hover text meet AA across accent palette", () => {
 		const card = hex("#1c1c1e");
 		const hoverBg = over(hex("#ffffff"), card, 0.06);
-		const countBg = over(accent, card, 0.26);
-		const accentInk = mix(accent, hex("#ffffff"), 0.55);
 		const muted = over(hex("#ffffff"), card, 0.62);
 
 		expect(contrast(muted, card)).toBeGreaterThanOrEqual(4.5);
-		expect(contrast(accentInk, countBg)).toBeGreaterThanOrEqual(4.5);
-		expect(contrast(accentInk, hoverBg)).toBeGreaterThanOrEqual(4.5);
+		for (const accentHex of accents) {
+			const accent = hex(accentHex);
+			const countBg = over(accent, card, 0.26);
+			const accentInk = mix(accent, hex("#ffffff"), 0.55);
+			expect(contrast(accentInk, countBg), `${accentHex} count`).toBeGreaterThanOrEqual(4.5);
+			expect(contrast(accentInk, hoverBg), `${accentHex} hover`).toBeGreaterThanOrEqual(4.5);
+		}
 	});
 });

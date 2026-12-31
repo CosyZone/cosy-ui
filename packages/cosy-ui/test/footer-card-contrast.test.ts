@@ -75,8 +75,8 @@ describe("Text and Hero semantic text contrast", () => {
 		);
 	});
 
-	it("HeroSection catalog kicker falls back to AA accent ink", () => {
+	it("HeroSection catalog kicker uses theme-aware catalog accent token", () => {
 		const hero = read("src/HeroSection.astro");
-		expect(hero).toContain(`color: var(--cosy-hero-catalog-accent, ${accentTextInk});`);
+		expect(hero).toContain("color: var(--cosy-hero-catalog-accent, var(--_hero-catalog-accent));");
 	});
 });
