@@ -9,6 +9,15 @@
 		0 1px 2px rgba(16, 24, 40, 0.03), 0 12px 32px -20px rgba(16, 24, 40, 0.18);
 	--cosy-paper-shadow-soft:
 		0 1px 2px rgba(16, 24, 40, 0.03), 0 8px 22px -16px rgba(16, 24, 40, 0.16);
+	--cosy-hero-exam-accent: var(--cosy-paper-blue);
+	--cosy-hero-exam-accent-soft: var(--cosy-paper-blue-soft);
+	--cosy-hero-exam-ink: var(--cosy-paper-ink);
+	--cosy-hero-exam-ink-2: var(--cosy-paper-ink-2);
+	--cosy-hero-exam-muted: var(--cosy-paper-muted);
+	--cosy-hero-exam-surface: var(--cosy-paper-surface);
+	--cosy-hero-exam-line: var(--cosy-paper-line);
+	--cosy-hero-exam-shadow: var(--cosy-paper-shadow);
+	--cosy-hero-exam-watermark: color-mix(in srgb, var(--cosy-paper-ink) 4.5%, transparent);
 }
 
 .exam-paper {
@@ -29,6 +38,16 @@ html.dark .exam-paper-sticky-actions {
 		0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 40px -24px rgba(0, 0, 0, 0.7);
 	--cosy-paper-shadow-soft:
 		0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -20px rgba(0, 0, 0, 0.6);
+}
+
+.exam-paper .cosy-hero-exam__kicker,
+.exam-paper .cosy-hero-exam__ticket-badge {
+	color: color-mix(in srgb, var(--cosy-paper-blue) 85%, #000000);
+}
+
+html.dark .exam-paper .cosy-hero-exam__kicker,
+html.dark .exam-paper .cosy-hero-exam__ticket-badge {
+	color: color-mix(in srgb, var(--cosy-paper-blue) 65%, #ffffff);
 }
 
 /* ── Action button ────────────────────────────────────────────── */
@@ -219,13 +238,18 @@ html.dark .exam-paper-btn--primary {
 
 .exam-paper-year-picker > summary:hover {
 	border-color: var(--cosy-paper-blue-line);
-	color: var(--cosy-paper-blue);
+	color: color-mix(in srgb, var(--cosy-paper-blue) 85%, #000000);
 }
 
 .exam-paper-year-picker[open] > summary {
 	border-color: var(--cosy-paper-blue);
 	background: var(--cosy-paper-blue-soft);
-	color: var(--cosy-paper-blue);
+	color: color-mix(in srgb, var(--cosy-paper-blue) 85%, #000000);
+}
+
+html.dark .exam-paper-year-picker > summary:hover,
+html.dark .exam-paper-year-picker[open] > summary {
+	color: color-mix(in srgb, var(--cosy-paper-blue) 65%, #ffffff);
 }
 
 .exam-paper-year-picker > summary svg {
@@ -277,7 +301,11 @@ html.dark .exam-paper-btn--primary {
 
 .exam-paper-year-option:hover {
 	background: var(--cosy-paper-blue-soft);
-	color: var(--cosy-paper-blue);
+	color: color-mix(in srgb, var(--cosy-paper-blue) 85%, #000000);
+}
+
+html.dark .exam-paper-year-option:hover {
+	color: color-mix(in srgb, var(--cosy-paper-blue) 65%, #ffffff);
 }
 
 .exam-paper-year-option.is-current {
@@ -345,8 +373,11 @@ html.dark .exam-paper-year-option.is-current {
 }
 
 .exam-paper-tab.is-active .exam-paper-tab-count {
-	color: var(--cosy-paper-blue);
-	opacity: 0.75;
+	color: color-mix(in srgb, var(--cosy-paper-blue) 85%, #000000);
+}
+
+html.dark .exam-paper-tab.is-active .exam-paper-tab-count {
+	color: color-mix(in srgb, var(--cosy-paper-blue) 65%, #ffffff);
 }
 
 .exam-paper-toolbar-pdf {
@@ -415,14 +446,25 @@ html.dark .exam-paper-year-option.is-current {
 }
 
 .exam-paper-tool--solid,
-.exam-paper-tool--solid.cosy-btn {
+.exam-paper-tool--solid.cosy-btn,
+.exam-paper-tool--solid:hover,
+.exam-paper-tool--solid.cosy-btn:hover {
 	border-color: var(--cosy-paper-blue-line);
 	background: var(--cosy-paper-blue-soft);
-	color: var(--cosy-paper-blue);
+	color: color-mix(in srgb, var(--cosy-paper-blue) 85%, #000000);
+}
+
+html.dark .exam-paper-tool--solid,
+html.dark .exam-paper-tool--solid.cosy-btn,
+html.dark .exam-paper-tool--solid:hover,
+html.dark .exam-paper-tool--solid.cosy-btn:hover {
+	color: color-mix(in srgb, var(--cosy-paper-blue) 65%, #ffffff);
 }
 
 .exam-paper-tool[aria-pressed="true"],
-.exam-paper-tool.cosy-btn[aria-pressed="true"] {
+.exam-paper-tool.cosy-btn[aria-pressed="true"],
+.exam-paper-tool[aria-pressed="true"]:active,
+.exam-paper-tool.cosy-btn[aria-pressed="true"]:active {
 	border-color: transparent;
 	background: var(--cosy-paper-ink);
 	color: var(--cosy-paper-bg);
@@ -430,13 +472,15 @@ html.dark .exam-paper-year-option.is-current {
 
 .exam-paper-tool[aria-pressed="true"]:hover,
 .exam-paper-tool.cosy-btn[aria-pressed="true"]:hover {
+	border-color: transparent;
+	background: var(--cosy-paper-ink);
 	color: var(--cosy-paper-bg);
 }
 
 .exam-paper-tool--solid.cosy-btn:disabled:not([aria-busy="true"]) {
 	border-color: var(--cosy-paper-blue-line);
 	background-color: var(--cosy-paper-blue-soft);
-	color: var(--cosy-paper-blue);
+	color: color-mix(in srgb, var(--cosy-paper-blue) 85%, #000000);
 }
 
 .exam-paper-tool.cosy-btn[aria-pressed="true"]:disabled:not([aria-busy="true"]) {
@@ -740,7 +784,8 @@ html.dark .exam-paper-year-option.is-current {
 	gap: 0.4rem;
 }
 
-.exam-paper-sheet-num {
+.exam-paper-sheet-num,
+.exam-paper-sheet-num.cosy-btn {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -760,19 +805,28 @@ html.dark .exam-paper-year-option.is-current {
 		color 0.14s;
 }
 
-.exam-paper-sheet-num:hover {
+.exam-paper-sheet-num:hover,
+.exam-paper-sheet-num.cosy-btn:hover {
 	border-color: var(--cosy-paper-blue-line);
 	background: var(--cosy-paper-blue-soft);
 	color: var(--cosy-paper-blue);
 }
 
-.exam-paper-sheet-num.is-active {
+.exam-paper-sheet-num.is-active,
+.exam-paper-sheet-num.cosy-btn.is-active,
+.exam-paper-sheet-num.is-active:hover,
+.exam-paper-sheet-num.cosy-btn.is-active:hover,
+.exam-paper-sheet-num.is-active:active,
+.exam-paper-sheet-num.cosy-btn.is-active:active {
 	border-color: var(--cosy-paper-blue);
 	background: var(--cosy-paper-blue);
 	color: #ffffff;
 }
 
-html.dark .exam-paper-sheet-num.is-active {
+html.dark .exam-paper-sheet-num.is-active,
+html.dark .exam-paper-sheet-num.cosy-btn.is-active,
+html.dark .exam-paper-sheet-num.is-active:hover,
+html.dark .exam-paper-sheet-num.cosy-btn.is-active:hover {
 	color: #000000;
 }
 
@@ -1365,9 +1419,13 @@ html.dark .exam-paper-sheet-num.is-active {
 	padding: 0.16rem 0.55rem;
 	border: 1px solid var(--cosy-paper-blue-line);
 	background: var(--cosy-paper-blue-soft);
-	color: var(--cosy-paper-blue);
+	color: color-mix(in srgb, var(--cosy-paper-blue) 85%, #000000);
 	font-size: 0.6875rem;
 	font-weight: 600;
+}
+
+html.dark .exam-paper-content .exam-paper-answer .cosy-block__tag {
+	color: color-mix(in srgb, var(--cosy-paper-blue) 65%, #ffffff);
 }
 
 .exam-paper-content .exam-paper-answer .cosy-block__tag:hover {
@@ -1729,7 +1787,8 @@ html.dark .exam-paper-sheet-num.is-active {
 	gap: 0.3rem;
 }
 
-.exam-paper-outline-head {
+.exam-paper-outline-head,
+.exam-paper-outline-head.cosy-btn {
 	display: flex;
 	align-items: baseline;
 	justify-content: space-between;
@@ -1752,9 +1811,22 @@ html.dark .exam-paper-sheet-num.is-active {
 }
 
 .exam-paper-outline-head:hover,
-.exam-paper-outline-head.is-active {
+.exam-paper-outline-head.cosy-btn:hover,
+.exam-paper-outline-head.is-active,
+.exam-paper-outline-head.cosy-btn.is-active,
+.exam-paper-outline-head.is-active:hover,
+.exam-paper-outline-head.cosy-btn.is-active:hover {
 	background: var(--cosy-paper-blue-soft);
-	color: var(--cosy-paper-blue);
+	color: color-mix(in srgb, var(--cosy-paper-blue) 85%, #000000);
+}
+
+html.dark .exam-paper-outline-head:hover,
+html.dark .exam-paper-outline-head.cosy-btn:hover,
+html.dark .exam-paper-outline-head.is-active,
+html.dark .exam-paper-outline-head.cosy-btn.is-active,
+html.dark .exam-paper-outline-head.is-active:hover,
+html.dark .exam-paper-outline-head.cosy-btn.is-active:hover {
+	color: color-mix(in srgb, var(--cosy-paper-blue) 65%, #ffffff);
 }
 
 .exam-paper-outline-count {
@@ -1766,8 +1838,8 @@ html.dark .exam-paper-sheet-num.is-active {
 }
 
 .exam-paper-outline-head.is-active .exam-paper-outline-count {
-	color: var(--cosy-paper-blue);
-	opacity: 0.75;
+	color: inherit;
+	opacity: 1;
 }
 
 .exam-paper-outline-subs {
@@ -1778,7 +1850,8 @@ html.dark .exam-paper-sheet-num.is-active {
 	border-left: 1px solid var(--cosy-paper-line);
 }
 
-.exam-paper-outline-item {
+.exam-paper-outline-item,
+.exam-paper-outline-item.cosy-btn {
 	display: block;
 	width: 100%;
 	padding: 0.3rem 0.45rem;
@@ -1797,15 +1870,26 @@ html.dark .exam-paper-sheet-num.is-active {
 		color 0.14s;
 }
 
-.exam-paper-outline-item:hover {
+.exam-paper-outline-item:hover,
+.exam-paper-outline-item.cosy-btn:hover {
 	background: var(--cosy-paper-surface-2);
 	color: var(--cosy-paper-ink);
 }
 
-.exam-paper-outline-item.is-active {
+.exam-paper-outline-item.is-active,
+.exam-paper-outline-item.cosy-btn.is-active,
+.exam-paper-outline-item.is-active:hover,
+.exam-paper-outline-item.cosy-btn.is-active:hover {
 	background: var(--cosy-paper-blue-soft);
-	color: var(--cosy-paper-blue);
+	color: color-mix(in srgb, var(--cosy-paper-blue) 85%, #000000);
 	font-weight: 600;
+}
+
+html.dark .exam-paper-outline-item.is-active,
+html.dark .exam-paper-outline-item.cosy-btn.is-active,
+html.dark .exam-paper-outline-item.is-active:hover,
+html.dark .exam-paper-outline-item.cosy-btn.is-active:hover {
+	color: color-mix(in srgb, var(--cosy-paper-blue) 65%, #ffffff);
 }
 
 .exam-paper-outline-head:focus-visible,
