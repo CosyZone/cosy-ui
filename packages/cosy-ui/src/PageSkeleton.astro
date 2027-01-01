@@ -179,7 +179,7 @@ const refreshHint = siteText(lang, 'site.loading.refresh');
 </script>
 
 <style is:global>
-  .site-skeleton { position: relative; width: 100%; }
+  .site-skeleton { position: relative; width: 100%; min-width: 0; max-width: 100%; flex: 1 1 0%; }
   .site-skeleton__overlay { position: fixed; z-index: 9998; inset: 0; display: none; align-items: center; justify-content: center; background: color-mix(in oklab, var(--color-base-100) 75%, transparent); backdrop-filter: blur(1px); }
   .site-skeleton__overlay[data-state='visible'] { display: flex; }
   .site-skeleton__panel { width: min(calc(100% - 2rem), 28rem); padding: 1.25rem; border: 1px solid color-mix(in oklab, var(--color-base-300) 70%, transparent); border-radius: var(--cosy-radius-xl); background: color-mix(in oklab, var(--color-base-200) 70%, transparent); }
@@ -194,6 +194,6 @@ const refreshHint = siteText(lang, 'site.loading.refresh');
   .site-skeleton__hint { min-height: 1.25rem; margin: 0.75rem 0 0; text-align: center; font-size: 0.875rem; line-height: 1.25rem; color: color-mix(in oklab, var(--color-base-content) 60%, transparent); }
   .site-skeleton__hint:empty { visibility: hidden; }
   .site-skeleton__hint[data-level='refresh'] { color: color-mix(in oklab, var(--color-base-content) 80%, transparent); }
-  .site-skeleton__content { transition: opacity 200ms ease-in-out; }
+  .site-skeleton__content { transition: opacity 200ms ease-in-out; min-width: 0; }
   .site-skeleton__content[data-state='hidden'] { opacity: 0; }
 </style>

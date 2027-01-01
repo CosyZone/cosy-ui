@@ -436,6 +436,7 @@ const alertHtml = renderAlert(props, {
     /* 内部结构 */
     .cosy-alert .cosy-alert__container {
         display: flex;
+        flex-wrap: wrap;
         align-items: flex-start;
         justify-content: space-between;
         gap: 0.75rem;
@@ -464,8 +465,10 @@ const alertHtml = renderAlert(props, {
     .cosy-alert .cosy-alert__actions {
         display: flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 0.5rem;
-        flex-shrink: 0;
+        flex: 0 1 auto;
+        max-width: 100%;
     }
     .cosy-alert .cosy-alert__heading:last-child {
         margin-bottom: 0;

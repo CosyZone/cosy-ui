@@ -50,6 +50,10 @@ const tocId = `toc-${Math.random().toString(36).substring(2, 9)}`;
     position: sticky;
     top: calc(4.5rem + var(--site-sticky-bar-height, 2.5rem));
     flex: 0 0 16rem;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
     align-self: flex-start;
     padding-right: 0.75rem;
     padding-bottom: 3rem;
@@ -90,7 +94,7 @@ const tocId = `toc-${Math.random().toString(36).substring(2, 9)}`;
   .site-toc-item[data-level='3'] .site-toc-link { padding-left: 1.5rem; }
   .site-toc-link:hover, .site-toc-link.is-active { color: var(--color-primary); text-decoration: none; }
   .site-toc-link.is-active { background: color-mix(in oklab, var(--color-primary) 10%, transparent); font-weight: 500; }
-  .site-toc-link__text { flex: 1 1 auto; min-width: 0; }
+  .site-toc-link__text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
   @media (min-width: 80rem) { .site-toc-aside { display: block; } }
 </style>
 

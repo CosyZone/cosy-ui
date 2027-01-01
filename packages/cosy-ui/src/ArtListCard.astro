@@ -380,10 +380,15 @@ const rootStyle = [
 
 	.cosy-alc-list {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		row-gap: 4px;
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+
+	.cosy-alc-list > li {
+		min-width: 0;
 	}
 
 	.cosy-alc-list--ruled {
@@ -422,7 +427,10 @@ const rootStyle = [
 	}
 
 	.cosy-alc-item-label {
+		flex: 1 1 auto;
 		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		font-size: 15px;
 		font-weight: 600;
 		letter-spacing: -0.01em;
@@ -430,7 +438,10 @@ const rootStyle = [
 	}
 
 	.cosy-alc-item-meta {
-		flex: none;
+		flex: 0 1 auto;
+		max-width: 50%;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		color: #6e6e73;
 		font-size: 12.5px;
 		white-space: nowrap;

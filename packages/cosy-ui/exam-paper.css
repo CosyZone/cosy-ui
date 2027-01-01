@@ -722,6 +722,7 @@ html.dark .exam-paper-tool--solid.cosy-btn[aria-pressed="true"]:hover {
 	position: sticky;
 	top: calc(7.9rem + var(--site-sticky-bar-height, 2.5rem));
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	grid-template-rows: minmax(0, 1fr) auto;
 	gap: 1rem;
 	max-height: calc(100vh - 8.6rem - var(--site-sticky-bar-height, 2.5rem));
@@ -1184,10 +1185,15 @@ html.dark .exam-paper-sheet-num.cosy-btn.is-active:hover {
 
 .exam-paper-content .exam-paper-options-list {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 0.1rem;
 	margin: 0.35rem 0 0.2rem;
 	padding: 0;
 	list-style: none;
+}
+
+.exam-paper-content .exam-paper-options-list > * {
+	min-width: 0;
 }
 
 .exam-paper-content .exam-paper-options-list li.exam-paper-option {

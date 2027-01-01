@@ -217,6 +217,8 @@ const backToParentLabel = siteText(lang, 'site.breadcrumb.backToParent');
 
 .site-breadcrumb__item {
 	display: inline-flex;
+	max-width: 100%;
+	min-width: 0;
 	align-items: center;
 	gap: var(--cosy-breadcrumb-item-gap, 0.375rem);
  }
@@ -291,6 +293,10 @@ const backToParentLabel = siteText(lang, 'site.breadcrumb.backToParent');
 
 .site-breadcrumb__menu {
 	position: absolute;
+	box-sizing: border-box;
+	grid-template-columns: minmax(0, 1fr);
+	overflow-x: hidden;
+	translate: var(--cosy-breadcrumb-shift-x, 0px) 0;
 	top: calc(100% + 0.375rem);
 	left: 0;
 	z-index: 50;
@@ -316,9 +322,15 @@ const backToParentLabel = siteText(lang, 'site.breadcrumb.backToParent');
 	display: none;
  }
 
+.site-breadcrumb__menu > li {
+	min-width: 0;
+ }
+
 .site-breadcrumb__menu-link,
 .site-breadcrumb__menu-current {
 	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
 	padding: var(--cosy-breadcrumb-menu-item-padding, 0.4rem 0.55rem);
 	border-radius: var(--cosy-breadcrumb-menu-item-radius, 0.5rem);
 	white-space: nowrap;
@@ -350,8 +362,9 @@ const backToParentLabel = siteText(lang, 'site.breadcrumb.backToParent');
 		display: inline-grid;
 		justify-items: start;
 	 }
-.site-breadcrumb__menu { 
+.site-breadcrumb__menu {
 		position: static;
+		translate: none;
 		width: min(22rem, calc(100vw - 4rem));
 		margin-top: 0.375rem;
 		max-width: calc(100vw - 4rem);
@@ -387,3 +400,50 @@ const backToParentLabel = siteText(lang, 'site.breadcrumb.backToParent');
 	 }
 }
 </style>
+
+<script>
+  const breadcrumbWindow = window as Window & { __COSY_BREADCRUMB_BOUND__?: boolean };
+  if (!breadcrumbWindow.__COSY_BREADCRUMB_BOUND__) {
+    breadcrumbWindow.__COSY_BREADCRUMB_BOUND__ = true;
+
+    const clampBreadcrumbMenu = (details: HTMLDetailsElement) => {
+      const menu = details.querySelector<HTMLElement>(':scope > .site-breadcrumb__menu');
+      if (!menu) return;
+      menu.style.removeProperty('--cosy-breadcrumb-shift-x');
+      if (getComputedStyle(menu).position !== 'absolute') return;
+      const rect = menu.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) return;
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const margin = 8;
+      let dx = 0;
+      if (rect.left < margin) dx = margin - rect.left;
+      if (rect.right + dx > vw - margin) {
+        dx = Math.max(margin - rect.left, vw - margin - rect.right);
+      }
+      if (Math.abs(dx) > 0.5) {
+        menu.style.setProperty('--cosy-breadcrumb-shift-x', `${Math.round(dx)}px`);
+      }
+    };
+
+    document.addEventListener(
+      'toggle',
+      (event) => {
+        const target = event.target;
+        if (
+          target instanceof HTMLDetailsElement &&
+          target.matches('details.site-breadcrumb__dropdown') &&
+          target.open
+        ) {
+          clampBreadcrumbMenu(target);
+        }
+      },
+      true,
+    );
+
+    window.addEventListener('resize', () => {
+      document
+        .querySelectorAll<HTMLDetailsElement>('details.site-breadcrumb__dropdown[open]')
+        .forEach(clampBreadcrumbMenu);
+    });
+  }
+</script>

@@ -36,7 +36,7 @@ interface Props {
 
 const { loadingDelay = 100, mainContentConfig = {} } = Astro.props as Props;
 
-const mainContentClass = 'cosy:flex-1 cosy:min-w-xs';
+const mainContentClass = 'cosy-app-layout-main-content';
 
 const skeletonClass = 'cosy:w-full cosy:h-screen cosy:flex cosy:flex-row cosy:items-center cosy:justify-center';
 ---
@@ -53,3 +53,11 @@ const skeletonClass = 'cosy:w-full cosy:h-screen cosy:flex cosy:flex-row cosy:it
         <slot />
     </Skeleton>
 </Main>
+
+<style is:global>
+    .cosy-app-layout-main-content {
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: 100%;
+    }
+</style>

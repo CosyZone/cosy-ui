@@ -1031,10 +1031,15 @@ a.exam-paper-rich-pager-card:hover {
 
 .exam-paper-rich-content .exam-paper-rich-options-list {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 0.1rem;
 	margin: 0.35rem 0 0.2rem;
 	padding: 0;
 	list-style: none;
+}
+
+.exam-paper-rich-content .exam-paper-rich-options-list > * {
+	min-width: 0;
 }
 
 .exam-paper-rich-content .exam-paper-rich-options-list li.exam-paper-rich-option {
@@ -2154,4 +2159,54 @@ html.dark .exam-paper-rich-outline-item.cosy-btn.is-active:hover {
 	.exam-paper-rich-content.kui-prose.exam-paper-rich-syllabus-content ol {
 		font-size: 0.9063rem;
 	}
+}
+
+/* Keep step lists and display math within narrow viewports: tracks never size to
+   wide formula min-content, and formulas wider than the column scroll inline. */
+.kp-rich .kp-steps,
+.cosy-collapse__content .kp-steps,
+.exam-paper-rich-content .kp-steps {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.kp-rich .kp-steps > li,
+.cosy-collapse__content .kp-steps > li,
+.exam-paper-rich-content .kp-steps > li {
+	min-width: 0;
+}
+
+.exam-paper-rich-content .katex-display,
+.kp-rich .katex-display {
+	max-width: 100%;
+	overflow-x: auto;
+	padding-block: 0.125em;
+	margin-block: calc(1em - 0.125em);
+}
+
+/* Nested lists are display:grid with an implicit auto column; clamp the track to
+   the column width so wide math blocks inside li cannot push items past the card. */
+.kp-rich ul.kp-list,
+.cosy-collapse__content ul.kp-list,
+.exam-paper-rich-content ul.kp-list {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.kp-rich ul.kp-list > li,
+.cosy-collapse__content ul.kp-list > li,
+.exam-paper-rich-content ul.kp-list > li {
+	min-width: 0;
+}
+
+/* Keep kp-table columns readable and scrolling inside .kp-table-wrap on small
+   screens (overrides the 20rem narrow-screen minimum without !important). */
+.kp-rich table.kp-table {
+	min-width: 28rem;
+}
+
+.kp-rich table.kp-table:has(tr > :nth-child(4)) {
+	min-width: 38rem;
+}
+
+.kp-rich table.kp-table:has(tr > :nth-child(6)) {
+	min-width: 46rem;
 }

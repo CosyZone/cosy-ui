@@ -275,9 +275,11 @@ const labels = {
   .interactive-deck__button--next:hover { transform: translateY(-1px); color: var(--deck-btn-next-hover-color, #fff); background: var(--deck-btn-next-hover-bg, color-mix(in oklab, var(--deck-accent) 86%, #000)); }
   .interactive-deck__fullscreen { width: 2.75rem; padding: .4rem; font-size: 1.4rem; }
   .interactive-deck__middle { min-width: 0; display: grid; justify-items: center; gap: .3rem; }
-  .interactive-deck__dots { max-width: 100%; display: flex; align-items: center; justify-content: center; gap: .32rem; overflow-x: auto; padding: .2rem; }
-  .interactive-deck__dot { width: .48rem; height: .48rem; flex: 0 0 auto; padding: 0; border: 0; border-radius: 999px; background: var(--deck-dot-bg, rgb(23 107 135 / 25%)); cursor: pointer; transition: width .2s ease, background .2s ease; }
-  .interactive-deck__dot.is-active { width: var(--deck-dot-active-width, 1.25rem); background: var(--deck-dot-active-bg, var(--deck-accent)); }
+  .interactive-deck__dots { max-width: 100%; display: flex; align-items: center; justify-content: center; gap: .125rem; overflow-x: auto; padding: .2rem; }
+  .interactive-deck__dot { position: relative; width: 1.5rem; height: 1.5rem; flex: 0 0 auto; padding: 0; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
+  .interactive-deck__dot::after { content: ''; position: absolute; top: 50%; left: 50%; width: .48rem; height: .48rem; border-radius: inherit; background: var(--deck-dot-bg, rgb(23 107 135 / 25%)); transform: translate(-50%, -50%); transition: width .2s ease, background .2s ease; }
+  .interactive-deck__dot.is-active { width: 2.5rem; background: transparent; }
+  .interactive-deck__dot.is-active::after { width: var(--deck-dot-active-width, 1.25rem); background: var(--deck-dot-active-bg, var(--deck-accent)); }
   .interactive-deck__hint { color: var(--deck-hint-color, var(--deck-muted)); font-size: var(--deck-hint-font-size, .68rem); }
   .interactive-deck__title,
   .interactive-deck__status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }

@@ -55,7 +55,7 @@ const {
 
   {
     showTableOfContents && isArticle ? (
-      <div data-app-chrome>
+      <div class="site-main-content__toc" data-app-chrome>
         <TableOfContents lang={lang} />
       </div>
     ) : null
@@ -63,9 +63,11 @@ const {
 </main>
 
 <style is:global>
-  .site-main-content { display: flex; min-width: 0; width: 100%; flex: 1 1 auto; flex-direction: column; }
+  .site-main-content { display: flex; min-width: 0; max-width: 100%; width: 100%; flex: 1 1 auto; flex-direction: column; box-sizing: border-box; }
   .site-main-content[data-layout='row'] { flex-direction: row; }
-  .site-main-content__article { width: 100%; max-width: 56rem; min-height: 100vh; flex: 1 1 auto; margin-inline: auto; padding: 0 .5rem 24rem; }
-  .site-main-content__page { width: 100%; flex: 1 1 auto; }
+  .site-main-content__article { width: 100%; max-width: 56rem; min-width: 0; box-sizing: border-box; min-height: 100vh; flex: 1 1 0%; margin-inline: auto; padding: 0 .5rem 24rem; }
+  .site-main-content__page { width: 100%; min-width: 0; flex: 1 1 0%; }
+  .site-main-content__toc { flex: 0 0 auto; min-width: 0; max-width: 100%; }
   @media (min-width: 64rem) { .site-main-content__article { padding-inline: 1rem; } }
+  @media (min-width: 80rem) { .site-main-content__toc { flex: 0 0 16rem; width: 16rem; } }
 </style>

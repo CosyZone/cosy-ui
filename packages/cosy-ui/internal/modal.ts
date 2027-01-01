@@ -24,7 +24,7 @@ let savedRootOverflow = "";
 function syncBodyScrollLock(): void {
 	if (typeof document === "undefined" || !document.documentElement) return;
 	const anyOpen = Boolean(
-		document.querySelector("dialog.cosy-modal[open]"),
+		document.querySelector("dialog.cosy-modal[open], dialog.site-sidebar-dialog[open]"),
 	);
 	if (anyOpen && !bodyScrollLocked) {
 		bodyScrollLocked = true;
@@ -64,10 +64,7 @@ export function ensureGlobalModalListeners(): void {
 		if (openTrigger) {
 			const id = openTrigger.getAttribute("data-modal-target") || "";
 			const modal = id ? document.getElementById(id) : null;
-			if (
-				modal instanceof HTMLDialogElement &&
-				modal.classList.contains("cosy-modal")
-			) {
+			if (modal instanceof HTMLDialogElement) {
 				if (openTrigger.closest("dialog") === modal) {
 					if (modal.open) modal.close();
 					return;
@@ -98,13 +95,12 @@ export function ensureGlobalModalListeners(): void {
 			return;
 		}
 
-		if (
-			target instanceof HTMLDialogElement &&
-			target.classList.contains("cosy-modal") &&
-			target.open &&
-			target.dataset.closeOnBackdrop === "true"
-		) {
-			target.close();
+		if (target instanceof HTMLDialogElement && target.open) {
+			const canBackdropClose = target.classList.contains("site-sidebar-dialog")
+				? target.dataset.closeOnBackdrop !== "false"
+				: target.classList.contains("cosy-modal") &&
+					target.dataset.closeOnBackdrop === "true";
+			if (canBackdropClose) target.close();
 		}
 	});
 
@@ -114,7 +110,8 @@ export function ensureGlobalModalListeners(): void {
 			const dialog = event.target;
 			if (
 				dialog instanceof HTMLDialogElement &&
-				dialog.classList.contains("cosy-modal") &&
+				(dialog.classList.contains("cosy-modal") ||
+					dialog.classList.contains("site-sidebar-dialog")) &&
 				dialog.dataset.closeOnEsc === "false"
 			) {
 				event.preventDefault();
@@ -128,7 +125,8 @@ export function ensureGlobalModalListeners(): void {
 		(event) => {
 			if (
 				event.target instanceof HTMLDialogElement &&
-				event.target.classList.contains("cosy-modal")
+				(event.target.classList.contains("cosy-modal") ||
+						event.target.classList.contains("site-sidebar-dialog"))
 			) {
 				syncBodyScrollLock();
 			}
@@ -141,7 +139,8 @@ export function ensureGlobalModalListeners(): void {
 		(event) => {
 			if (
 				event.target instanceof HTMLDialogElement &&
-				event.target.classList.contains("cosy-modal")
+				(event.target.classList.contains("cosy-modal") ||
+						event.target.classList.contains("site-sidebar-dialog"))
 			) {
 				syncBodyScrollLock();
 			}
@@ -151,7 +150,7 @@ export function ensureGlobalModalListeners(): void {
 
 	document.addEventListener("astro:before-swap", () => {
 		for (const dialog of document.querySelectorAll<HTMLDialogElement>(
-			"dialog.cosy-modal[open]",
+			"dialog.cosy-modal[open], dialog.site-sidebar-dialog[open]",
 		)) {
 			dialog.close();
 		}

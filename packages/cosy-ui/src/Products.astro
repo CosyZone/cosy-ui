@@ -96,7 +96,9 @@ const marginModMap = {
 // 响应式列数 → style
 const getColumnsStyle = (): string => {
 	if (typeof columns === "number") {
-		return `--cosy-products-cols: ${columns};`;
+		const base = Math.max(1, Math.min(columns, 2));
+		const sm = Math.max(1, Math.min(columns, 3));
+		return `--cosy-products-cols: ${columns}; --cosy-products-cols-base: ${base}; --cosy-products-cols-sm: ${sm}; --cosy-products-cols-md: ${columns};`;
 	}
 	const { base = 1, sm, md, lg, xl } = columns;
 	// CSS 变量 + 媒体查询由样式表处理，这里只传 base
@@ -132,31 +134,32 @@ const rootClass = [
 	/* Products - 原生 CSS 实现 */
 	.cosy-products {
 		width: 100%;
+		min-width: 0;
 	}
 
 	/* 网格布局 */
 	.cosy-products--grid {
 		display: grid;
-		grid-template-columns: repeat(var(--cosy-products-cols-base, 1), 1fr);
+		grid-template-columns: repeat(var(--cosy-products-cols-base, 1), minmax(0, 1fr));
 	}
 	@media (min-width: 640px) {
 		.cosy-products--grid {
-			grid-template-columns: repeat(var(--cosy-products-cols-sm, var(--cosy-products-cols-base, 1)), 1fr);
+			grid-template-columns: repeat(var(--cosy-products-cols-sm, var(--cosy-products-cols-base, 1)), minmax(0, 1fr));
 		}
 	}
 	@media (min-width: 768px) {
 		.cosy-products--grid {
-			grid-template-columns: repeat(var(--cosy-products-cols-md, var(--cosy-products-cols-sm, var(--cosy-products-cols-base, 1))), 1fr);
+			grid-template-columns: repeat(var(--cosy-products-cols-md, var(--cosy-products-cols-sm, var(--cosy-products-cols-base, 1))), minmax(0, 1fr));
 		}
 	}
 	@media (min-width: 1024px) {
 		.cosy-products--grid {
-			grid-template-columns: repeat(var(--cosy-products-cols-lg, var(--cosy-products-cols-md, var(--cosy-products-cols-sm, var(--cosy-products-cols-base, 1)))), 1fr);
+			grid-template-columns: repeat(var(--cosy-products-cols-lg, var(--cosy-products-cols-md, var(--cosy-products-cols-sm, var(--cosy-products-cols-base, 1)))), minmax(0, 1fr));
 		}
 	}
 	@media (min-width: 1280px) {
 		.cosy-products--grid {
-			grid-template-columns: repeat(var(--cosy-products-cols-xl, var(--cosy-products-cols-lg, var(--cosy-products-cols-md, var(--cosy-products-cols-sm, var(--cosy-products-cols-base, 1))))), 1fr);
+			grid-template-columns: repeat(var(--cosy-products-cols-xl, var(--cosy-products-cols-lg, var(--cosy-products-cols-md, var(--cosy-products-cols-sm, var(--cosy-products-cols-base, 1))))), minmax(0, 1fr));
 		}
 	}
 

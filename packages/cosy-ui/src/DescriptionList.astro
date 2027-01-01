@@ -8,6 +8,7 @@ interface Props {
   tone?: 'default' | 'muted';
   gap?: 'compact' | 'comfortable';
   marginTop?: 'none' | 'compact' | 'normal';
+  class?: string;
 }
 
 const {
@@ -15,6 +16,7 @@ const {
   tone = 'default',
   gap = 'comfortable',
   marginTop = 'none',
+  class: className = '',
 } = Astro.props as Props;
 
 const sizeClass = { sm: 'cosy-text--sm cosy-text--comfortable', md: '' } as const;
@@ -33,10 +35,36 @@ const marginTopClass = {
 <dl
   class:list={[
     'cosy-grid',
+    'cosy-descriptions',
     sizeClass[size],
     toneClass[tone],
     gapClass[gap],
     marginTopClass[marginTop],
+    className,
   ]}>
   <slot />
 </dl>
+
+<style is:global>
+  dl.cosy-descriptions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.75rem;
+    margin: 0;
+  }
+  dl.cosy-descriptions > * {
+    min-width: 0;
+  }
+  dl.cosy-descriptions dd {
+    margin-inline-start: 0;
+  }
+  dl.cosy-descriptions.cosy-descriptions--gap-compact {
+    row-gap: 0.375rem;
+  }
+  dl.cosy-descriptions.cosy-descriptions--margin-compact {
+    margin-top: 0.75rem;
+  }
+  dl.cosy-descriptions.cosy-descriptions--margin-normal {
+    margin-top: 1.25rem;
+  }
+</style>

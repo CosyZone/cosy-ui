@@ -68,6 +68,7 @@ const articleClass = ["cosy-article", widthClassMap[width], className].filter(Bo
         display: block;
         width: 100%;
         max-width: none;
+        min-width: 0;
         margin: 0 auto;
         padding: 0 0.5rem 24rem;
         min-height: 100vh;
@@ -150,6 +151,7 @@ const articleClass = ["cosy-article", widthClassMap[width], className].filter(Bo
         background: var(--cosy-article-base-200);
         padding: 0.15em 0.35em;
         border-radius: 0.25rem;
+        overflow-wrap: anywhere;
     }
     .cosy-article pre {
         margin: 1.5rem 0;
@@ -158,12 +160,26 @@ const articleClass = ["cosy-article", widthClassMap[width], className].filter(Bo
         color: var(--color-neutral-content, #e5e7eb);
         border-radius: 0.5rem;
         overflow-x: auto;
+        max-width: 100%;
     }
     .cosy-article pre code {
         background: transparent;
         padding: 0;
         color: inherit;
         font-size: 0.875rem;
+        overflow-wrap: normal;
+    }
+
+    .cosy-article .katex-display {
+        max-width: 100%;
+        overflow-x: auto;
+        padding-block: 0.125em;
+        margin-block: calc(1em - 0.125em);
+    }
+
+    .cosy-article .cosy-mdx-table {
+        max-width: 100%;
+        min-width: 0;
     }
 
     /* 图片 */
@@ -171,6 +187,11 @@ const articleClass = ["cosy-article", widthClassMap[width], className].filter(Bo
         max-width: 100%;
         height: auto;
         border-radius: 0.5rem;
+    }
+
+    .cosy-article iframe,
+    .cosy-article video {
+        max-width: 100%;
     }
 
     /* 分隔线 */

@@ -62,6 +62,47 @@ const {
         )
       : [];
 
+  const clearMenuCollisionStyles = (menu: HTMLElement | null) => {
+    if (!menu) return;
+    menu.style.removeProperty('--cosy-dropdown-shift-x');
+    menu.style.removeProperty('--cosy-dropdown-shift-y');
+    menu.style.removeProperty('--cosy-dropdown-menu-max-height');
+  };
+
+  const clampMenuToViewport = (root: HTMLElement) => {
+    const menu = getMenu(root);
+    if (!menu || menu.hidden) return;
+    clearMenuCollisionStyles(menu);
+    const margin = 8;
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+
+    let rect = menu.getBoundingClientRect();
+    if (rect.width <= vw - margin * 2) {
+      let dx = 0;
+      if (rect.left < margin) dx = margin - rect.left;
+      else if (rect.right > vw - margin) dx = vw - margin - rect.right;
+      if (Math.abs(dx) > 0.5) {
+        menu.style.setProperty('--cosy-dropdown-shift-x', `${Math.round(dx)}px`);
+      }
+    }
+
+    const availableBelow = vh - margin - rect.top;
+    if (availableBelow >= Math.min(rect.height, 96)) {
+      if (rect.height > availableBelow) {
+        menu.style.setProperty('--cosy-dropdown-menu-max-height', `${Math.max(96, Math.floor(availableBelow))}px`);
+      }
+    } else {
+      const maxHeight = Math.max(96, vh - margin * 2);
+      menu.style.setProperty('--cosy-dropdown-menu-max-height', `${maxHeight}px`);
+      rect = menu.getBoundingClientRect();
+      const dy = Math.max(margin - rect.top, Math.min(0, vh - margin - rect.bottom));
+      if (Math.abs(dy) > 0.5) {
+        menu.style.setProperty('--cosy-dropdown-shift-y', `${Math.round(dy)}px`);
+      }
+    }
+  };
+
   const closeDropdown = (root: HTMLElement, restoreFocus = false) => {
     const trigger = getTrigger(root);
     const menu = getMenu(root);
@@ -70,6 +111,7 @@ const {
     if (menu) {
       menu.hidden = true;
       menu.setAttribute('aria-hidden', 'true');
+      clearMenuCollisionStyles(menu);
     }
     if (restoreFocus) trigger?.focus();
   };
@@ -83,10 +125,14 @@ const {
       menu.hidden = !isOpen;
       menu.setAttribute('aria-hidden', String(!isOpen));
     }
-    if (isOpen && menu && focusItem) {
-      const items = getItems(menu);
-      const target = focusItem === 'first' ? items[0] : items[items.length - 1];
-      target?.focus();
+    if (isOpen && menu) {
+      clampMenuToViewport(root);
+      if (focusItem) {
+        const items = getItems(menu);
+        const target = focusItem === 'first' ? items[0] : items[items.length - 1];
+        target?.focus({ preventScroll: true });
+        menu.scrollTop = 0;
+      }
     }
   };
 
@@ -209,6 +255,12 @@ const {
         if (event.key === 'End') nextIndex = items.length - 1;
         items[nextIndex]?.focus();
       }
+    });
+
+    window.addEventListener('resize', () => {
+      document
+        .querySelectorAll<HTMLElement>('[data-cosy-dropdown-root][data-open="true"]')
+        .forEach(clampMenuToViewport);
     });
 
     document.addEventListener('astro:page-load', initDropdowns);

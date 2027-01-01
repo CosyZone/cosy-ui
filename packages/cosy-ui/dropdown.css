@@ -12,9 +12,13 @@
 	display: flex;
 	min-width: var(--cosy-dropdown-menu-min-width, 11rem);
 	max-width: min(var(--cosy-dropdown-menu-max-width, 20rem), calc(100vw - 2rem));
+	max-height: var(--cosy-dropdown-menu-max-height, calc(100dvh - 5rem));
 	flex-direction: column;
 	gap: var(--cosy-dropdown-menu-gap, 0.125rem);
-	overflow: hidden;
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	translate: var(--cosy-dropdown-shift-x, 0px) var(--cosy-dropdown-shift-y, 0px);
 	border: 1px solid
 		var(--cosy-dropdown-menu-border-color, var(--color-base-300, #e5e7eb));
 	border-radius: var(--cosy-dropdown-menu-radius, 1rem);
@@ -42,6 +46,7 @@
 	display: flex;
 	width: 100%;
 	min-width: 0;
+	flex-shrink: 0;
 	box-sizing: border-box;
 	align-items: center;
 	gap: var(--cosy-dropdown-item-gap, 0.5rem);

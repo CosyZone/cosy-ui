@@ -128,6 +128,8 @@ const containerClass = ["cosy-stats-display", compact ? "cosy-stats-display--com
 
 const containerStyle = [
 	`--cosy-stats-display-cols: ${columns}`,
+	`--cosy-stats-display-cols-base: ${Math.max(1, Math.min(columns, 2))}`,
+	`--cosy-stats-display-cols-sm: ${Math.max(1, Math.min(columns, 3))}`,
 	`--cosy-stats-display-gap: ${gapMap[gap]}`,
 	`--cosy-stats-display-align: ${alignMap[align]}`,
 ].join("; ");
@@ -162,24 +164,47 @@ const containerStyle = [
     /* StatsDisplay - 原生 CSS 实现（corporate 主题色） */
     .cosy-stats-display {
         display: grid;
-        grid-template-columns: repeat(var(--cosy-stats-display-cols, 4), minmax(0, 1fr));
-        gap: var(--cosy-stats-display-gap, 2rem);
+        grid-template-columns: repeat(var(--cosy-stats-display-cols-base, 2), minmax(0, 1fr));
+        gap: var(--cosy-stats-display-gap-compact, 1rem);
+        min-width: 0;
         text-align: center;
     }
     .cosy-stats-display--compact {
-        gap: 1.5rem;
+        gap: 0.75rem;
+    }
+    @media (min-width: 40rem) {
+        .cosy-stats-display {
+            grid-template-columns: repeat(var(--cosy-stats-display-cols-sm, 3), minmax(0, 1fr));
+            gap: var(--cosy-stats-display-gap-compact, 1.5rem);
+        }
+        .cosy-stats-display--compact {
+            gap: 1rem;
+        }
+    }
+    @media (min-width: 56rem) {
+        .cosy-stats-display {
+            grid-template-columns: repeat(var(--cosy-stats-display-cols, 4), minmax(0, 1fr));
+            gap: var(--cosy-stats-display-gap, 2rem);
+        }
+        .cosy-stats-display--compact {
+            gap: 1.5rem;
+        }
     }
     .cosy-stats-display__item {
         display: flex;
         flex-direction: column;
-        align-items: center;
+        min-width: 0;
+        align-items: var(--cosy-stats-display-align, center);
     }
     .cosy-stats-display__value {
+        max-width: 100%;
         margin-bottom: 0.5rem;
-        line-height: 1;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
     }
     .cosy-stats-display__label {
         line-height: 1.625;
         font-size: 0.875rem;
+        overflow-wrap: break-word;
     }
 </style>

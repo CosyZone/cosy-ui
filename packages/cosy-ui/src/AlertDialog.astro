@@ -98,12 +98,14 @@ const t = (key: 'confirm') => {
         align-items: center;
         justify-content: center;
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
         transition: opacity 200ms ease-in-out;
     }
 
     .cosy-alert-dialog--open {
         opacity: 1;
+        visibility: visible;
         pointer-events: auto;
     }
 
@@ -116,8 +118,11 @@ const t = (key: 'confirm') => {
 
     .cosy-alert-dialog__content {
         position: relative;
+        box-sizing: border-box;
         width: 400px;
         max-width: calc(100vw - 2rem);
+        max-height: calc(100dvh - 2rem);
+        overflow-y: auto;
         background: var(--cosy-alert-dialog-base-100);
         border-radius: 0.75rem;
         box-shadow:

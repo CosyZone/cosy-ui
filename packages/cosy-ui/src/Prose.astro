@@ -54,7 +54,7 @@ const { class: className = '', style = '', ...rest } = Astro.props as IProseProp
         box-sizing: border-box;
         width: 100%;
         max-width: 100%;
-        min-width: 100%;
+        min-width: 0;
         font-size: 1rem;
         line-height: 1.75;
         color: var(--cosy-prose-base-content);
@@ -114,6 +114,7 @@ const { class: className = '', style = '', ...rest } = Astro.props as IProseProp
         font-size: 0.875em;
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         background: var(--cosy-prose-code-bg);
+        overflow-wrap: anywhere;
     }
 
     .cosy-prose pre {
@@ -121,16 +122,30 @@ const { class: className = '', style = '', ...rest } = Astro.props as IProseProp
         padding: 1rem;
         border-radius: 0.5rem;
         overflow-x: auto;
+        max-width: 100%;
         background: var(--cosy-prose-code-bg);
     }
     .cosy-prose pre code {
         padding: 0;
         background: transparent;
+        overflow-wrap: normal;
     }
 
     .cosy-prose img {
         max-width: 100%;
         border-radius: 0.5rem;
+    }
+
+    .cosy-prose iframe,
+    .cosy-prose video {
+        max-width: 100%;
+    }
+
+    .cosy-prose .katex-display {
+        max-width: 100%;
+        overflow-x: auto;
+        padding-block: 0.125em;
+        margin-block: calc(1em - 0.125em);
     }
 
     .cosy-prose table {

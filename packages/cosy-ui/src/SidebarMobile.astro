@@ -53,6 +53,9 @@ const titleHref = firstItem?.href ?? '#';
 <style is:global>
   .site-sidebar-dialog__close {
     display: inline-flex;
+    flex: 0 0 auto;
+    width: 2.5rem;
+    height: 2.5rem;
     align-items: center;
     justify-content: center;
     padding: 0.25rem;
@@ -63,3 +66,9 @@ const titleHref = firstItem?.href ?? '#';
     cursor: pointer;
   }
 </style>
+
+<script>
+  import { ensureGlobalModalListeners } from '../internal/modal.ts';
+
+  ensureGlobalModalListeners();
+</script>
